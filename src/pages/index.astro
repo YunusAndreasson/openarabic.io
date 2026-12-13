@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Stage from '../components/Stage.astro';
 import Still from '../components/Still.astro';
-import StillPair from '../components/StillPair.astro';
 import ArticleWall from '../components/ArticleWall.astro';
 import TappableLine from '../components/TappableLine.astro';
 import StoreQr from '../components/StoreQr.astro';
@@ -32,11 +31,11 @@ if (line.words[CLAUSE_END].arabic !== 'أَرَهُ') throw new Error('index: th
 const clauses = [line.words.slice(0, CLAUSE_END + 1), line.words.slice(CLAUSE_END + 1)].map((words) => words.map((word) => word.arabic).join(' '));
 if (clauses.join(' ') !== line.arabic) throw new Error('index: the clauses do not rebuild the stored sentence.');
 
-// The three chapters. Every title and note is ledger wording (PRODUCT.md), each over the screen that shows it.
+// The captures show another passage. Keep the examples independent of the interactive line.
 const read = [
-  { title: 'English above every Arabic line.', note: 'The English is machine-translated.', screen: 'read', focus: 'opening' },
-  { title: 'One tap gives you the meaning, a grammar note and audio.', screen: 'tap', arrive: 'sheet', ring: { on: 'word', before: true }, focus: 'card' },
-  { title: 'Add the words you don’t know. Practise them with spaced repetition.', screen: 'tap', ring: { on: 'add' }, focus: 'add' },
+  { title: 'Tap a word to see what it means.', screen: 'read', focus: 'pair' },
+  { title: 'Hear the word and read the grammar note.', note: 'For most words, see the root and other words built on it.', screen: 'tap', arrive: 'sheet', ring: { on: 'word', before: true }, focus: 'card' },
+  { title: 'Save a word for later.', note: 'Choose “Add to practice” on the word card.', screen: 'tap', ring: { on: 'add' }, focus: 'add' },
 ] as const;
 
 const remember = [
@@ -49,10 +48,10 @@ const remember = [
     <div class="hero-wrap">
       <section class="hero" id="top">
         <picture class="hero-photo">
-          <source media="(max-width: 56.24rem), (max-aspect-ratio: 1/1)" type="image/avif" srcset="/hero-tall.avif" />
-          <source media="(max-width: 56.24rem), (max-aspect-ratio: 1/1)" type="image/webp" srcset="/hero-tall.webp" />
-          <source type="image/avif" srcset="/hero-wide.avif" />
-          <img src="/hero-wide.webp" width="1672" height="941" alt="A man seen from behind on a long bench by a window, reading from his phone, his other hand resting on a closed book." fetchpriority="high" />
+          <source media="(max-width: 56.24rem), (max-aspect-ratio: 1/1)" type="image/avif" srcset="/train-tall.avif" />
+          <source media="(max-width: 56.24rem), (max-aspect-ratio: 1/1)" type="image/webp" srcset="/train-tall.webp" />
+          <source type="image/avif" srcset="/train-wide.avif" />
+          <img src="/train-wide.webp" width="1672" height="941" alt="A reader on a train looks up the Arabic word for “book” in OpenArabic." fetchpriority="high" />
         </picture>
         <div class="hero-shade"></div>
         <header class="topbar">
@@ -66,19 +65,52 @@ const remember = [
           )}
         </header>
         <div class="hero-words">
-          <h1 aria-label="Read the classics in Arabic."><span>Read</span> <span>the classics</span> <span>in Arabic.</span></h1>
-          <p class="names"><span>Ibn al-Jawzī,</span> <span>Ibn al-Qayyim,</span> <span>an-Nawawī,</span> <span>Ibn Taymiyyah,</span> <span>al-Bukhārī,</span> <span>adh-Dhahabī.</span></p>
+          <h1 aria-label="Read the classics in Arabic."><span>Read the classics</span> <span>in Arabic.</span></h1>
+          <p class="intro">Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.</p>
           <p class="lede">If you can sound out Arabic script, you can start reading classical texts.</p>
           <StoreLinks />
           <p class="offer-note">Free. No ads. No subscription. An account is needed in the app.</p>
-          <p class="hero-try"><a href="#payoff">Try it. Tap a word you don’t know.</a></p>
+          <p class="hero-try"><a href="#payoff">Try a passage <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" /></svg></a></p>
         </div>
       </section>
     </div>
 
-    <section class="scholars" id="scholars">
-      <h2 class="reveal">Excerpts from the works of classical scholars</h2>
-      <ul class="scholar-list">
+    <section class="payoff lift" id="payoff">
+      <input class="lift-input vh" id="lift" type="checkbox" aria-label="Hide the English and read it" />
+      <h2 class="payoff-title"><span class="ask">Try reading a line from Ibn al-Jawzī.</span> <span class="read">Now read it.</span></h2>
+      <p class="demo-hint" id="turn">Which word means “a book”? Tap any word to check.</p>
+      <p class="payoff-english" lang="en">{line.english}</p>
+      <label class="lift-control" for="lift" aria-hidden="true"><span class="take">Hide the English and read it</span> <span class="bring">Show the English</span></label>
+      <a class="skip-words" href="#after-words">Skip past the text</a>
+      <TappableLine prefix="w" clauseEnd={CLAUSE_END} />
+      <p class="source">{line.scholar}, {line.work}</p>
+      <p class="payoff-note" id="after-words" tabindex="-1">In the app, the English stays above the line.</p>
+      <p class="disclosure">The English is machine-translated. The audio uses AI voices.</p>
+      <StoreLinks from="try" />
+    </section>
+
+    <Stage id="read" chapter="Read" stops={read} />
+
+    <Still name="morning" class="remember" alt="A man holds his phone near his mouth at the kitchen table.">
+      <p class="still-line reveal">Review saved words with spaced repetition.</p>
+    </Still>
+
+    <Stage id="remember" chapter="Remember" stops={remember} />
+
+    <Still name="walk" alt="A man wearing an earbud walks along a wooded lakeside path." class="listen">
+      <h2 class="chapter reveal" id="listen">Listen</h2>
+      <p class="still-line reveal">Hear a single word or a whole line.</p>
+      <p class="playback reveal">Every text plays English first, then Arabic, or Arabic only.</p>
+      <div class="still-audio reveal">
+        <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+        <p class="source">{line.scholar}, {line.work}</p>
+      </div>
+    </Still>
+
+    <section class="library" id="library">
+      <h2 class="reveal">What would you like to read?</h2>
+      <p class="library-lede reveal">Browse excerpts from classical works on creed, fiqh, sīrah, ḥadīth and tafsīr.</p>
+      <ul class="scholar-list" id="scholars">
         {
           scholars.map((scholar) => (
             <li class="scholar reveal">
@@ -90,78 +122,28 @@ const remember = [
           ))
         }
       </ul>
-    </section>
-
-    <section class="turn" id="turn">
-      <h2 class="turn-words reveal">You finished the course. Then you opened a real book.</h2>
-      <p class="turn-line reveal" lang="ar" dir="rtl">{clauses.map((clause, index) => <>{index > 0 && ' '}<span class="clause">{clause}</span></>)}</p>
-      <p class="turn-source reveal">{line.scholar}, {line.work}</p>
-    </section>
-
-    <StillPair
-      class="problem"
-      first={{ name: 'stuck', alt: 'Seen over his shoulder, a man pushes one more paper slip into a dictionary already full of them.' }}
-      then={{ name: 'turn', alt: 'On a tram in the rain, a man holds his phone in one hand. It shows the app’s card for one Arabic word.' }}
-    >
-      <Fragment slot="first">
-        <h2 class="problem-big">You can <span class="hold">sound it out.</span><br />You can’t read it.</h2>
-        <p class="problem-small">Every word is a trip to the dictionary.</p>
-      </Fragment>
-      <Fragment slot="then">
-        <p class="bridge">In the app, the meaning is one tap away.</p>
-      </Fragment>
-    </StillPair>
-
-    <Stage id="read" chapter="Read" stops={read} />
-
-    <Still name="remember" class="remember" alt="A phone leans on a jar on a kitchen counter, showing one Arabic word to answer. Behind it, a man dries a bowl.">
-      <p class="still-line reveal">Words return when your predicted recall falls to 90%.</p>
-    </Still>
-
-    <Stage id="remember" chapter="Remember" stops={remember} />
-
-    <Still name="listen" alt="A man by the water, seen from the side, wearing an earphone. Its cord falls over the front of his coat." class="listen">
-      <h2 class="chapter reveal" id="listen">Listen</h2>
-      <p class="still-line reveal">Arabic audio on every word and every line.</p>
-      <div class="still-audio reveal">
-        <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
-        <p class="turn-source">{line.scholar}, {line.work}</p>
-        <p class="still-note">The audio uses AI voices.</p>
-      </div>
-    </Still>
-
-    <section class="payoff lift" id="payoff">
-      <input class="lift-input vh" id="lift" type="checkbox" aria-label="Hide the English and read it" />
-      <h2 class="payoff-title"><span class="ask">Try it. Tap a word you don’t know.</span> <span class="read">Now read it.</span></h2>
-      <p class="payoff-english" lang="en">{line.english}</p>
-      <label class="lift-control" for="lift" aria-hidden="true"><span class="take">Hide the English and read it</span> <span class="bring">Show the English</span></label>
-      <TappableLine prefix="w" clauseEnd={CLAUSE_END} />
-      <p class="turn-source">{line.scholar}, {line.work}</p>
-      <p class="payoff-note">In the app, the English stays above the line.</p>
-      <StoreLinks from="try" />
-    </section>
-
-    <section class="library" id="library">
-      <h2 class="reveal">Pick a text. Read it now.</h2>
-      <p class="library-quote reveal" data-stored>{line.english}</p>
-      <h3 class="start-title reveal">Start with an easier text</h3>
+      <h3 class="start-title reveal">Where to start</h3>
+      <p class="library-lede reveal">Most texts are advanced. These excerpts are easier.</p>
       <ul class="start-list reveal">
         {
           startPath.articles.map((article) => (
             <li class="start-card">
               <a href={articlePath(article)}>
                 <span class="start-card-title" data-stored>{article.title}</span>
-                <span class="start-card-meta"><span>{article.scholar}</span> <span class="level">Easier</span></span>
+                <span class="start-card-meta">
+                  {article.scholar}
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6" /></svg>
+                </span>
               </a>
             </li>
           ))
         }
       </ul>
-      <p class="library-lede reveal">Creed, fiqh, sīrah, ḥadīth, tafsīr. Sorted by difficulty. Most texts are advanced; some are easier.</p>
+      <h3 class="start-title reveal">More excerpts</h3>
       <ArticleWall />
     </section>
 
-    <Still name="close" alt="A chair pushed back from a table in daylight, with a closed book and a phone on its seat and a sweater over its back." class="closing">
+    <Still name="bookmark" alt="A phone rests on a worn green book beside a cup of tea." class="closing">
       <h2 class="reveal">Free. No ads. No subscription.</h2>
       <div class="closing-offer reveal">
         <StoreLinks from="close" />

@@ -111,7 +111,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** the live home page, with qamar360.com for cinematic quality. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **The argument, in order:** read the classics; who the scholars are; you finished the course and opened a real book; you can sound it out but can't read it; in the app the meaning is one tap away; Read, Remember, Listen; try it yourself; pick a text; get the app. The app is filmed on the page's own line wherever a capture allows, so the line the visitor can't read at the turn is the one the app reads, and the word added in Read is the one reviewed in Remember.
+- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read, Remember and Listen show what the app adds. Keep the scholar links with their works in the library, followed by easier texts, more excerpts and a closing invitation to get the app. The recorded screens show other passages and review words.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -193,7 +193,7 @@ The home page has its own wide measure in `src/styles/home.css`. Content pages h
 
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
 
-**The tap section.** Says what to do: "Try it. Tap a word you don’t know." The control is "Hide the English and read it", and it removes only the English. The heading turns to "Now read it."
+**The tap section.** Says what to do: "Try reading a line from Ibn al-Jawzī." then "Which word means “a book”? Tap any word to check." The control is "Hide the English and read it", and it removes only the English. The heading turns to "Now read it."
 
 **Audio.** A native `<audio controls>`. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
 
@@ -228,11 +228,11 @@ Article, word, dictionary, category, author and book pages open on their content
 
 ## Imagery
 
-Real-looking photographs from the Codex route: Claude writes `docs/imagery/<scene>/brief.md`, Codex generates, and Claude looks at every candidate at full size and critiques it. The set since 2026-11-22 is `docs/imagery/natural/brief.md`: daylight from one real direction, ordinary northern places, one man whose face is never shown and whose jaw, where it shows, has a full natural beard, one idea per picture, and the phone as a tool in use. The owner rejected polished scenes as typically AI generated, and anything a person wouldn't do: ask whether someone would really hold, wear or leave it that way.
+Real-looking photographs from the Codex route: Claude writes `docs/imagery/<scene>/brief.md`, Codex generates, and Claude looks at every candidate at full size and critiques it. The reference set is `docs/imagery/natural/brief.md`: daylight from one real direction, ordinary northern places, one man whose face is never shown and whose jaw, where it shows, has a full natural beard, one idea per picture, and the phone as a tool in use. The owner rejected polished scenes as typically AI generated, and anything a person wouldn't do: ask whether someone would really hold, wear or leave it that way.
 
 - No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight. Real Arabic and text are placed afterwards.
 - App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`. Inside a photograph, the phone is generated with a blank screen and a real capture is laid on the glass in perspective, with its light, softness and reflection matched to the photo, and nothing in it redrawn. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
-- The wide export serves screens wider than they are tall from 900px; the tall one serves phones and any screen held upright. Words never cross a face, a phone's screen or a bright subject, from 375 to 2560 wide: each photo's `--shift` and `--shade` in `home.css` keep them on its dark side, at 4.5:1 or better. On the shortest phones the first screen's words do cross his dark clothes and his hand.
+- The wide export serves screens wider than they are tall from 900px; the tall one serves phones and any screen held upright. Words never cross a face, a phone's screen or a bright subject, from 375 to 2560 wide: each photo's `--shift` and `--shade` in `home.css` keep them on its dark side, at 4.5:1 or better. The train and closing photographs are in `docs/imagery/reading/brief.md`. The hero headline sits below the phone on narrow screens.
 - Add a row to `docs/provenance.md`.
 
 ## Review

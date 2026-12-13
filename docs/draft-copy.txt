@@ -444,3 +444,25 @@ On a tram in the rain, a man holds his phone in one hand. It shows the app’s c
 A phone leans on a jar on a kitchen counter, showing one Arabic word to answer. Behind it, a man dries a bowl.
 A man by the water, seen from the side, wearing an earphone. Its cord falls over the front of his coat.
 A chair pushed back from a table in daylight, with a closed book and a phone on its seat and a sweater over its back.
+
+# Homepage refresh, 2026-12-13
+A reader on a train looks up the Arabic word for “book” in OpenArabic.
+Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.
+Try a passage
+Try reading a line from Ibn al-Jawzī.
+Which word means “a book”? Tap any word to check.
+The English is machine-translated. The audio uses AI voices.
+Tap a word to see what it means.
+Hear the word and read the grammar note.
+Save a word for later.
+Choose “Add to practice” on the word card.
+Review saved words with spaced repetition.
+Hear a single word or a whole line.
+What would you like to read?
+Browse excerpts from classical works on creed, fiqh, sīrah, ḥadīth and tafsīr.
+Where to start
+Most texts are advanced. These excerpts are easier.
+More excerpts
+A phone rests on a worn green book beside a cup of tea.
+A man holds his phone near his mouth at the kitchen table.
+A man wearing an earbud walks along a wooded lakeside path.

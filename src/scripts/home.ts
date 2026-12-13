@@ -21,7 +21,8 @@ function play() {
   for (const stage of stages) {
     const { top, height } = stage.getBoundingClientRect();
     if (top > viewport || top + height < 0) continue;
-    const t = placeAt(-top / (height - viewport), Number(stage.dataset.stops));
+    const distance = height - viewport;
+    const t = distance > 0 ? placeAt(-top / distance, Number(stage.dataset.stops)) : 0;
     stage.style.setProperty('--t', t.toFixed(4));
     stage.dataset.stop = String(Math.round(t));
   }
