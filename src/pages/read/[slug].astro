@@ -15,7 +15,7 @@ export const getStaticPaths = (() => site().published.map((article) => ({ params
 const { article } = Astro.props;
 const author = site().author(article.author_id);
 const category = site().category(article.category_id);
-const image = imageOf(article.image_url);
+const image = imageOf(article.image_url, article.id);
 const label = categoryLabel(category.name);
 const path = articlePath(article);
 let index = 0;
@@ -40,8 +40,10 @@ const jsonLd = [
   <h1 class="article-title" data-stored>{article.title}</h1>
   <p class="quiet meta article-meta"><span><a href={authorPath(author)}><span data-stored>{shownName(author.name)}</span></a>, <span data-stored>{article.book}</span></span> <span class="sep" aria-hidden="true">·</span> <a href={categoryPath(category.name)}>{label}</a> <span class="level">{levelName(article.difficulty_level)}</span></p>
   {image && <img class="article-image" src={image.src(960)} srcset={image.srcset} sizes="(min-width: 44rem) 42rem, 100vw" width={image.width} height={image.height} alt="" decoding="async" fetchpriority="high" />}
-  {audio && <audio class="article-audio" controls preload="none" src={audio} aria-label="This text read aloud in Arabic"></audio>}
-  <p class="quiet disclosures">The English is machine-translated. The audio uses AI voices.</p>
+  <div class="listen-card">
+    {audio && <audio class="article-audio" controls preload="none" src={audio} aria-label="This text read aloud in Arabic"></audio>}
+    <p class="quiet disclosures">The English is machine-translated. The audio uses AI voices.</p>
+  </div>
   {html.includes('class=w') && <p class="tap-hint" aria-hidden="true">Tap a word you don’t know.</p>}
   <a class="skip" href="#after-h">Skip past the text</a>
   <div id="reader" data-gl={`/gl/${article.id}.json`}>

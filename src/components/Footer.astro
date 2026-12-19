@@ -6,13 +6,37 @@ import scholars from '../data/footer-scholars.json';
 
 <footer>
   <div class="footer-inner">
-    <a class="footer-brand" href="/"><Logo /><span>OpenArabic</span></a>
-    <nav class="footer-browse" aria-label="Browse">
-      <p class="footer-links"><a href="/dictionary">Dictionary</a>{' '}<a href="/books/al-fawaid">Al-Fawāʾid</a>{' '}{Object.entries(CATEGORIES).map(([name, label]) => <><a href={categoryPath(name)}>{label}</a>{' '}</>)}</p>
-      <p class="footer-links">{scholars.map((scholar) => <><a href={scholar.path}>{scholar.name}</a>{' '}</>)}</p>
-    </nav>
+    <div class="footer-top">
+      <a class="footer-brand" href="/"><Logo /><span>OpenArabic</span></a>
+      <nav class="footer-cols" aria-label="Browse">
+        <div>
+          <p class="footer-label">Topics</p>
+          <ul>{Object.entries(CATEGORIES).map(([name, label]) => <li><a href={categoryPath(name)}>{label}</a></li>)}</ul>
+        </div>
+        <div>
+          <p class="footer-label">Scholars</p>
+          <ul>{scholars.map((scholar) => <li><a href={scholar.path}>{scholar.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <p class="footer-label">Library</p>
+          <ul>
+            <li><a href="/dictionary">Dictionary</a></li>
+            <li><a href="/books/al-fawaid">Al-Fawāʾid</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-label">Legal</p>
+          <ul>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/terms">Terms</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/account-deletion">Account deletion</a></li>
+            <li><a href="/analytics-choice">Analytics choice</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
     <div class="footer-legal">
-      <p class="footer-links"><a href="/privacy">Privacy</a>{' '}<a href="/terms">Terms</a>{' '}<a href="/contact">Contact</a>{' '}<a href="/account-deletion">Account deletion</a>{' '}<a href="/analytics-choice">Analytics choice</a></p>
       <p class="quiet credits">Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
       <p class="quiet credits">Published by Jonas Yunus Andreasson.</p>
     </div>

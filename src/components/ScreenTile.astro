@@ -1,0 +1,40 @@
+---
+// One real app capture on a raised tile. The screen keeps its own shape and the tile cuts it at one end, so the part a
+// caption talks about is large enough to read. `show` is the share of the capture inside the tile, measured from the end
+// named by `from`; a ring must fall inside it, or the build stops. Choose `show` so the cut falls in a blank band of the
+// capture, never through a line of text. With `whole`, screens from 900px wide show the capture entire, side by side.
+import Screen from './Screen.astro';
+import { RATIO, screens, type ScreenKey } from '../lib/screens';
+
+interface Props {
+  screen: ScreenKey;
+  from: 'top' | 'bottom';
+  show: number;
+  ring?: string;
+  whole?: boolean;
+  /** The share shown from 900px wide when the window is too short for `whole`; two tiles in a row share it. */
+  wide?: number;
+  /** Room, in rem, that the caption and the tile's inset need on a phone, when the caption is long. */
+  copy?: number;
+}
+const { screen, from, show, ring, whole = false, wide, copy } = Astro.props;
+const capture = screens[screen];
+const box = ring ? capture.regions[ring] : null;
+if (ring && !box) throw new Error(`ScreenTile: ${screen} has no region ${ring}.`);
+if (box) {
+  const [, y, , h] = box;
+  for (const part of [show, wide ?? show]) {
+    const inside = from === 'top' ? y + h <= part - 0.03 : y >= 1 - part + 0.03;
+    if (!inside) throw new Error(`ScreenTile: the ring ${screen}.${ring} falls outside the ${part} shown from the ${from}.`);
+  }
+}
+---
+
+<div class="tile-box">
+  <div class:list={['tile', 'screen-tile', `from-${from}`, { whole }]} style={`--ratio:${RATIO};--show:${show}${wide ? `;--show-wide:${wide}` : ''}${copy ? `;--copy:${copy}rem` : ''}`}>
+    <div class="device">
+      <Screen {...capture} />
+      {box && <span class="ring" aria-hidden="true" style={`left:${100 * box[0]}%;top:${100 * box[1]}%;width:${100 * box[2]}%;height:${100 * box[3]}%`}></span>}
+    </div>
+  </div>
+</div>

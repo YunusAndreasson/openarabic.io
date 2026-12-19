@@ -24,7 +24,7 @@ export const CAPTURES = {
     size: [1206, 2622],
     crop: { top: 162, bottom: 0 },
     regions: {
-      pair: [0, 0.61, 1, 0.25],
+      pair: [0, 0.59, 1, 0.29],
       // From just above the title to the end of the first Arabic pair: the whole title and the scholar's name in view.
       opening: [0, 0.2, 1, 0.65],
       // Measured from the pixels: كِتَابِ's ink is [0.6484, 0.7118, 0.1633, 0.0447], here with 1.2% around it.
@@ -38,7 +38,7 @@ export const CAPTURES = {
     crop: { top: 162, bottom: 0 },
     sheetTop: 0.094,
     regions: {
-      card: [0, 0.13, 1, 0.35],
+      card: [0, 0.11, 1, 0.36],
       // The green pill, measured from its pixels (128,184,142) as [0.0597, 0.3911, 0.8806, 0.0593], with 0.3% more
       // at the sides and 0.2% above and below, so its anti-aliased edge stays inside the ring.
       add: [0.0567, 0.3891, 0.8866, 0.0633],
@@ -51,7 +51,7 @@ export const CAPTURES = {
     size: [1080, 2400],
     crop: { top: 118, bottom: 79 },
     regions: {
-      review: [0, 0.35, 1, 0.63],
+      review: [0, 0.35, 1, 0.65],
       // The green pill, measured from its pixels (128,184,142) as [0.5361, 0.9169, 0.4056, 0.0713], with the same room.
       speak: [0.5331, 0.9149, 0.4116, 0.0753],
     },

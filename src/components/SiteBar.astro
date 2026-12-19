@@ -1,0 +1,23 @@
+---
+// The home page's bar: the mark, the page's own sections and the one action. It stays with the reader, with no script.
+import Logo from './Logo.astro';
+---
+
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="/" aria-label="OpenArabic"><Logo size={22} /><span>OpenArabic</span></a>
+    <nav class="bar-nav" aria-label="On this page">
+      <ul>
+        <li><a href="#read">Read</a></li>
+        <li><a href="#remember">Remember</a></li>
+        <li><a href="#listen">Listen</a></li>
+        <li><a href="#library">Library</a></li>
+      </ul>
+    </nav>
+    {import.meta.env.DEV && (
+      // `astro dev` only: the way into translare's draft books (src/preview). Built pages have no such link.
+      <a class="bar-dev" href="/preview">Bookstore</a>
+    )}
+    <a class="top-app" href="/download-app">Get the app</a>
+  </div>
+</header>

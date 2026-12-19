@@ -1,0 +1,22 @@
+---
+// A photograph on the grid: a rounded tile at the size the file can carry, never stretched across the screen.
+// `name` is a file pair in public/ (`<name>.avif` and `.webp`). With `swap`, screens matching `swapMedia` get that pair.
+interface Props {
+  name: string;
+  swap?: string;
+  swapMedia?: string;
+  alt: string;
+  width: number;
+  height: number;
+  class?: string;
+  eager?: boolean;
+}
+const { name, swap, swapMedia = '(max-width: 56.24rem)', alt, width, height, class: className, eager = false } = Astro.props;
+---
+
+<picture class:list={['tile', 'photo-tile', className]}>
+  {swap && <source media={swapMedia} type="image/avif" srcset={`/${swap}.avif`} />}
+  {swap && <source media={swapMedia} type="image/webp" srcset={`/${swap}.webp`} />}
+  <source type="image/avif" srcset={`/${name}.avif`} />
+  <img src={`/${name}.webp`} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</picture>

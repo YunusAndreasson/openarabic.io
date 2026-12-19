@@ -466,3 +466,16 @@ More excerpts
 A phone rests on a worn green book beside a cup of tea.
 A man holds his phone near his mouth at the kitchen table.
 A man wearing an earbud walks along a wooded lakeside path.
+
+# Passage control
+Hide translation
+Show translation
+
+# Polish pass, 2026-12-19: labels for the bar, the footer's columns and the player
+On this page
+Library
+Topics
+Scholars
+Legal
+Play the line
+Pause

@@ -14,7 +14,7 @@ const webp = import.meta.glob<string>('../assets/story/articles/*.webp', { query
         <a href={articlePath(article)}>
         <picture>
           <source type="image/avif" srcset={avif[`../assets/story/articles/${article.id}.avif`]} />
-          <img src={webp[`../assets/story/articles/${article.id}.webp`]} width="560" height="420" alt="" loading="lazy" decoding="async" />
+          <img src={webp[`../assets/story/articles/${article.id}.webp`]} width="720" height="480" alt="" loading="lazy" decoding="async" />
         </picture>
         <h3>{article.title}</h3>
         </a>

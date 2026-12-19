@@ -11,19 +11,23 @@ const rating = snapshotFile() ? site().rating : null;
 ---
 
 <Content title="Download OpenArabic: Read the Classics" description="If you can sound out Arabic script, you can start reading classical texts. Free. No ads. No subscription." canonical="/download-app">
-  <h1>OpenArabic: Read the Classics</h1>
-  <p class="lead">If you can sound out Arabic script, you can start reading classical texts.</p>
-  <p class="price">Free. No ads. No subscription.</p>
-  <p class="quiet">An account is needed in the app.</p>
-  <StoreLinks from="download" />
-  {rating?.average && <p class="quiet rating">{rating.average.toFixed(1)} on the US App Store</p>}
-  <div class="qr-laptop"><StoreQr /></div>
-  <section>
-    <h2>Inside the app</h2>
-    <div class="shots">
-      <Screen {...screens.read} {...screens.read.small} />
-      <Screen {...screens.tap} {...screens.tap.small} />
-      <Screen {...screens.speak} {...screens.speak.small} />
+  <div class="get">
+    <div class="get-words">
+      <h1>OpenArabic: Read the Classics</h1>
+      <p class="lead">If you can sound out Arabic script, you can start reading classical texts.</p>
+      <p class="price">Free. No ads. No subscription.</p>
+      <p class="quiet">An account is needed in the app.</p>
+      <StoreLinks from="download" />
+      {rating?.average && <p class="quiet rating">{rating.average.toFixed(1)} on the US App Store</p>}
+      <div class="qr-laptop"><StoreQr /></div>
     </div>
-  </section>
+    <section aria-labelledby="inside">
+      <h2 id="inside" class="vh">Inside the app</h2>
+      <div class="shots">
+        <Screen {...screens.read} {...screens.read.small} />
+        <Screen {...screens.tap} {...screens.tap.small} />
+        <Screen {...screens.speak} {...screens.speak.small} />
+      </div>
+    </section>
+  </div>
 </Content>

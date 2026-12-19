@@ -109,7 +109,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 ## Overview
 
-- **The bar:** the live home page, with qamar360.com for cinematic quality. It must read as a promo for the app at first sight.
+- **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
 - **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read, Remember and Listen show what the app adds. Keep the scholar links with their works in the library, followed by easier texts, more excerpts and a closing invitation to get the app. The recorded screens show other passages and review words.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
@@ -162,7 +162,16 @@ Published English stays as stored, straight quotes included. Curly quotes are fo
 
 Arabic beside English is always larger than it: `arabic-reading` under a title, `arabic-inline` in a line of English, `arabic-word` for a headword. Amiri has one weight, so Arabic is always 400, even inside a bold line.
 
-On the home page the first screen's h1 is the largest English, and section titles stop at its size. Small type there is 14px for notes and 13px for captions, and the sentence that says who the app is for is never smaller than body text on a phone, except on the shortest screens.
+Home page:
+
+| Role | Size and weight |
+|---|---|
+| The one headline, h1 | `clamp(2.5rem, 4.6vw, 4rem)`, 450, tracking -0.03em |
+| Section heading, h2 (Read, Remember, Listen, the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 450 |
+| Caption title, h3 | 1.0625rem, 550 |
+| Caption, notes | 1rem and 0.9375rem, quiet |
+
+No English is larger than the h1, and nothing is set lighter than 400: display type at weight 300 read as a template. The sentence that says who the app is for is never smaller than body text on a phone, except on the shortest screens.
 
 **Files**
 
@@ -171,7 +180,7 @@ On the home page the first screen's h1 is the largest English, and section title
 
 ## Layout
 
-The home page has its own wide measure in `src/styles/home.css`. Content pages hold one column of about 46rem, and their header and footer share its edges. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
+The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, and tiles sit on its 12 columns. A raised band behind the passage is the only full-width surface; from 900px the first screen stops 56px short of the window so the band shows under it. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Where a photograph leads a row it takes 8 columns and the app screen 4. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 40px above the next, a grammar note sits under its word. Article cards run two to a row on a phone and three on a laptop. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
@@ -191,15 +200,21 @@ The home page has its own wide measure in `src/styles/home.css`. Content pages h
 
 **Coloured word.** Adjacent spans inside one `inline-block` word, changing only `color`. No padding, margin, weight or opacity on a segment. A mark-only segment merges into its base letter. iOS below 26.2 gets one colour, by the reader script. This has never been seen on a real iPhone.
 
+**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, on a ground that is 97% solid, blurred where the browser blurs: Gecko has drawn it unblurred, and the page under it must not read through. Content pages carry the same mark, height and action on a line that scrolls away.
+
+**Tile.** Every photograph and app screen on the home page is a tile: `rounded.capture`, a 1px `outline` edge, on the grid, never full-bleed and never faded into the page. A photograph is shown at no more than its file's width. Its caption sits under it: a title at 550, then one quiet sentence.
+
+**Screen tile.** A real capture in a device frame drawn in CSS (an edge and a radius, no generated phone), on a raised sage ground. Where the window is tall enough, Read's two screens are shown entire, side by side. Elsewhere the tile's own edge cuts the capture at the top or bottom, always in a blank band of the capture and never through a line of text, and never with a fade. A tile and its caption fit one screen at every size. The ring comes from the measured regions in `src/lib/captures.mjs`, and the build fails if a ring falls outside the part shown.
+
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
 
 **The tap section.** Says what to do: "Try reading a line from Ibn al-Jawzī." then "Which word means “a book”? Tap any word to check." The control is "Hide the English and read it", and it removes only the English. The heading turns to "Now read it."
 
-**Audio.** A native `<audio controls>`. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
+**Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, track and time; with no script the native control stays. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
 
 **Attribution.** "Ibn al-Jawzī, Ṣayd al-Khāṭir", quiet, wherever the line appears.
 
-**Footer.** On every page, after a hairline: the mark with the name, browse links, then after a second hairline Privacy, Terms, Contact, Account deletion, Analytics choice. That last page is the only consent UI anywhere: GA4 is off until someone switches it on there. Then "Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC."
+**Footer.** On every page, after a hairline: the mark with the name, then four labelled columns, Topics, Scholars, Library and Legal. Legal holds Privacy, Terms, Contact, Account deletion, Analytics choice. That last page is the only consent UI anywhere: GA4 is off until someone switches it on there. Then "Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC."
 
 **Page frame.** `html lang="en"`, `<main>`, then `<footer>`. One `h1`, one canonical and one JSON-LD block in `<head>`.
 
@@ -207,7 +222,7 @@ The home page has its own wide measure in `src/styles/home.css`. Content pages h
 
 Everything works with no script and with reduced motion, and the static state is a complete page.
 
-- The home page may pin stages to the scroll, bring things in as they arrive, and develop photos. Content pages have no entrance motion.
+- The home page brings tiles in as they arrive (a fade and an 8px rise) and answers hover and focus on every card and link. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
 - In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
 - A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
 - Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
@@ -232,7 +247,8 @@ Real-looking photographs from the Codex route: Claude writes `docs/imagery/<scen
 
 - No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight. Real Arabic and text are placed afterwards.
 - App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`. Inside a photograph, the phone is generated with a blank screen and a real capture is laid on the glass in perspective, with its light, softness and reflection matched to the photo, and nothing in it redrawn. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
-- The wide export serves screens wider than they are tall from 900px; the tall one serves phones and any screen held upright. Words never cross a face, a phone's screen or a bright subject, from 375 to 2560 wide: each photo's `--shift` and `--shade` in `home.css` keep them on its dark side, at 4.5:1 or better. The train and closing photographs are in `docs/imagery/reading/brief.md`. The hero headline sits below the phone on narrow screens.
+- The home page's photographs and the 12 excerpt pictures are one set, in `docs/imagery/polish/brief.md`. Only the closing tile sets words on a photograph: they stay on its dark side, over a shade, at 4.5:1 or better from 375 to 2560 wide. The hero headline sits below the photograph on narrow screens.
+- The 12 excerpts the home page shows use the set's pictures on their own pages too, through `src/data/image-overrides.json`. They hold no person's face, no depiction of a prophet or companion, and no dome, crescent, lantern or calligraphy. Every other article keeps the image stored with it.
 - Add a row to `docs/provenance.md`.
 
 ## Review

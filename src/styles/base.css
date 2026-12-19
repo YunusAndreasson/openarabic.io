@@ -44,21 +44,28 @@ a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; 
 
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Footer. Three groups, told apart by space and a hairline: where to go, what to read, the small print.
+/* Footer. The mark, then where to go in labelled columns, then the small print after a hairline.
    Its links are quiet ink, so green stays the sign of an action in the page above. */
 .footer-inner { max-width: var(--space-page-max); margin: var(--fluid-beat-gap) auto 0; padding: 0 var(--space-gutter) var(--space-block); }
-.footer-inner::before { content: ''; display: block; margin-bottom: var(--space-block); border-top: 1px solid var(--color-outline); }
-.footer-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
+.footer-top { display: grid; gap: var(--space-block); padding-top: var(--space-block); border-top: 1px solid var(--color-outline); }
+.footer-brand { display: inline-flex; align-items: center; align-self: start; justify-self: start; gap: 10px; min-height: 44px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
 .footer-brand svg { color: var(--color-primary); }
-.footer-browse { margin-top: var(--space-thought); }
-.footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-thought); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }
-.footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-on-surface); text-decoration: none; }
-.footer-legal { margin-top: var(--space-block); padding-top: var(--space-thought); border-top: 1px solid var(--color-outline); }
-.footer-legal .footer-links a { color: var(--color-on-surface-quiet); }
-.credits { margin-top: var(--space-word); max-width: var(--space-measure); }
-.footer-links a:hover, .footer-brand:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.footer-links a:focus-visible, .footer-brand:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-block) var(--space-thought); font-size: 0.9375rem; line-height: 1.35; }
+.footer-cols ul { margin: 0; padding: 0; list-style: none; }
+.footer-label { min-height: 32px; color: var(--color-on-surface); font-weight: 500; }
+.footer-cols a { display: inline-flex; align-items: center; min-height: 40px; color: var(--color-on-surface-quiet); text-decoration: none; transition: color var(--duration-state) var(--ease); }
+.footer-cols a:hover { color: var(--color-on-surface); }
+.footer-legal { display: grid; gap: var(--space-word); margin-top: var(--space-block); padding-top: var(--space-thought); border-top: 1px solid var(--color-outline); }
+.credits { max-width: var(--space-measure); font-size: 0.875rem; }
+.footer-brand:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.footer-cols a:focus-visible, .footer-brand:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (min-width: 44rem) { .footer-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 56.25rem) { .footer-inner { padding-inline: var(--space-gutter-laptop); } }
+
+/* The app is the one action a page's header offers, so it is the one filled control there. */
+.top-app { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 18px; color: var(--color-on-primary); background: var(--color-primary); border-radius: 999px; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; text-decoration: none; transition: background-color var(--duration-state) var(--ease); }
+.top-app:hover, .top-app:active { background: var(--color-primary-hover); }
+.top-app:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
 /* The view count's 1×1 image: outside the layout, so it can't shift anything. */
 .view-count { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

@@ -1,29 +1,25 @@
 ---
-// The line at the payoff: DESIGN.md `Word`. One colour, native popover, no script.
-// With `clauseEnd`, the words up to that index and the rest are each kept in one box, so a narrow screen breaks the
-// line where its clauses meet. The boxes are markup only: the text and its spaces are exactly the stored sentence's.
+// Keep both languages verbatim, splitting each at the same clause boundary.
 import line from '../data/story-line.json';
 
-interface Props {
-  prefix: 'w' | 'r';
-  clauseEnd?: number;
-}
-const { prefix, clauseEnd } = Astro.props;
 const tracks = import.meta.glob<string>('../assets/story/words/*.mp3', { query: '?url', import: 'default', eager: true });
 // The words are the stored sentence split on its own spaces. If they ever differ, stop rather than show altered text.
 if (line.words.map((word) => word.arabic).join(' ') !== line.arabic) throw new Error('story-line.json: the words do not rebuild the stored sentence.');
 const indexed = line.words.map((word, index) => ({ word, index }));
-const groups = clauseEnd === undefined ? [indexed] : [indexed.slice(0, clauseEnd + 1), indexed.slice(clauseEnd + 1)];
+const split = indexed.findIndex(({ word }) => word.arabic === 'أَرَهُ') + 1;
+const english = line.english.split(/(?<=,) /);
+if (!split || split === indexed.length || english.length !== 2) throw new Error('Check the clause boundaries in story-line.json.');
+const groups = [indexed.slice(0, split), indexed.slice(split)];
 ---
 
-<div class="line" lang="ar" dir="rtl" role="group" aria-label="A line from Ibn al-Jawzī. Each word opens its meaning.">
+<div role="group" aria-label="A line from Ibn al-Jawzī. Each word opens its meaning.">
   {
     groups.map((group, groupIndex) => (
-      <>
-        {groupIndex > 0 && ' '}
-        <div class="clause">
+      <div class="clause">
+        <p class="payoff-english" id={`translation-${groupIndex + 1}`} lang="en" data-stored>{english[groupIndex]}</p>
+        <div class="line" lang="ar" dir="rtl">
           {group.map(({ word, index }, position) => {
-            const id = `${prefix}${index}`;
+            const id = `w${index}`;
             return (
               <>
                 {position > 0 && ' '}
@@ -38,7 +34,7 @@ const groups = clauseEnd === undefined ? [indexed] : [indexed.slice(0, clauseEnd
             );
           })}
         </div>
-      </>
+      </div>
     ))
   }
 </div>
