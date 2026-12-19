@@ -247,8 +247,8 @@ Real-looking photographs from the Codex route: Claude writes `docs/imagery/<scen
 
 - No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight. Real Arabic and text are placed afterwards.
 - App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`. Inside a photograph, the phone is generated with a blank screen and a real capture is laid on the glass in perspective, with its light, softness and reflection matched to the photo, and nothing in it redrawn. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
-- The home page's photographs and the 12 excerpt pictures are one set, in `docs/imagery/polish/brief.md`. Only the closing tile sets words on a photograph: they stay on its dark side, over a shade, at 4.5:1 or better from 375 to 2560 wide. The hero headline sits below the photograph on narrow screens.
-- The 12 excerpts the home page shows use the set's pictures on their own pages too, through `src/data/image-overrides.json`. They hold no person's face, no depiction of a prophet or companion, and no dome, crescent, lantern or calligraphy. Every other article keeps the image stored with it.
+- The home page's photographs are one set, in `docs/imagery/polish/brief.md`. A hand holds a phone as a person does: in the palm, fingertips over the far edge, the thumb on the glass, never pinched at its edges. Only the closing tile sets words on a photograph: they stay on its dark side, over a shade, at 4.5:1 or better from 375 to 2560 wide. The hero headline sits below the photograph on narrow screens.
+- The 12 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, cropped to 3:2 from the top edge. Every article keeps the image stored with it; this site replaces none.
 - Add a row to `docs/provenance.md`.
 
 ## Review

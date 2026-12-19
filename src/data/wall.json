@@ -1,5 +1,5 @@
 {
- "source": "Published articles, title and image as stored, snapshot 62effa92, chosen by hand on 2026-11-01: no invented lettering, no close faces.",
+ "source": "Published articles, title and image as stored, snapshot cd7d1336, chosen by hand on 2026-12-19 as one set: land, water and sky with nobody in the frame, no lettering. Each thumbnail is the stored image cropped to 3:2 from its top edge.",
  "articles": [
   {
    "id": 432,
@@ -7,29 +7,24 @@
    "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 276,
-   "title": "Returning to God",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 520,
-   "title": "Prayer During Illness",
-   "scholar": "al-Bukhārī"
-  },
-  {
-   "id": 345,
-   "title": "Brotherhood in Islam",
+   "id": 353,
+   "title": "When Earth Replaces Water",
    "scholar": "an-Nawawī"
   },
   {
-   "id": 311,
-   "title": "Praise and Petition in Prayer",
-   "scholar": "Ibn Taymiyyah"
+   "id": 458,
+   "title": "Adam and the Rebel",
+   "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 444,
-   "title": "The Prophet's Character",
-   "scholar": "adh-Dhahabī"
+   "id": 537,
+   "title": "Intercession on Judgment Day",
+   "scholar": "al-Bukhārī"
+  },
+  {
+   "id": 322,
+   "title": "God's Majesty",
+   "scholar": "Ibn al-Qayyim"
   },
   {
    "id": 412,
@@ -37,29 +32,34 @@
    "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 523,
-   "title": "The Verse of the Throne",
-   "scholar": "al-Bukhārī"
+   "id": 444,
+   "title": "The Prophet's Character",
+   "scholar": "adh-Dhahabī"
   },
   {
-   "id": 325,
-   "title": "The Night of the Migration",
-   "scholar": "Ibn al-Qayyim"
+   "id": 459,
+   "title": "Victory Belongs to God",
+   "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 468,
-   "title": "Patience in Hard Times",
+   "id": 557,
+   "title": "Patience Under Decree",
    "scholar": "Ibn Taymiyyah"
   },
   {
-   "id": 541,
-   "title": "The Barley Loaf That Fed Eighty",
-   "scholar": "al-Bukhārī"
+   "id": 334,
+   "title": "The Prophet's Refuge in the Cave",
+   "scholar": "Ibn al-Qayyim"
   },
   {
-   "id": 409,
-   "title": "Sincere Worship",
-   "scholar": "adh-Dhahabī"
+   "id": 384,
+   "title": "Creation Points to Resurrection",
+   "scholar": "Ibn al-Qayyim"
+  },
+  {
+   "id": 390,
+   "title": "Oaths of Provision",
+   "scholar": "Ibn al-Qayyim"
   }
  ]
 }

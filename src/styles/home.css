@@ -211,7 +211,7 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   .photo-lead > .cell:first-child { grid-column: span 8; }
   .photo-lead > .cell:last-child { grid-column: span 4; }
   /* The wider crop keeps his whole head. */
-  .photo-lead .photo-tile img { object-position: 50% 6%; }
+  .photo-lead .photo-tile img { object-position: 50% 0%; }
   /* Side by side, two screens share one cut, so their tiles are one height; the caption sits beside its pair, so it needs less room. */
   .screen-tile { --cut: var(--show-wide, var(--show)); --w: min(64cqw, 21rem, (100svh - var(--bar) - 13rem) * var(--ratio) / var(--cut)); }
   /* A photograph beside a screen takes the screen's height. */

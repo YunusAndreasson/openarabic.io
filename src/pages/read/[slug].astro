@@ -15,7 +15,7 @@ export const getStaticPaths = (() => site().published.map((article) => ({ params
 const { article } = Astro.props;
 const author = site().author(article.author_id);
 const category = site().category(article.category_id);
-const image = imageOf(article.image_url, article.id);
+const image = imageOf(article.image_url);
 const label = categoryLabel(category.name);
 const path = articlePath(article);
 let index = 0;

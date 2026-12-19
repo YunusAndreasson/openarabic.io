@@ -93,17 +93,17 @@ The app’s reader with its player open along the bottom, playing a text aloud.
 
 # Article titles as stored, not new copy.
 Ten Daily Supplications
-Returning to God
-Prayer During Illness
-Brotherhood in Islam
-Praise and Petition in Prayer
-The Prophet's Character
+When Earth Replaces Water
+Adam and the Rebel
+Intercession on Judgment Day
+God's Majesty
 A Path to Mercy
-The Verse of the Throne
-The Night of the Migration
-Patience in Hard Times
-The Barley Loaf That Fed Eighty
-Sincere Worship
+The Prophet's Character
+Victory Belongs to God
+Patience Under Decree
+The Prophet's Refuge in the Cave
+Creation Points to Resurrection
+Oaths of Provision
 
 # Home page, second slice.
 You finished the course. Then you opened a real book.
@@ -464,7 +464,7 @@ Where to start
 Most texts are advanced. These excerpts are easier.
 More excerpts
 A phone rests on a worn green book beside a cup of tea.
-A man holds his phone near his mouth at the kitchen table.
+A man at a kitchen table holds his phone, about to answer a review card aloud.
 A man wearing an earbud walks along a wooded lakeside path.
 
 # Passage control

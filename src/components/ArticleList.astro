@@ -21,7 +21,7 @@ const { articles, authorOf } = Astro.props;
 
 <ul class="cards">
   {articles.map((article) => {
-    const image = imageOf(article.image_url, article.id);
+    const image = imageOf(article.image_url);
     return (
       <li class="card">
         <a href={articlePath(article)}>

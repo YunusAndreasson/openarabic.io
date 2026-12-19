@@ -2,9 +2,10 @@
 
 | File | Prompt | Tool | Date | Captures used |
 |---|---|---|---|---|
-| `public/home/hero-tall.*`, `public/home/hero-wide.*` | First screen, upright and wide, `docs/imagery/polish/brief.md` | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-19 | `ios/02-tap-word`, laid on blank glass in perspective |
-| `public/home/remember.*`, `public/home/listen.*`, `public/home/close-wide.*`, `public/home/close-tall.*` | Remember, Listen and Close, same brief | Same | 2026-12-19 | None |
-| `src/assets/story/articles/{432,276,520,345,311,444,412,523,325,468,541,409}.*`, `public/excerpts/*` | The 12 excerpts, same brief | Same | 2026-12-19 | None |
+| `public/home/hero-tall.*`, `public/home/hero-wide.*` | First screen, upright and wide, `docs/imagery/polish/brief.md`, second round | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-19 | `ios/02-tap-word`, laid on blank glass in perspective |
+| `public/home/remember.*` | Remember, same brief, second round | Same | 2026-12-19 | `09-voice-review-speak-prompt`, laid on blank glass in perspective |
+| `public/home/listen.*`, `public/home/close-wide.*`, `public/home/close-tall.*` | Listen and Close, same brief | Same | 2026-12-19 | None |
+| `src/assets/story/articles/{432,353,458,537,322,412,444,459,557,334,384,390}.*` | The stored images of 12 published articles, cropped to 3:2 from the top edge (`src/data/wall.json`) | The app's content, as stored | 2026-12-19 | None |
 | `public/train-wide.*`, `public/train-tall.*` | Reader on the train, `docs/imagery/reading/brief.md` | Codex, built-in Imagegen | 2026-12-13 | `ios/02-tap-word`, projected onto blank glass |
 | `public/bookmark-wide.*`, `public/bookmark-tall.*` | Book beside tea, same brief | Codex, built-in Imagegen | 2026-12-13 | None |
 | `public/morning-wide.*`, `public/morning-tall.*`, `public/walk-wide.*`, `public/walk-tall.*` | Morning review and listening on a walk, same brief | Codex, built-in Imagegen | 2026-12-13 | None |
