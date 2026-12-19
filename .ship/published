@@ -3,18 +3,17 @@
   "production": true,
   "hash": "cd7d1336428a9f6f52603fb58f8f6de53b8e444d7b117a2b208b03ad7099b70d",
   "hashOf": "snapshot",
-  "buildHash": "fe636ac20039e951f6dcbb36c6426b1378a6c14ddff0c677502df0a118666bdb",
-  "approved": true,
-  "workerVersion": "4b5c7c40-7448-4dfc-9b6d-694055d426e4",
-  "indexSha256": "3a7f2688a401399d11323c2576b33d4c5da3b87a0c95d5e1064cffb48be857e6",
-  "publishedAt": "2026-12-13T00:36:43.584Z",
+  "buildHash": "366987801b111118e536def1ca037ef5a659448e6e1de8190534bb6b697c09f6",
+  "workerVersion": "9a63770b-5f68-4a75-a636-25c26fe1937b",
+  "indexSha256": "84c6c84e7de9736a86e93bd0eda3695be5731997ac16ec3b3534f20e4a7ea4ad",
+  "publishedAt": "2026-12-13T10:31:53.658Z",
   "previous": {
     "production": true,
-    "hash": "e8196b9054b1488084fe54012ed16c3e41869c717c541cfb83d5bdc30c3f54cb",
+    "hash": "cd7d1336428a9f6f52603fb58f8f6de53b8e444d7b117a2b208b03ad7099b70d",
     "hashOf": "snapshot",
-    "buildHash": "5c9f4933307ec29cbd7572cc20223fbb94bc87b25110e779da18c1ef147eb0ea",
-    "workerVersion": "2fe8ba38-0a01-4c20-ab46-8054c56602fc",
-    "indexSha256": "99fa99ebc11b94e222a7d0a254f41213cd1cadfca7b07809dd0359b19dcd767f",
-    "publishedAt": "2026-11-22T18:19:41.914Z"
+    "buildHash": "dae3e3cbc81344b2ae47f9485fbf1621e3aa639405a2a4312b62ff26d4c7592b",
+    "workerVersion": "b12cbada-4299-4c36-aa9a-8197817288b4",
+    "indexSha256": "1aa4acd97909beb5125a9be4b215bed5a72475c0fef69357cbdf7b6b931b40e7",
+    "publishedAt": "2026-12-13T05:51:38.469Z"
   }
 }
