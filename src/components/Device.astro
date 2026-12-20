@@ -1,0 +1,25 @@
+---
+// One real app capture, entire, in a phone drawn in CSS: an edge, a bezel and a radius, with all four corners. Nothing
+// ever cuts it and nothing is drawn on it. The device's width is `--dw`, set where it is placed.
+import { screens, type ScreenKey } from '../lib/screens';
+import '../styles/device.css';
+
+interface Props {
+  screen: ScreenKey;
+  class?: string;
+  eager?: boolean;
+  /** A second showing of a screen already described on the page. */
+  decorative?: boolean;
+  /** The widest the device is shown, in CSS px, so the browser picks the smaller file where it is enough. */
+  sizes?: string;
+}
+const { screen, class: className, eager = false, decorative = false, sizes = '(min-width: 56.25rem) 280px, 62vw' } = Astro.props;
+const capture = screens[screen];
+---
+
+<div class:list={['device', capture.height === 2400 && 'whole', className]} style={`--ratio:${capture.ratio.toFixed(5)}`}>
+  <picture>
+    <source type="image/avif" srcset={`${capture.small.avif} ${capture.small.width}w, ${capture.avif} ${capture.width}w`} sizes={sizes} />
+    <img src={capture.webp} srcset={`${capture.small.webp} ${capture.small.width}w, ${capture.webp} ${capture.width}w`} sizes={sizes} width={capture.width} height={capture.height} alt={decorative ? '' : capture.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
+</div>

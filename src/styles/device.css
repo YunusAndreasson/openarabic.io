@@ -1,0 +1,14 @@
+/* Loaded by Device.astro, on the home page and /download-app. */
+/* A phone: a real capture, entire, with a bezel, an edge and a radius drawn here. `--dw` is its width. */
+.device {
+  --bz: calc(var(--dw) * 0.022);
+  position: relative; flex: none; width: var(--dw); aspect-ratio: var(--ratio); margin: var(--bz);
+  border-radius: 12.5% / calc(12.5% * var(--ratio)); background: var(--color-on-primary);
+  box-shadow: 0 0 0 var(--bz) var(--color-on-primary), 0 0 0 calc(var(--bz) + 1px) color-mix(in oklch, var(--color-on-surface) 22%, transparent),
+    0 calc(var(--dw) * 0.03) calc(var(--dw) * 0.06) color-mix(in oklch, var(--color-on-primary) 50%, transparent),
+    0 calc(var(--dw) * 0.16) calc(var(--dw) * 0.32) calc(var(--dw) * -0.08) color-mix(in oklch, var(--color-on-primary) 80%, transparent);
+}
+.device picture { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
+.device img { display: block; width: 100%; height: 100%; }
+/* The camera, which a capture does not hold. Only on a capture that includes its status bar. */
+.device.whole::before { content: ''; position: absolute; z-index: 1; top: 1.35%; left: 50%; width: 3.4%; aspect-ratio: 1; translate: -50%; border-radius: 50%; background: var(--color-on-primary); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-on-surface) 8%, transparent); }

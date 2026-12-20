@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import SiteBar from '../components/SiteBar.astro';
-import ScreenTile from '../components/ScreenTile.astro';
-import PhotoTile from '../components/PhotoTile.astro';
+import Device from '../components/Device.astro';
+import Backdrop from '../components/Backdrop.astro';
 import ArticleWall from '../components/ArticleWall.astro';
 import TappableLine from '../components/TappableLine.astro';
 import StoreQr from '../components/StoreQr.astro';
@@ -30,16 +30,22 @@ const scholars = scholarData.scholars.map((scholar) => {
 <Base>
   <SiteBar />
   <main>
-    <section class="hero wrap" id="top">
-      <div class="hero-words">
-        <h1 aria-label="Read the classics in Arabic."><span>Read the classics</span> <span>in Arabic.</span></h1>
-        <p class="intro">Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.</p>
-        <p class="lede">If you can sound out Arabic script, you can start reading classical texts.</p>
-        <StoreLinks />
-        <p class="offer-note">Free. No ads. No subscription. An account is needed in the app.</p>
-        <p class="hero-try"><a href="#payoff">Try a passage <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" /></svg></a></p>
+    <section class="hero" id="top">
+      <Backdrop name="dawn" tall="dawn-tall" eager />
+      <div class="hero-inner wrap">
+        <div class="hero-words">
+          <h1 aria-label="Read the classics of Islam in Arabic."><span>Read the classics</span> <span>of Islam in Arabic.</span></h1>
+          <p class="intro">Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.</p>
+          <p class="lede">If you can sound out Arabic script, you can start reading classical texts.</p>
+          <StoreLinks />
+          <p class="offer-note">Free. No ads. No subscription. An account is needed in the app.</p>
+          <p class="hero-try"><a href="#payoff">Try a passage <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" /></svg></a></p>
+        </div>
+        <div class="hero-art">
+          <Device class="hero-front" screen="reader" eager sizes="(min-width: 56.25rem) 320px, 56vw" />
+          <Device class="hero-back" screen="explore" eager sizes="(min-width: 56.25rem) 280px, 48vw" />
+        </div>
       </div>
-      <PhotoTile class="hero-photo" name="home/hero-tall" swap="home/hero-wide" swapMedia="(max-width: 56.24rem) and (max-height: 739px)" width={1122} height={1402} alt="A reader on a train looks up the Arabic word for “book” in OpenArabic." eager />
     </section>
 
     <div class="band" id="payoff">
@@ -71,67 +77,74 @@ const scholars = scholarData.scholars.map((scholar) => {
     </div>
 
     <section class="feature wrap" id="read">
-      <header class="sec-head"><h2>Read</h2></header>
-      <div class="tiles halves">
-        <div class="cell reveal">
-          <ScreenTile screen="read" from="bottom" show={0.43} wide={0.594} ring="word" whole />
-          <div class="caption"><h3>Tap a word to see what it means.</h3></div>
+      <div class="feature-grid reveal">
+        <h2>Read</h2>
+        <div class="feature-art shelf">
+          <div class="slide"><Device screen="reader" decorative /></div>
+          <div class="slide low"><Device screen="word" /></div>
         </div>
-        <div class="cell reveal">
-          <ScreenTile screen="tap" from="top" show={0.605} wide={0.594} ring="add" whole copy={17.5} />
-          <div class="caption pairs">
-            <div>
-              <h3>Hear the word and read the grammar note.</h3>
-              <p>For most words, see the root and other words built on it.</p>
-            </div>
-            <div>
-              <h3>Save a word for later.</h3>
-              <p>Choose “Add to practice” on the word card.</p>
-            </div>
-          </div>
-        </div>
+        <ul class="notes">
+          <li class="caption">
+            <h3>Tap a word to see what it means.</h3>
+            <p>Colour shows how multi-part words are built.</p>
+          </li>
+          <li class="caption">
+            <h3>Hear the word and read the grammar note.</h3>
+            <p>For most words, see the root and other words built on it.</p>
+          </li>
+          <li class="caption">
+            <h3>Save a word for later.</h3>
+            <p>Choose “Add to practice” on the word card.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
     <section class="feature wrap" id="remember">
-      <header class="sec-head"><h2>Remember</h2></header>
-      <div class="tiles wide-first photo-lead">
-        <div class="cell reveal">
-          <PhotoTile name="home/remember" width={1536} height={1024} alt="A man at a kitchen table holds his phone, about to answer a review card aloud." />
-          <div class="caption"><h3>Review saved words with spaced repetition.</h3></div>
+      <div class="feature-grid flip reveal">
+        <h2>Remember</h2>
+        <div class="feature-art shelf">
+          <div class="slide"><Device screen="practice" /></div>
+          <div class="slide low"><Device screen="speak" /></div>
         </div>
-        <div class="cell reveal">
-          <ScreenTile screen="speak" from="bottom" show={0.7} ring="speak" />
-          <div class="caption">
+        <ul class="notes">
+          <li class="caption">
+            <h3>Review saved words with spaced repetition.</h3>
+            <p>Words return when your predicted recall falls to 90%.</p>
+          </li>
+          <li class="caption">
             <h3>Hear the Arabic, then say what it means in English.</h3>
             <p>The app grades your answer.</p>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section class="feature wrap" id="listen">
-      <header class="sec-head"><h2>Listen</h2></header>
-      <div class="tiles wide-last">
-        <div class="cell reveal">
-          <div class="tile player">
-            <p class="player-english" lang="en" data-stored>{line.english}</p>
-            <p class="player-line" lang="ar" dir="rtl">{line.arabic}</p>
-            <div class="player-row">
-              <button class="play-button" type="button" aria-label="Play the line" hidden>
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="to-play" d="M6 3.5v13l11-6.5z" /><path class="to-pause" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" /></svg>
-              </button>
-              <div class="track" hidden><span></span></div>
-              <span class="time" hidden></span>
-              <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+    <section class="feature listen" id="listen">
+      <Backdrop name="lake" />
+      <div class="wrap">
+        <div class="feature-grid wide reveal">
+          <h2>Listen</h2>
+          <div class="feature-art"><Device screen="player" /></div>
+          <div class="listen-side">
+            <div class="tile player">
+              <p class="player-english" lang="en" data-stored>{line.english}</p>
+              <p class="player-line" lang="ar" dir="rtl">{line.arabic}</p>
+              <div class="player-row">
+                <button class="play-button" type="button" aria-label="Play the line" hidden>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="to-play" d="M6 3.5v13l11-6.5z" /><path class="to-pause" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" /></svg>
+                </button>
+                <div class="track" hidden><span></span></div>
+                <span class="time" hidden></span>
+                <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+              </div>
+              <p class="source">{line.scholar}, {line.work}</p>
             </div>
-            <p class="source">{line.scholar}, {line.work}</p>
+            <ul class="notes">
+              <li class="caption"><h3>Hear a single word or a whole line.</h3></li>
+              <li class="caption"><h3>Every text plays English first, then Arabic, or Arabic only.</h3></li>
+            </ul>
           </div>
-          <div class="caption"><h3>Hear a single word or a whole line.</h3></div>
-        </div>
-        <div class="cell reveal">
-          <PhotoTile name="home/listen" width={1536} height={1024} alt="A man wearing an earbud walks along a wooded lakeside path." />
-          <div class="caption"><h3>Every text plays English first, then Arabic, or Arabic only.</h3></div>
         </div>
       </div>
     </section>
@@ -174,22 +187,15 @@ const scholars = scholarData.scholars.map((scholar) => {
       <ArticleWall />
     </section>
 
-    <section class="closing-wrap wrap">
-      <div class="tile closing reveal">
-        <picture class="closing-photo">
-          <source media="(max-width: 56.24rem)" type="image/avif" srcset="/home/close-tall.avif" />
-          <source media="(max-width: 56.24rem)" type="image/webp" srcset="/home/close-tall.webp" />
-          <source type="image/avif" srcset="/home/close-wide.avif" />
-          <img src="/home/close-wide.webp" width="1672" height="941" alt="A phone rests on a worn green book beside a cup of tea." loading="lazy" decoding="async" />
-        </picture>
-        <div class="closing-words">
-          <h2>Free. No ads. No subscription.</h2>
-          <div class="closing-offer">
-            <StoreLinks from="close" />
-            <div class="qr-plate"><StoreQr /></div>
-          </div>
-          <p class="offer-note">An account is needed in the app. Free as ṣadaqah jāriyah.</p>
+    <section class="closing">
+      <Backdrop name="night" tall="night-tall" />
+      <div class="closing-words wrap reveal">
+        <h2>Free. No ads. No subscription.</h2>
+        <div class="closing-offer">
+          <StoreLinks from="close" />
+          <div class="qr-plate"><StoreQr /></div>
         </div>
+        <p class="offer-note">An account is needed in the app. Free as ṣadaqah jāriyah.</p>
       </div>
     </section>
   </main>

@@ -99,30 +99,33 @@ async function check(driver, width, height) {
       await waitFor(`!document.querySelector(':popover-open') && document.activeElement.matches('${selector}')`);
     }
   }
-  const demos = `[...document.querySelectorAll('.cell')].filter(cell => cell.querySelector('.screen-tile'))`;
-  assert(await ev(`${demos}.every(cell => {
-    const tile = cell.querySelector('.screen-tile').getBoundingClientRect();
-    const copy = cell.querySelector('.caption').getBoundingClientRect();
-    return copy.bottom - tile.top <= innerHeight - document.querySelector('.bar').getBoundingClientRect().height;
-  })`), 'each app screen fits with its caption under the bar');
-  assert(await ev(`[...document.querySelectorAll('.ring')].every(ring => {
-    const r = ring.getBoundingClientRect(), tile = ring.closest('.screen-tile').getBoundingClientRect();
-    return r.width > 0 && r.top >= tile.top && r.bottom <= tile.bottom && r.left >= tile.left && r.right <= tile.right;
-  })`), 'every ring inside its tile');
+  // An app screen is shown whole: its picture keeps the file's own shape, and nothing is drawn over it.
+  const demos = `[...document.querySelectorAll('.feature .device')]`;
+  await ev(`Promise.all([...document.querySelectorAll('.device img')].map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); })).then(() => true)`);
+  assert(await ev(`[...document.querySelectorAll('.device img')].every(img => {
+    const r = img.getBoundingClientRect();
+    return img.naturalWidth > 0 && getComputedStyle(img).objectFit !== 'cover' && Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) < 0.01;
+  })`), 'every app screen is whole, at its own shape');
+  assert.equal(await ev(`document.querySelectorAll('.device > :not(picture)').length`), 0, 'nothing drawn on an app screen');
+  // A landscape runs from edge to edge of the window and fades into the page: never a picture in a box.
+  assert(await ev(`[...document.querySelectorAll('.backdrop')].length === 3 && [...document.querySelectorAll('.backdrop')].every(b => {
+    const r = b.getBoundingClientRect(), style = getComputedStyle(b);
+    return r.left <= 0.5 && r.right >= document.documentElement.clientWidth - 0.5 && (style.maskImage || style.webkitMaskImage || 'none') !== 'none';
+  })`), 'every landscape is full-bleed and masked');
 
-  // Follow the page with real input. A stationary screenshot misses captions which
-  // disappear between stops or never come back after a quick swipe.
+  // Follow the page with real input. A stationary screenshot misses what disappears between stops
+  // or never comes back after a quick swipe.
   const seen = new Set();
-  for (let i = 0; i < 32; i++) {
+  for (let i = 0; i < 40; i++) {
     const { top, done, visible } = await ev(`({
       top: scrollY,
       done: document.querySelector('#library').getBoundingClientRect().top < innerHeight,
-      visible: ${demos}.flatMap((cell, index) => {
-        const image = cell.querySelector('.screen-tile img');
-        const rect = cell.querySelector('.screen-tile').getBoundingClientRect();
-        const text = cell.querySelector('h3');
-        return image.naturalWidth && rect.top < innerHeight && rect.bottom > 0 &&
-          text.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? [index] : [];
+      visible: ${demos}.flatMap((device, index) => {
+        const rect = device.getBoundingClientRect();
+        const notes = device.closest('.feature').querySelector('.notes');
+        return rect.top < innerHeight && rect.bottom > 0 && rect.left < innerWidth && rect.right > 0 &&
+          device.checkVisibility({opacityProperty: true, visibilityProperty: true}) &&
+          notes.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? [index] : [];
       }),
     })`);
     visible.forEach(index => seen.add(index));
@@ -131,7 +134,7 @@ async function check(driver, width, height) {
     await waitFor(`scrollY > ${top}`);
     await sleep(120);
   }
-  assert.equal(seen.size, 3, 'all three app screens visible while scrolling');
+  assert.equal(seen.size, 5, 'all five app screens visible while scrolling');
   assert(await ev('document.querySelector("#library").getBoundingClientRect().top < innerHeight'), 'reached the library');
 }
 

@@ -4,8 +4,7 @@ import Content from '../layouts/Content.astro';
 import StoreLinks from '../components/StoreLinks.astro';
 import StoreQr from '../components/StoreQr.astro';
 import { site, snapshotFile } from '../lib/snapshot.mjs';
-import Screen from '../components/Screen.astro';
-import { screens } from '../lib/screens';
+import Device from '../components/Device.astro';
 
 const rating = snapshotFile() ? site().rating : null;
 ---
@@ -24,9 +23,9 @@ const rating = snapshotFile() ? site().rating : null;
     <section aria-labelledby="inside">
       <h2 id="inside" class="vh">Inside the app</h2>
       <div class="shots">
-        <Screen {...screens.read} {...screens.read.small} />
-        <Screen {...screens.tap} {...screens.tap.small} />
-        <Screen {...screens.speak} {...screens.speak.small} />
+        <Device screen="reader" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
+        <Device screen="word" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
+        <Device screen="player" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
       </div>
     </section>
   </div>

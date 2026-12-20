@@ -40,6 +40,7 @@ A past-tense verb with the -tu 'I' ending, used here in a figurative sense of st
 A preposition 'on/upon'. This particular verb of stumbling-onto pairs with 'ala to introduce what one chances upon, so 'ala marks the treasure as the thing happened upon. It also forces the genitive on the noun that follows.
 The noun governed by the preceding 'on', indefinite ('a treasure') and in the genitive that the preposition requires. Its indefiniteness keeps the image general, any treasure, fitting the simile. It is the thing the figurative stumbling lands on.
 Read the classics in Arabic.
+Read the classics of Islam in Arabic.
 Get the app
 OpenArabic
 Download on the App Store
@@ -479,3 +480,10 @@ Scholars
 Legal
 Play the line
 Pause
+
+# Edges pass, 2026-12-20: descriptions of the app screens shown whole
+The app’s Practice screen: the words you would recall right now, and a button to review today’s words.
+The app’s reader with its player running under the text.
+The app’s reader on a text by Ibn al-Qayyim: an English line above each classical Arabic line, with parts of the words in colour.
+The app’s sheet for the word الصَّبْر: its meaning, an audio button, Add to practice, and the root it comes from.
+The app’s Explore screen: a text to continue, featured texts and topics.

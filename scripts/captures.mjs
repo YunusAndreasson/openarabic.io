@@ -33,7 +33,9 @@ for (const [key, capture] of Object.entries(CAPTURES)) {
     continue;
   }
   const [width, height] = croppedSize(capture);
-  if (Math.abs(width / height - RATIO) > 0.0002) {
+  // A cropped capture keeps the shared shape; one shown whole (no crop at all) keeps its own.
+  const whole = capture.crop.top === 0 && capture.crop.bottom === 0;
+  if (!whole && Math.abs(width / height - RATIO) > 0.0002) {
     console.error(`${key}: cropped to ${width}×${height}, whose shape ${(width / height).toFixed(5)} isn't the shared ${RATIO.toFixed(5)}.`);
     failed = true;
     continue;

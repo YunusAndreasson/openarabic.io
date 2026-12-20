@@ -126,17 +126,20 @@ audio { width: 100%; height: 48px; color-scheme: dark; max-width: var(--space-me
 .meta a { color: var(--color-on-surface-quiet); }
 .meta a:hover { color: var(--color-on-surface); }
 .sep { color: var(--color-outline); }
-/* Phones are sent to the store, so this page is read on a laptop: the words on the left line, the three screens on one tile. */
+/* Phones are sent to the store, so this page is read on a laptop: the words on the left line, three whole phones beside
+   them, each a step lower than the last. */
 :root:has(.get) { --content-max: 72rem; }
 .get { display: grid; gap: var(--space-block); }
 .get-words > .stores { margin-top: var(--space-thought); }
 .content .get section { margin-top: 0; }
-.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 20px); padding: clamp(16px, 3vw, 36px); background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklch, var(--color-primary-deep) 34%, var(--color-surface-raised)), var(--color-surface-raised) 70%); border: 1px solid var(--color-outline); border-radius: var(--radius-capture); }
-.shots picture { display: block; }
-.shots img { display: block; width: 100%; height: auto; border-radius: clamp(10px, 2vw, 22px); border: 1px solid color-mix(in oklch, var(--color-on-surface) 18%, var(--color-surface)); }
+.shots { --dw: min(25vw, 13.25rem); display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2.4vw, 28px); padding-block: 8px 40px; }
+.shots .device:nth-child(2) { margin-top: calc(var(--dw) * 0.2); }
+.shots .device:nth-child(3) { margin-top: calc(var(--dw) * 0.4); }
 @media (min-width: 56.25rem) {
-  .get { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-block) clamp(32px, 6vw, 96px); padding-block: clamp(8px, 4svh, 48px); }
+  .get { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-block) clamp(24px, 4vw, 64px); padding-block: clamp(8px, 4svh, 48px); }
   .get h1 { font-size: clamp(2.5rem, 4.2vw, 3.5rem); font-weight: 450; letter-spacing: -0.03em; }
+  .shots { --dw: min(14.2vw, 12.75rem); position: relative; }
+  .shots::before { content: ''; position: absolute; inset: 0 -4%; z-index: -1; background: radial-gradient(closest-side, color-mix(in oklch, var(--color-primary) 14%, transparent), transparent); }
 }
 .qr-laptop { display: none; margin-top: var(--space-thought); }
 /* The QR: dark modules on a light plate, as on the home page. Without these the SVG fills the column and draws nothing. */

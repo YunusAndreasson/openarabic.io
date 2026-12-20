@@ -180,7 +180,7 @@ No English is larger than the h1, and nothing is set lighter than 400: display t
 
 ## Layout
 
-The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, and tiles sit on its 12 columns. A raised band behind the passage is the only full-width surface; from 900px the first screen stops 56px short of the window so the band shows under it. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Where a photograph leads a row it takes 8 columns and the app screen 4. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
+The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and the three landscapes (first screen, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. A feature (Read, Remember, Listen) is its name and notes on 4 columns and its phones on 7, the side alternating; on a narrow screen the phones are a row to swipe, the first centred and the next showing at the edge. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 40px above the next, a grammar note sits under its word. Article cards run two to a row on a phone and three on a laptop. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
@@ -202,13 +202,15 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, on a ground that is 97% solid, blurred where the browser blurs: Gecko has drawn it unblurred, and the page under it must not read through. Content pages carry the same mark, height and action on a line that scrolls away.
 
-**Tile.** Every photograph and app screen on the home page is a tile: `rounded.capture`, a 1px `outline` edge, on the grid, never full-bleed and never faded into the page. A photograph is shown at no more than its file's width. Its caption sits under it: a title at 550, then one quiet sentence.
+**Device.** An app screen is a real capture, entire, in a phone drawn in CSS (`src/components/Device.astro`, `src/styles/device.css`): a bezel, a 1px edge, a radius and a shadow, all four corners, at the capture's own shape. Nothing cuts a capture and nothing is drawn on one: no ring, arrow or label. A capture that includes its status bar gets the camera dot the capture cannot hold. Screens are large enough to read: about 300px wide on a laptop and 60% of the window on a phone. The words that explain a screen sit beside it, never over it.
 
-**Screen tile.** A real capture in a device frame drawn in CSS (an edge and a radius, no generated phone), on a raised sage ground. Where the window is tall enough, Read's two screens are shown entire, side by side. Elsewhere the tile's own edge cuts the capture at the top or bottom, always in a blank band of the capture and never through a line of text, and never with a fade. A tile and its caption fit one screen at every size. The ring comes from the measured regions in `src/lib/captures.mjs`, and the build fails if a ring falls outside the part shown.
+**Backdrop.** A landscape behind a section (`src/components/Backdrop.astro`): it fills the section from edge to edge of the window and fades into the page through a mask, so it has no frame and no cut edge. It is scenery with empty alt. No photograph on the home page sits in a box. Words stand only on a landscape's dark side.
+
+**Card.** The few boxed surfaces (the passage, the player, a start card, an excerpt) share `rounded.capture` or `rounded.card` and a 1px edge. An excerpt's image is shown whole in its own 3:2 shape.
 
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
 
-**The tap section.** Says what to do: "Try reading a line from Ibn al-Jawzī." then "Which word means “a book”? Tap any word to check." The control is "Hide the English and read it", and it removes only the English. The heading turns to "Now read it."
+**The tap section.** Says what to do: "Try reading a line from Ibn al-Jawzī." then "Which word means “a book”? Tap any word to check." The control is "Hide translation", then "Show translation", and it removes only the English. The heading turns to "Now read it."
 
 **Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, track and time; with no script the native control stays. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
 
@@ -222,7 +224,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 Everything works with no script and with reduced motion, and the static state is a complete page.
 
-- The home page brings tiles in as they arrive (a fade and an 8px rise) and answers hover and focus on every card and link. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
+- The home page brings sections in as they arrive (a fade and an 8px rise) and answers hover and focus on every card and link. Where the browser ties animation to the scroll, the lower phone of a pair drifts 28px as it passes; elsewhere it stands still. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
 - In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
 - A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
 - Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
@@ -243,12 +245,15 @@ Article, word, dictionary, category, author and book pages open on their content
 
 ## Imagery
 
-Real-looking photographs from the Codex route: Claude writes `docs/imagery/<scene>/brief.md`, Codex generates, and Claude looks at every candidate at full size and critiques it. The reference set is `docs/imagery/natural/brief.md`: daylight from one real direction, ordinary northern places, one man whose face is never shown and whose jaw, where it shows, has a full natural beard, one idea per picture, and the phone as a tool in use. The owner rejected polished scenes as typically AI generated, and anything a person wouldn't do: ask whether someone would really hold, wear or leave it that way.
+Since 2026-12-20 the site shows two kinds of picture, each doing one job (`docs/decisions/2026-12-20-edges-pass.md`). The app's own screens, large and whole, show what the app is. Landscapes at the edges of the day carry the mood, in the same family as the images the app stores with its texts. No person is shown: the owner rejected every photograph of a man holding a phone as awkward and as saying nothing about Arabic.
 
-- No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight. Real Arabic and text are placed afterwards.
-- App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`. Inside a photograph, the phone is generated with a blank screen and a real capture is laid on the glass in perspective, with its light, softness and reflection matched to the photo, and nothing in it redrawn. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
-- The home page's photographs are one set, in `docs/imagery/polish/brief.md`. A hand holds a phone as a person does: in the palm, fingertips over the far edge, the thumb on the glass, never pinched at its edges. Only the closing tile sets words on a photograph: they stay on its dark side, over a shade, at 4.5:1 or better from 375 to 2560 wide. The hero headline sits below the photograph on narrow screens.
-- The 12 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, cropped to 3:2 from the top edge. Every article keeps the image stored with it; this site replaces none.
+Landscapes come from the Codex route: Claude writes `docs/imagery/<set>/brief.md`, Codex generates, and Claude looks at every candidate at full size, corners included, and critiques it. The set in use is `docs/imagery/edges/brief.md`: one real direction of low light, deep shadow, real colour, film grain, nothing fantastical, no people, buildings or animals.
+
+- No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight.
+- App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`, and no capture is laid into a photograph. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
+- Choose a capture for what it shows a visitor in two seconds: a strong opening line with coloured Arabic, a word card with its root, a player running. A screen that is mostly empty is a weak choice.
+- A landscape is composed for its slot: a dark, quiet side where words stand, and a dark lower part where it fades into the page. Words on one stay at 4.5:1 or better from 375 to 2560 wide.
+- The 8 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, each whole at 3:2. Every article keeps the image stored with it; this site replaces none.
 - Add a row to `docs/provenance.md`.
 
 ## Review

@@ -1,0 +1,18 @@
+---
+// A landscape behind a section, from edge to edge of the window and fading into the page, so it has no frame and no
+// cut edge. It is scenery, not information: empty alt. `tall` names the upright frame a narrow screen gets instead.
+interface Props {
+  name: string;
+  tall?: string;
+  eager?: boolean;
+}
+const { name, tall, eager = false } = Astro.props;
+const narrow = '(max-width: 56.24rem)';
+---
+
+<picture class="backdrop">
+  {tall && <source type="image/avif" media={narrow} srcset={`/home/${tall}.avif`} width="1122" height="1402" />}
+  {tall && <source type="image/webp" media={narrow} srcset={`/home/${tall}.webp`} width="1122" height="1402" />}
+  <source type="image/avif" srcset={`/home/${name}.avif`} width="1672" height="941" />
+  <img src={`/home/${name}.webp`} width="1672" height="941" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</picture>

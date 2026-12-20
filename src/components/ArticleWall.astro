@@ -1,5 +1,6 @@
 ---
-// Real published texts: title, scholar and image as stored, each a link to its page.
+// Real published texts: title, scholar and image as stored, each a link to its page. Eight of the set, each image whole in
+// its own 3:2 shape: two rows of four on a wide screen, a row to swipe on a narrow one.
 import wall from '../data/wall.json';
 import { articlePath } from '../lib/words.mjs';
 
@@ -9,7 +10,7 @@ const webp = import.meta.glob<string>('../assets/story/articles/*.webp', { query
 
 <ul class="wall">
   {
-    wall.articles.map((article) => (
+    wall.articles.slice(0, 8).map((article) => (
       <li class="wall-card reveal">
         <a href={articlePath(article)}>
         <picture>

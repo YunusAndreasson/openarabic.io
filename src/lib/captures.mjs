@@ -14,7 +14,8 @@ export const ENCODE = { webp: { quality: 70, effort: 6 }, avif: { quality: 53 } 
 /** The small copy, for offers and /download-app, where a screen is shown at most about 240 px wide. */
 export const SMALL_WIDTH = 480;
 
-/** Every capture is cropped to this width over height, so one frame and its maths hold for all of them. */
+/** The 2026-11 set is cropped below its status bar to this width over height. The 2026-12-20 set is shown whole, status
+ *  bar and all, so each capture carries its own shape; a device takes the shape of the capture it holds. */
 export const RATIO = 1080 / 2203;
 
 export const CAPTURES = {
@@ -55,6 +56,45 @@ export const CAPTURES = {
       // The green pill, measured from its pixels (128,184,142) as [0.5361, 0.9169, 0.4056, 0.0713], with the same room.
       speak: [0.5331, 0.9149, 0.4116, 0.0753],
     },
+  },
+  // The store set's Practice screen, 2026-08-25: no title of any text is on it.
+  practice: {
+    source: 'docs/specimens/app-captures/ios/06-remember.png',
+    sha256: '52fa062e0405a76f6c390cf5cc9ea258b9ba1976fdd93ed7cea305080124acde',
+    size: [1206, 2622],
+    crop: { top: 162, bottom: 0 },
+    regions: {},
+  },
+  // The 2026-12-20 set: the dev build on the Pixel emulator, signed out, dark theme, status bar in Android's demo mode
+  // (9:41, full signal, no notifications). Whole captures: nothing is cropped. Every title on them is outside
+  // src/data/flagged-texts.json: articles 549, 335, 356 and 421.
+  reader: {
+    source: 'docs/specimens/app-captures/2026-12-20/01-reader.png',
+    sha256: 'fd0db94b6a60bf0cc08a0fd82c8d954a6ba4cd805012ec8164ef4362490eca7d',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
+  },
+  word: {
+    source: 'docs/specimens/app-captures/2026-12-20/02-word-card.png',
+    sha256: '09a5405dcceb657aafa222e0a0500b50415f59074ff5e9f3f21ba3a35f21e4b9',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
+  },
+  player: {
+    source: 'docs/specimens/app-captures/2026-12-20/03-player.png',
+    sha256: '3c6aec7519beab531dd999271c5699903275e3c7bf951dadee90f5a52e2fd917',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
+  },
+  explore: {
+    source: 'docs/specimens/app-captures/2026-12-20/04-explore.png',
+    sha256: 'eceec8fe8157f798c00b2b46b832f171e49fd575969b06dead50472ca6b5e11c',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
   },
 };
 

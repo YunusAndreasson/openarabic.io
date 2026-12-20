@@ -8,7 +8,7 @@ licensed software.
 Copyright (c) 2026 Yūnus Andréasson, except where a third party is named.
 
 - **Photographs and images:** `public/*-wide.*`, `public/*-tall.*`,
-  `docs/imagery/` and the article images in `src/assets/story/articles/`.
+  `public/home/`, `docs/imagery/` and the article images in `src/assets/story/articles/`.
   Some article images come from third parties, and none may be reused from
   this repository. [docs/provenance.md](docs/provenance.md) says where each
   photograph came from.
