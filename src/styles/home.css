@@ -1,4 +1,4 @@
-/* The home page: the app's promo. docs/decisions/2026-12-20-edges-pass.md. One container and one left line from the bar
+/* The home page: the app's promo. docs/decisions/2026-12-21-sections-pass.md. One container and one left line from the bar
    to the footer. App screens are whole phones drawn in CSS, large; a landscape runs behind a section from edge to edge
    and fades into the page, so no picture sits in a box or is cut by one. */
 :root {
@@ -9,7 +9,7 @@
   --gutter: clamp(20px, 5vw, 64px);
   --wrap: 72rem;
   --gap: clamp(16px, 2vw, 24px);
-  --section: clamp(72px, 12svh, 136px);
+  --section: clamp(64px, 10svh, 104px);
   --bar: 56px;
   --edge: color-mix(in oklch, var(--color-on-surface) 10%, transparent);
   --band: color-mix(in oklch, var(--color-surface-raised) 55%, var(--color-surface));
@@ -19,7 +19,7 @@
 
 html { scroll-padding-top: var(--bar); }
 body { font-weight: 400; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
-h2, h3 { margin: 0; }
+h2, h3, h4 { margin: 0; }
 .wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 [hidden] { display: none !important; }
 
@@ -62,7 +62,7 @@ h2, h3 { margin: 0; }
 .intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; }
 .lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 .hero .stores { margin-top: clamp(16px, 3svh, 28px); }
-.offer-note { margin-top: 12px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+.offer-note { margin-top: 12px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
 .hero-try { margin-top: 4px; }
 .hero-try a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 500; text-decoration: none; }
 .hero-try svg { transition: transform var(--duration-state) var(--ease); }
@@ -71,14 +71,24 @@ h2, h3 { margin: 0; }
 /* One radius and one edge for the few surfaces that are boxes: the passage, the player, a card. */
 .tile { position: relative; overflow: hidden; border-radius: var(--radius-capture); background: var(--color-surface-raised); border: 1px solid var(--edge); }
 
-/* A feature: its name, its phones, its notes. On a narrow screen the phones are a row to swipe. */
+/* A feature: what it does, its phones, its notes, each in a layout of its own. On a narrow screen Read's phones are a row to swipe. */
 .feature, .library { padding-top: var(--section); }
-.feature-grid { display: grid; gap: 28px; }
-.feature h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 450; line-height: 1; letter-spacing: -0.035em; }
+.feature-grid, .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+/* A swiped row starts with the tapped word, because the heading is about the tap. */
+@media (max-width: 37.49rem) { .read .low { order: -1; } }
+.read .shelf { margin-top: 20px; }
+/* Remember: on the band, its two screens overlapping as on the first screen. */
+.remember { margin-top: var(--section); padding-block: clamp(48px, 9svh, 96px); }
+.remember .notes { margin-top: 24px; }
+.example-note { padding-top: 14px; border-top: 1px solid var(--edge); color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+.overlap { --ow: min(49vw, 15rem); display: flex; justify-content: center; align-items: flex-start; padding-block: 12px 24px; }
+.overlap-front { --dw: var(--ow); z-index: 1; }
+.overlap .overlap-back { --dw: calc(var(--ow) * 0.86); margin: calc(var(--ow) * 0.3) 0 0 calc(var(--ow) * -0.14); }
+.feature h2 { font-size: clamp(1.875rem, 3.7vw, 3.125rem); font-weight: 450; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
 .sec-head h2, .payoff-title, .closing h2 { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 450; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
-.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.5; }
+.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; }
 .sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
-.shelf { --dw: min(60vw, 16rem); display: flex; gap: 6vw; margin-inline: calc(-1 * var(--gutter)); padding: 12px calc(50% + var(--gutter) - var(--dw) / 2 - var(--dw) * 0.022) 44px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.shelf { --dw: min(60vw, 16rem); display: flex; gap: 6vw; margin-inline: calc(-1 * var(--gutter)); padding: 12px calc(50% + var(--gutter) - var(--dw) / 2 - var(--dw) * 0.022) 44px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
 .slide { position: relative; flex: none; scroll-snap-align: center; }
 .feature-art:not(.shelf) { --dw: min(60vw, 16rem); display: flex; justify-content: center; padding-block: 12px 28px; }
@@ -90,13 +100,21 @@ h2, h3 { margin: 0; }
 /* Between a phone and a laptop both phones fit, so nothing is swiped. */
 @media (min-width: 37.5rem) and (max-width: 56.24rem) { .shelf { justify-content: center; padding-inline: var(--gutter); overflow: visible; } }
 
+/* In that range the upright landscape is drawn larger too, so it fades sooner and the words start lower, on its dark ground. */
+@media (min-width: 37.5rem) and (max-width: 56.24rem) {
+  .hero .backdrop { -webkit-mask-image: linear-gradient(to bottom, var(--color-on-primary) 14%, transparent 38%); mask-image: linear-gradient(to bottom, var(--color-on-primary) 14%, transparent 38%); }
+  .hero-inner { padding-top: clamp(84px, 100svh - var(--bar) - 27rem, 34vw); }
+}
+
 /* Listen: a lake before sunrise behind the section, the player in front of it. */
-.listen { position: relative; isolation: isolate; overflow: clip; padding-bottom: clamp(40px, 8svh, 96px); }
+.listen { position: relative; isolation: isolate; overflow: clip; padding-bottom: clamp(32px, 6svh, 64px); }
 .listen .backdrop { -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 24%, var(--color-on-primary) 58%, transparent 96%); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 24%, var(--color-on-primary) 58%, transparent 96%); }
 .listen-side { display: grid; gap: 20px; }
 @media (max-width: 56.24rem) {
   .listen .backdrop { bottom: auto; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 30%, var(--color-on-primary) 60%, transparent); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 30%, var(--color-on-primary) 60%, transparent); }
   .listen .backdrop img { height: auto; }
+  /* The heading stands on the dark water, below the bright horizon. */
+  .listen { padding-top: 44vw; }
 }
 .listen .player { background: color-mix(in oklch, var(--color-surface) 78%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
 @supports not (backdrop-filter: blur(1px)) { .listen .player { background: var(--color-surface-raised); } }
@@ -147,7 +165,7 @@ h2, h3 { margin: 0; }
 @media (hover: hover) { .lift-control:hover { background: var(--pressed); } }
 /* Reserve the space so neither the words nor the control move on a press. */
 .payoff-title .read, .bring { visibility: hidden; }
-.payoff:has(#lift:checked) :is(.ask, .take, .payoff-english) { opacity: 0; visibility: hidden; }
+.payoff:has(#lift:checked) :is(.ask, .take, .payoff-english, .demo-hint) { opacity: 0; visibility: hidden; }
 .payoff:has(#lift:checked) :is(.read, .bring) { visibility: visible; }
 .payoff-note { font-size: 1.0625rem; font-weight: 500; line-height: 1.4; text-wrap: balance; }
 .payoff .stores { margin-top: 16px; }
@@ -161,13 +179,14 @@ h2, h3 { margin: 0; }
 /* The library: who, where to start, then more. */
 .scholar-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .scholar { padding-block: 8px 14px; border-top: 1px solid var(--color-outline); }
-.scholar h3 { font-size: clamp(1.125rem, 1.9vw, 1.5rem); font-weight: 450; line-height: 1.2; letter-spacing: -0.015em; }
-.scholar h3 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-on-surface); text-decoration: none; }
-.scholar h3 a:focus-visible, .start-card a:focus-visible, .wall-card a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; }
-@media (hover: hover) { .scholar h3 a:hover { color: var(--color-primary); } }
+.scholar h4 { font-size: clamp(1.125rem, 1.9vw, 1.5rem); font-weight: 450; line-height: 1.2; letter-spacing: -0.015em; }
+.scholar h4 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-on-surface); text-decoration: none; }
+.scholar h4 a:focus-visible, .start-card a:focus-visible, .wall-card a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; }
+@media (hover: hover) { .scholar h4 a:hover { color: var(--color-primary); } }
 .scholar-works { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
-.start-title { margin-top: clamp(40px, 7svh, 72px); font-size: 1.125rem; font-weight: 550; letter-spacing: -0.01em; }
+.start-title { margin-top: clamp(40px, 7svh, 72px); font-size: 1.375rem; font-weight: 500; letter-spacing: -0.015em; }
 .start-title + .sec-lede { margin-top: 6px; }
+.start-title + .scholar-list { margin-top: 16px; }
 .start-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
 .start-card a {
   display: flex; flex-direction: column; justify-content: space-between; gap: 16px; height: 100%; min-height: 128px; padding: 16px;
@@ -190,13 +209,13 @@ h2, h3 { margin: 0; }
 .wall-card p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.35; }
 /* A narrow screen swipes the row; each image keeps its whole 3:2 shape. */
 @media (max-width: 56.24rem) {
-  .wall { display: flex; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .wall { display: flex; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .wall::-webkit-scrollbar { display: none; }
   .wall-card { flex: none; width: min(72vw, 20rem); scroll-snap-align: start; }
 }
 
 /* The close: the offer, once more, under a night sky. */
-.closing { position: relative; isolation: isolate; overflow: clip; margin-top: var(--section); }
+.closing { position: relative; isolation: isolate; overflow: clip; }
 .closing .backdrop { -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 18%, var(--color-on-primary) 80%, transparent); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 18%, var(--color-on-primary) 80%, transparent); }
 .closing-words { padding-block: 62vw 24px; }
 .closing-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 20px; }
@@ -213,7 +232,7 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
 @supports (animation-timeline: view()) {
   @media (min-width: 56.25rem) and (prefers-reduced-motion: no-preference) {
     @keyframes drift { from { translate: 0 28px; } to { translate: 0 -28px; } }
-    .low .device, .hero-back { animation: drift linear both; animation-timeline: view(); }
+    .low .device, .hero-back, .overlap-back { animation: drift linear both; animation-timeline: view(); }
   }
 }
 
@@ -234,43 +253,51 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   .intro { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); }
   .lede { font-size: 1.0625rem; }
 
-  /* Nothing is swiped here: both phones are in view, the second a step lower. */
+  /* Read: the claim in the middle, the line and the tapped word side by side, the notes in a row under them. */
+  .read > h2 { max-width: 15em; margin-inline: auto; text-align: center; }
+  .read .shelf { --dw: min(25vw, 21rem, (100svh - var(--bar) - 150px) * 0.45); position: relative; isolation: isolate; gap: clamp(32px, 5vw, 80px); justify-content: center; margin: 12px 0 0; padding: 24px 0 72px; overflow: visible; scroll-snap-type: none; }
+  .notes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+  .notes.three .caption h3 { max-width: 20em; }
+
+  /* Remember: words on the left, the overlapping pair on the right. */
+  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+  .split-words { grid-column: 1 / span 5; }
+  .overlap { --ow: min(23vw, 20rem); grid-column: 7 / -1; justify-content: flex-end; padding-block: 0; }
+
+  /* Listen: the player tile and its phone, over the lake. */
   .feature-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap); row-gap: 0; }
-  .feature-grid > h2 { grid-area: 2 / 1 / 3 / span 4; }
-  .feature-grid > .notes, .feature-grid > .listen-side { grid-area: 3 / 1 / 4 / span 4; margin-top: 28px; }
-  .feature-grid > .feature-art { grid-area: 1 / 6 / -1 / -1; }
-  .feature-grid.flip > h2 { grid-column: 9 / -1; }
-  .feature-grid.flip > .notes { grid-column: 9 / -1; }
-  .feature-grid.flip > .feature-art { grid-column: 1 / span 7; }
-  .feature-grid.wide > h2, .feature-grid.wide > .listen-side { grid-column: 1 / span 7; }
-  .feature-grid.wide > .feature-art { grid-column: 9 / -1; }
-  .shelf { --dw: min(21vw, 18rem); gap: clamp(28px, 4vw, 64px); justify-content: center; margin: 0; padding: 24px 0 40px; overflow: visible; scroll-snap-type: none; }
+  .feature-grid > h2 { grid-area: 2 / 1 / 3 / span 7; }
+  .feature-grid > .listen-side { grid-area: 3 / 1 / 4 / span 7; margin-top: 28px; }
+  .feature-grid > .feature-art { grid-area: 1 / 9 / -1 / -1; }
   .feature-art:not(.shelf) { --dw: min(22vw, 19rem); padding: 24px 0 40px; }
   .low { margin-top: clamp(40px, 6vw, 88px); }
   .notes li { padding-block: 20px; }
   .caption h3 { font-size: 1.1875rem; }
   /* A soft light behind the phones, in the app's own green. */
-  .feature-art { position: relative; }
-  .feature-art::before { content: ''; position: absolute; inset: 4% -6%; z-index: -1; background: radial-gradient(closest-side, color-mix(in oklch, var(--color-primary) 15%, transparent), transparent); }
-  .listen .feature-art::before { content: none; }
+  .read .shelf::before { content: ''; position: absolute; inset: 4% 0; z-index: -1; background: radial-gradient(closest-side, color-mix(in oklch, var(--color-primary) 15%, transparent), transparent); }
 
   .listen { padding-top: calc(var(--section) + 24px); }
-  .listen .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
   .listen .notes li { border-top-color: color-mix(in oklch, var(--color-on-surface) 22%, transparent); }
   .player-line { font-size: clamp(1.875rem, 2.7vw, 2.375rem); }
 
   /* The passage is the centrepiece: one column, with the ask over it and what the app adds under it. */
-  .payoff .line { font-size: clamp(2.5rem, 4vw, 3.5rem); }
+  .payoff .line { font-size: clamp(2.5rem, min(5vw, 8svh), 4.75rem); }
   .passage { padding: 44px 24px 30px; }
   .demo-hint, .payoff-note, .disclosure { text-wrap: pretty; }
 
   .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
   .scholar { padding-block: 14px 18px; }
   .start-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
-  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px var(--gap); }
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--gap); }
+  /* The lead takes two columns and two rows, so its picture is shown at twice the size of the four beside it. */
+  .wall-card.lead { grid-area: span 2 / span 2; }
+  .wall-card.lead h3 { margin-top: 16px; font-size: 1.5rem; font-weight: 450; letter-spacing: -0.015em; }
+  .wall-card.lead p { margin-top: 4px; font-size: 1rem; }
 
   /* The words stand in the sky; the land is the low band under them. */
-  .closing-words { display: grid; justify-items: center; align-content: start; min-height: min(52vw, 46rem); padding-block: clamp(72px, 9vw, 136px) 30vh; text-align: center; }
+  .closing .backdrop { -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 22%, var(--color-on-primary) 90%, transparent); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 22%, var(--color-on-primary) 90%, transparent); }
+  .closing .backdrop img { object-position: 50% 100%; }
+  .closing-words { display: grid; justify-items: center; align-content: start; min-height: min(40vw, 38rem); padding-block: clamp(56px, 6vw, 96px) 14vw; text-align: center; }
   .closing-offer { justify-content: center; }
   .closing h2 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
 }

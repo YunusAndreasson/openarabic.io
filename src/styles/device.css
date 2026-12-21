@@ -4,7 +4,7 @@
   --bz: calc(var(--dw) * 0.022);
   position: relative; flex: none; width: var(--dw); aspect-ratio: var(--ratio); margin: var(--bz);
   border-radius: 12.5% / calc(12.5% * var(--ratio)); background: var(--color-on-primary);
-  box-shadow: 0 0 0 var(--bz) var(--color-on-primary), 0 0 0 calc(var(--bz) + 1px) color-mix(in oklch, var(--color-on-surface) 22%, transparent),
+  box-shadow: 0 0 0 var(--bz) var(--color-on-primary), 0 0 0 calc(var(--bz) + 1px) color-mix(in oklch, var(--color-on-surface) 38%, transparent),
     0 calc(var(--dw) * 0.03) calc(var(--dw) * 0.06) color-mix(in oklch, var(--color-on-primary) 50%, transparent),
     0 calc(var(--dw) * 0.16) calc(var(--dw) * 0.32) calc(var(--dw) * -0.08) color-mix(in oklch, var(--color-on-primary) 80%, transparent);
 }

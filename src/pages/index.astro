@@ -76,77 +76,24 @@ const scholars = scholarData.scholars.map((scholar) => {
       </section>
     </div>
 
-    <section class="feature wrap" id="read">
-      <div class="feature-grid reveal">
-        <h2>Read</h2>
-        <div class="feature-art shelf">
-          <div class="slide"><Device screen="reader" decorative /></div>
-          <div class="slide low"><Device screen="word" /></div>
-        </div>
-        <ul class="notes">
-          <li class="caption">
-            <h3>Tap a word to see what it means.</h3>
-            <p>Colour shows how multi-part words are built.</p>
-          </li>
-          <li class="caption">
-            <h3>Hear the word and read the grammar note.</h3>
-            <p>For most words, see the root and other words built on it.</p>
-          </li>
-          <li class="caption">
-            <h3>Save a word for later.</h3>
-            <p>Choose “Add to practice” on the word card.</p>
-          </li>
-        </ul>
+    <section class="feature read wrap" id="read">
+      <h2 class="reveal">One tap gives you the meaning, a grammar note and audio.</h2>
+      <div class="pair shelf reveal">
+        <div class="slide"><Device screen="line" sizes="(min-width: 56.25rem) 340px, 62vw" /></div>
+        <div class="slide low"><Device screen="card" sizes="(min-width: 56.25rem) 340px, 62vw" /></div>
       </div>
-    </section>
-
-    <section class="feature wrap" id="remember">
-      <div class="feature-grid flip reveal">
-        <h2>Remember</h2>
-        <div class="feature-art shelf">
-          <div class="slide"><Device screen="practice" /></div>
-          <div class="slide low"><Device screen="speak" /></div>
-        </div>
-        <ul class="notes">
-          <li class="caption">
-            <h3>Review saved words with spaced repetition.</h3>
-            <p>Words return when your predicted recall falls to 90%.</p>
-          </li>
-          <li class="caption">
-            <h3>Hear the Arabic, then say what it means in English.</h3>
-            <p>The app grades your answer.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="feature listen" id="listen">
-      <Backdrop name="lake" />
-      <div class="wrap">
-        <div class="feature-grid wide reveal">
-          <h2>Listen</h2>
-          <div class="feature-art"><Device screen="player" /></div>
-          <div class="listen-side">
-            <div class="tile player">
-              <p class="player-english" lang="en" data-stored>{line.english}</p>
-              <p class="player-line" lang="ar" dir="rtl">{line.arabic}</p>
-              <div class="player-row">
-                <button class="play-button" type="button" aria-label="Play the line" hidden>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="to-play" d="M6 3.5v13l11-6.5z" /><path class="to-pause" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" /></svg>
-                </button>
-                <div class="track" hidden><span></span></div>
-                <span class="time" hidden></span>
-                <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
-              </div>
-              <p class="source">{line.scholar}, {line.work}</p>
-            </div>
-            <ul class="notes">
-              <li class="caption"><h3>Hear a single word or a whole line.</h3></li>
-              <li class="caption"><h3>Every text plays English first, then Arabic, or Arabic only.</h3></li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <ul class="notes three reveal">
+        <li class="caption">
+          <h3>Colour shows how multi-part words are built.</h3>
+        </li>
+        <li class="caption">
+          <h3>For most words, see the root and other words built on it.</h3>
+        </li>
+        <li class="caption">
+          <h3>Save a word for later.</h3>
+          <p>Choose “Add to practice” on the word card.</p>
+        </li>
+      </ul>
     </section>
 
     <section class="library wrap" id="library">
@@ -154,18 +101,7 @@ const scholars = scholarData.scholars.map((scholar) => {
         <h2>What would you like to read?</h2>
         <p class="sec-lede">Browse excerpts from classical works on creed, fiqh, sīrah, ḥadīth and tafsīr.</p>
       </header>
-      <ul class="scholar-list" id="scholars">
-        {
-          scholars.map((scholar) => (
-            <li class="scholar reveal">
-              <h3><a href={scholar.path}>{scholar.name}</a></h3>
-              <div class="scholar-works">
-                <p data-stored>{scholar.works.slice(0, 2).join(', ')}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      <ArticleWall />
       <h3 class="start-title reveal">Where to start</h3>
       <p class="sec-lede reveal">Most texts are advanced. These excerpts are easier.</p>
       <ul class="start-list reveal">
@@ -183,11 +119,73 @@ const scholars = scholarData.scholars.map((scholar) => {
           ))
         }
       </ul>
-      <h3 class="start-title reveal">More excerpts</h3>
-      <ArticleWall />
+      <h3 class="start-title reveal">Scholars</h3>
+      <ul class="scholar-list" id="scholars">
+        {
+          scholars.map((scholar) => (
+            <li class="scholar reveal">
+              <h4><a href={scholar.path}>{scholar.name}</a></h4>
+              <div class="scholar-works">
+                <p data-stored>{scholar.works.slice(0, 2).join(', ')}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
-    <section class="closing">
+    <section class="band feature remember" id="remember">
+      <div class="wrap split">
+        <div class="split-words reveal">
+          <h2>Words return when your predicted recall falls to 90%.</h2>
+          <ul class="notes">
+            <li class="caption">
+              <h3>Review saved words with spaced repetition.</h3>
+              <p>You choose 10, 20 or 30 new words a day.</p>
+            </li>
+            <li class="caption">
+              <h3>Hear the Arabic, then say what it means in English.</h3>
+              <p>The app grades your answer.</p>
+            </li>
+          </ul>
+          <p class="example-note">The numbers shown are from an example account.</p>
+        </div>
+        <div class="overlap reveal">
+          <Device class="overlap-front" screen="practice" />
+          <Device class="overlap-back" screen="speak" />
+        </div>
+      </div>
+    </section>
+
+    <section class="feature listen" id="listen">
+      <Backdrop name="lake" />
+      <div class="wrap">
+        <div class="feature-grid wide reveal">
+          <h2>Arabic audio on every word and every line.</h2>
+          <div class="listen-side">
+            <div class="tile player">
+              <p class="player-english" lang="en" data-stored>{line.english}</p>
+              <p class="player-line" lang="ar" dir="rtl">{line.arabic}</p>
+              <div class="player-row">
+                <button class="play-button" type="button" aria-label="Play the line" hidden>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="to-play" d="M6 3.5v13l11-6.5z" /><path class="to-pause" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" /></svg>
+                </button>
+                <div class="track" hidden><span></span></div>
+                <span class="time" hidden></span>
+                <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+              </div>
+              <p class="source">{line.scholar}, {line.work}</p>
+            </div>
+            <ul class="notes">
+              <li class="caption"><h3>Every text plays English first, then Arabic, or Arabic only.</h3></li>
+            </ul>
+          </div>
+          <div class="feature-art"><Device screen="player" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="close">
       <Backdrop name="night" tall="night-tall" />
       <div class="closing-words wrap reveal">
         <h2>Free. No ads. No subscription.</h2>

@@ -57,12 +57,13 @@ export const CAPTURES = {
       speak: [0.5331, 0.9149, 0.4116, 0.0753],
     },
   },
-  // The store set's Practice screen, 2026-08-25: no title of any text is on it.
+  // October's test account, with a full memory chart: the 2026-08 store capture's chart was empty. No title of any text is
+  // on it. Cropped like `speak`, so the pair in Remember share one shape. The page says the numbers are an example account's.
   practice: {
-    source: 'docs/specimens/app-captures/ios/06-remember.png',
-    sha256: '52fa062e0405a76f6c390cf5cc9ea258b9ba1976fdd93ed7cea305080124acde',
-    size: [1206, 2622],
-    crop: { top: 162, bottom: 0 },
+    source: 'docs/specimens/app-captures/04-memory-horizon-dashboard.png',
+    sha256: '11a6a40a15388b06033274e7da847f5821884f5ac772f1d19b69f1b38695f248',
+    size: [1080, 2400],
+    crop: { top: 118, bottom: 79 },
     regions: {},
   },
   // The 2026-12-20 set: the dev build on the Pixel emulator, signed out, dark theme, status bar in Android's demo mode
@@ -92,6 +93,21 @@ export const CAPTURES = {
   explore: {
     source: 'docs/specimens/app-captures/2026-12-20/04-explore.png',
     sha256: 'eceec8fe8157f798c00b2b46b832f171e49fd575969b06dead50472ca6b5e11c',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
+  },
+  // The 2026-12-21 pair: one place in article 549, before and after a tap on وَالْفَرَجُ. Same device and settings.
+  line: {
+    source: 'docs/specimens/app-captures/2026-12-21/01-line.png',
+    sha256: '733c92417c6a7413e6310d81d82d5cecd332d160cfaace6dc79250167473aabe',
+    size: [1080, 2400],
+    crop: { top: 0, bottom: 0 },
+    regions: {},
+  },
+  card: {
+    source: 'docs/specimens/app-captures/2026-12-21/02-card.png',
+    sha256: '688f0f2081ad7a6de6126031d89197a742e51e82ba63350345233690f1df25a1',
     size: [1080, 2400],
     crop: { top: 0, bottom: 0 },
     regions: {},

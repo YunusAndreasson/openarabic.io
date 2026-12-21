@@ -116,10 +116,10 @@ async function check(driver, width, height) {
   // Follow the page with real input. A stationary screenshot misses what disappears between stops
   // or never comes back after a quick swipe.
   const seen = new Set();
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     const { top, done, visible } = await ev(`({
       top: scrollY,
-      done: document.querySelector('#library').getBoundingClientRect().top < innerHeight,
+      done: document.querySelector('#close').getBoundingClientRect().top < innerHeight,
       visible: ${demos}.flatMap((device, index) => {
         const rect = device.getBoundingClientRect();
         const notes = device.closest('.feature').querySelector('.notes');
@@ -135,7 +135,9 @@ async function check(driver, width, height) {
     await sleep(120);
   }
   assert.equal(seen.size, 5, 'all five app screens visible while scrolling');
-  assert(await ev('document.querySelector("#library").getBoundingClientRect().top < innerHeight'), 'reached the library');
+  // Each section names its own screens, so none is shown twice.
+  assert(await ev(`(() => { const s = [...document.querySelectorAll('.device img')].map(i => i.getAttribute('src')); return new Set(s).size === s.length; })()`), 'no app screen is shown twice');
+  assert(await ev('document.querySelector("#close").getBoundingClientRect().top < innerHeight'), 'reached the close');
 }
 
 for (const name of process.argv[3] ? [process.argv[3]] : ['zen', 'chromium']) {

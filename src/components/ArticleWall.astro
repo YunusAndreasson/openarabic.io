@@ -1,21 +1,28 @@
 ---
-// Real published texts: title, scholar and image as stored, each a link to its page. Eight of the set, each image whole in
-// its own 3:2 shape: two rows of four on a wide screen, a row to swipe on a narrow one.
+// Real published texts: title, scholar and image as stored, each a link to its page. Nine of the set, each image whole in
+// its own 3:2 shape: a large lead beside four, then a row of four; a row to swipe on a narrow screen. The lead is also
+// encoded at 960 (`<id>-large`), because it is shown up to 576px wide.
 import wall from '../data/wall.json';
 import { articlePath } from '../lib/words.mjs';
 
 const avif = import.meta.glob<string>('../assets/story/articles/*.avif', { query: '?url', import: 'default', eager: true });
 const webp = import.meta.glob<string>('../assets/story/articles/*.webp', { query: '?url', import: 'default', eager: true });
+const srcset = (files: Record<string, string>, id: number, format: string) => {
+  const large = files[`../assets/story/articles/${id}-large.${format}`];
+  return `${files[`../assets/story/articles/${id}.${format}`]} 720w${large ? `, ${large} 960w` : ''}`;
+};
+const cardSizes = '(min-width: 56.25rem) 270px, 72vw';
+const leadSizes = '(min-width: 56.25rem) 576px, 72vw';
 ---
 
 <ul class="wall">
   {
-    wall.articles.slice(0, 8).map((article) => (
-      <li class="wall-card reveal">
+    wall.articles.slice(0, 9).map((article, index) => (
+      <li class:list={['wall-card', 'reveal', index === 0 && 'lead']}>
         <a href={articlePath(article)}>
         <picture>
-          <source type="image/avif" srcset={avif[`../assets/story/articles/${article.id}.avif`]} />
-          <img src={webp[`../assets/story/articles/${article.id}.webp`]} width="720" height="480" alt="" loading="lazy" decoding="async" />
+          <source type="image/avif" srcset={srcset(avif, article.id, 'avif')} sizes={index === 0 ? leadSizes : cardSizes} />
+          <img src={webp[`../assets/story/articles/${article.id}.webp`]} srcset={srcset(webp, article.id, 'webp')} sizes={index === 0 ? leadSizes : cardSizes} width="720" height="480" alt="" loading="lazy" decoding="async" />
         </picture>
         <h3>{article.title}</h3>
         </a>

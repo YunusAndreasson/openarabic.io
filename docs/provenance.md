@@ -7,7 +7,7 @@
 | `public/home/hero-tall.*`, `public/home/hero-wide.*` (no longer shown since 2026-12-20) | First screen, upright and wide, `docs/imagery/polish/brief.md`, second round | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-19 | `ios/02-tap-word`, laid on blank glass in perspective |
 | `public/home/remember.*` (no longer shown) | Remember, same brief, second round | Same | 2026-12-19 | `09-voice-review-speak-prompt`, laid on blank glass in perspective |
 | `public/home/listen.*`, `public/home/close-wide.*`, `public/home/close-tall.*` (no longer shown) | Listen and Close, same brief | Same | 2026-12-19 | None |
-| `src/assets/story/articles/{432,353,458,537,322,412,444,459,557,334,384,390}.*` | The stored images of 12 published articles, cropped to 3:2 from the top edge (`src/data/wall.json`); the home page shows the first 8 | The app's content, as stored | 2026-12-19 | None |
+| `src/assets/story/articles/{432,353,458,537,322,412,444,459,557,334,384,390}.*` | The stored images of 12 published articles, cropped to 3:2 from the top edge (`src/data/wall.json`); the home page shows the first 9. `432-large.*` is the same image at 960 wide | The app's content, as stored | 2026-12-19 | None |
 | `public/train-wide.*`, `public/train-tall.*` | Reader on the train, `docs/imagery/reading/brief.md` | Codex, built-in Imagegen | 2026-12-13 | `ios/02-tap-word`, projected onto blank glass |
 | `public/bookmark-wide.*`, `public/bookmark-tall.*` | Book beside tea, same brief | Codex, built-in Imagegen | 2026-12-13 | None |
 | `public/morning-wide.*`, `public/morning-tall.*`, `public/walk-wide.*`, `public/walk-tall.*` | Morning review and listening on a walk, same brief | Codex, built-in Imagegen | 2026-12-13 | None |

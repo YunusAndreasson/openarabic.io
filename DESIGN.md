@@ -111,7 +111,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read, Remember and Listen show what the app adds. Keep the scholar links with their works in the library, followed by easier texts, more excerpts and a closing invitation to get the app. The recorded screens show other passages and review words.
+- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. The headings of Read, Remember and Listen are the ledger's own sentences; the bar keeps the short names. No app screen appears twice.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -167,7 +167,8 @@ Home page:
 | Role | Size and weight |
 |---|---|
 | The one headline, h1 | `clamp(2.5rem, 4.6vw, 4rem)`, 450, tracking -0.03em |
-| Section heading, h2 (Read, Remember, Listen, the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 450 |
+| Feature heading, h2 (Read, Remember, Listen) | `clamp(1.875rem, 3.7vw, 3.125rem)`, 450 |
+| Section heading, h2 (the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 450; the close up to 3.5rem |
 | Caption title, h3 | 1.0625rem, 550 |
 | Caption, notes | 1rem and 0.9375rem, quiet |
 
@@ -180,7 +181,7 @@ No English is larger than the h1, and nothing is set lighter than 400: display t
 
 ## Layout
 
-The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and the three landscapes (first screen, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. A feature (Read, Remember, Listen) is its name and notes on 4 columns and its phones on 7, the side alternating; on a narrow screen the phones are a row to swipe, the first centred and the next showing at the edge. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
+The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and behind Remember, and the three landscapes (first screen, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Each feature has a layout of its own, so no two sections repeat: Read is a centred claim over two phones side by side, with three notes in a row under them; Remember stands on the raised band, words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone over the lake. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 40px above the next, a grammar note sits under its word. Article cards run two to a row on a phone and three on a laptop. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
@@ -245,7 +246,7 @@ Article, word, dictionary, category, author and book pages open on their content
 
 ## Imagery
 
-Since 2026-12-20 the site shows two kinds of picture, each doing one job (`docs/decisions/2026-12-20-edges-pass.md`). The app's own screens, large and whole, show what the app is. Landscapes at the edges of the day carry the mood, in the same family as the images the app stores with its texts. No person is shown: the owner rejected every photograph of a man holding a phone as awkward and as saying nothing about Arabic.
+Since 2026-12-20 the site shows two kinds of picture, each doing one job (`docs/decisions/2026-12-20-edges-pass.md`, `docs/decisions/2026-12-21-sections-pass.md`). The app's own screens, large and whole, show what the app is. Landscapes at the edges of the day carry the mood, in the same family as the images the app stores with its texts. No person is shown: the owner rejected every photograph of a man holding a phone as awkward and as saying nothing about Arabic.
 
 Landscapes come from the Codex route: Claude writes `docs/imagery/<set>/brief.md`, Codex generates, and Claude looks at every candidate at full size, corners included, and critiques it. The set in use is `docs/imagery/edges/brief.md`: one real direction of low light, deep shadow, real colour, film grain, nothing fantastical, no people, buildings or animals.
 
@@ -253,7 +254,7 @@ Landscapes come from the Codex route: Claude writes `docs/imagery/<set>/brief.md
 - App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`, and no capture is laid into a photograph. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
 - Choose a capture for what it shows a visitor in two seconds: a strong opening line with coloured Arabic, a word card with its root, a player running. A screen that is mostly empty is a weak choice.
 - A landscape is composed for its slot: a dark, quiet side where words stand, and a dark lower part where it fades into the page. Words on one stay at 4.5:1 or better from 375 to 2560 wide.
-- The 8 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, each whole at 3:2. Every article keeps the image stored with it; this site replaces none.
+- The 9 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, each whole at 3:2. Every article keeps the image stored with it; this site replaces none.
 - Add a row to `docs/provenance.md`.
 
 ## Review

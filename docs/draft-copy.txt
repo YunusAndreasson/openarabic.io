@@ -487,3 +487,8 @@ The app’s reader with its player running under the text.
 The app’s reader on a text by Ibn al-Qayyim: an English line above each classical Arabic line, with parts of the words in colour.
 The app’s sheet for the word الصَّبْر: its meaning, an audio button, Add to practice, and the root it comes from.
 The app’s Explore screen: a text to continue, featured texts and topics.
+
+# Sections pass, 2026-12-21: descriptions of the new app screens. Draft until the owner says otherwise.
+The app’s Practice screen: how many words you would recall right now, and a chart of how long they hold.
+The app’s reader part-way through a text: three classical Arabic lines, each with its English above it, and parts of the words in colour.
+The app’s sheet for the word وَالْفَرَجُ: and the relief, an audio button, Add to practice, and the root it comes from.
