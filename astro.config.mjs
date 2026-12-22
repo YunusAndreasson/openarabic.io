@@ -12,7 +12,10 @@ export default defineConfig({
   build: { format: 'file' },
   session: false,
   // Only `pnpm ship --production` sets this. Everything else is a noindexed preview.
-  vite: { define: { __OA_PRODUCTION__: JSON.stringify(process.env.OPENARABIC_PRODUCTION === '1') } },
+  // Current browsers only: 'esnext' ships the CSS and script as written, with no fallback for older ones.
+  // Not Vite's default CSS minifier: Lightning CSS 1.33 folds `animation-timeline` into `animation`, which no browser reads,
+  // so every scroll effect works in dev and is gone from the build.
+  vite: { define: { __OA_PRODUCTION__: JSON.stringify(process.env.OPENARABIC_PRODUCTION === '1') }, build: { target: 'esnext', cssTarget: 'esnext', cssMinify: 'esbuild' } },
   // 'server' only so the adapter builds src/worker.ts. The integration prerenders every page: no on-demand page exists.
   output: 'server',
   // translarePreview adds /preview under `astro dev` only: translare's draft chapters, never built or shipped.

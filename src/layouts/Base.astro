@@ -86,7 +86,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <script is:inline>try{if(localStorage.getItem("oa-analytics-consent")=="granted"){var s=document.createElement("script");s.src="/ga.js";document.head.append(s)}}catch(e){}</script>
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
-    {Astro.routePattern === '/' && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('play');</script>}
   </head>
   <body>
     <slot />

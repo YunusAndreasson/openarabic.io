@@ -1,37 +1,94 @@
-// Content starts legible, even on a fast swipe or if the observer never runs.
-if (document.documentElement.classList.contains('play')) {
-  const arrive = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-visible');
-      arrive.unobserve(entry.target);
-    }
-  });
-  for (const element of document.querySelectorAll('.reveal')) arrive.observe(element);
+// The page reads whole without this file. It gives the two players their own controls and lets a word's sheet be dragged
+// away. Everything else that moves is CSS: src/styles/home.css.
+
+// iOS below 26.2 breaks a word's joins at a coloured part, so there a word keeps one colour. The reader does the same.
+if (!CSS.supports('field-sizing: content')) {
+  for (const word of document.querySelectorAll('.w')) word.textContent = word.textContent;
 }
 
-// The line's player. Without this script the browser's own controls stay, and they work.
-const player = document.querySelector<HTMLElement>('.player');
-const audio = player?.querySelector('audio');
-if (player && audio) {
-  const button = player.querySelector<HTMLButtonElement>('.play-button')!;
+// A button names its recording in the markup, `commandfor` and `command="--toggle"`. Where a browser can't do that, the
+// native controls stay.
+if ('commandForElement' in HTMLButtonElement.prototype) {
+  const recordings = document.querySelectorAll<HTMLAudioElement>('.word-card audio, .player audio');
+  for (const audio of recordings) {
+    const button = document.querySelector<HTMLButtonElement>(`[commandfor="${audio.id}"]`)!;
+    const play = button.ariaLabel;
+    audio.controls = false;
+    audio.hidden = true;
+    button.hidden = false;
+    audio.addEventListener('command', () => (audio.paused ? audio.play() : audio.pause()));
+    audio.addEventListener('pause', () => (button.ariaLabel = play));
+    audio.addEventListener('play', () => {
+      button.ariaLabel = 'Pause';
+      // One voice at a time.
+      for (const other of recordings) if (other !== audio) other.pause();
+    });
+  }
+
+  const player = document.querySelector<HTMLElement>('.player')!;
+  const audio = player.querySelector('audio')!;
+  const range = player.querySelector('input')!;
   const time = player.querySelector<HTMLElement>('.time')!;
+  const length = Number(range.max);
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  // `--t` is the second being heard. One animation runs it beside the sound, so the bars and the words need no frame loop.
+  const hand = player.animate({ '--t': ['0', String(length)] }, { duration: length * 1000, fill: 'both' });
+  hand.pause();
   const draw = () => {
-    const length = audio.duration || 0;
-    player.style.setProperty('--played', String(length ? audio.currentTime / length : 0));
-    time.textContent = length ? clock(audio.paused && !audio.currentTime ? length : audio.currentTime) : '';
-    button.setAttribute('aria-label', audio.paused ? 'Play the line' : 'Pause');
-    player.toggleAttribute('data-playing', !audio.paused);
+    const at = audio.currentTime * 1000;
+    if (audio.paused || audio.seeking || Math.abs(Number(hand.currentTime) - at) > 60) hand.currentTime = at;
+    if (audio.paused) hand.pause();
+    else hand.play();
+    range.value = String(audio.currentTime);
+    range.ariaValueText = `${clock(audio.currentTime)} / ${clock(length)}`;
+    time.textContent = clock(audio.currentTime || length);
+    player.toggleAttribute('data-started', audio.currentTime > 0 || !audio.paused);
   };
-  for (const part of player.querySelectorAll<HTMLElement>('.player-row [hidden]')) part.hidden = false;
-  audio.controls = false;
-  audio.hidden = true;
-  button.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
-  for (const name of ['loadedmetadata', 'timeupdate', 'play', 'pause']) audio.addEventListener(name, draw);
+  player.querySelector<HTMLElement>('.scrub')!.hidden = false;
+  time.hidden = false;
+  range.addEventListener('input', () => {
+    audio.currentTime = Number(range.value);
+    draw();
+  });
+  // The browser's own arrow step is a hundredth of a second here: too small to hear. Half a second is about a word.
+  range.addEventListener('keydown', (event) => {
+    const by = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    audio.currentTime = Math.min(length, Math.max(0, audio.currentTime + by));
+    draw();
+  });
+  for (const event of ['timeupdate', 'playing', 'pause', 'seeked']) audio.addEventListener(event, draw);
   audio.addEventListener('ended', () => {
     audio.currentTime = 0;
     draw();
   });
   draw();
+}
+
+// On a phone a word opens in a sheet, as in the app, and a sheet can be pulled down. Tapping outside, Close and Escape are
+// the browser's own.
+for (const card of document.querySelectorAll<HTMLElement>('.word-card')) {
+  card.addEventListener('toggle', () => {
+    if (!card.matches(':popover-open')) card.querySelector('audio')!.pause();
+  });
+  const head = card.querySelector<HTMLElement>('.card-head')!;
+  head.addEventListener('pointerdown', (down) => {
+    if (down.pointerType !== 'touch' || !matchMedia('(width < 56.25rem)').matches || (down.target as Element).closest('button')) return;
+    head.setPointerCapture(down.pointerId);
+    const pulled = (event: PointerEvent) => Math.max(0, event.clientY - down.clientY);
+    const done = new AbortController();
+    head.addEventListener('pointermove', (move) => {
+      card.style.transition = 'none';
+      card.style.translate = `0 ${pulled(move)}px`;
+    }, done);
+    const release = (up: PointerEvent) => {
+      done.abort();
+      card.style.transition = card.style.translate = '';
+      const speed = pulled(up) / Math.max(1, up.timeStamp - down.timeStamp);
+      if (up.type === 'pointerup' && (pulled(up) > card.offsetHeight / 3 || speed > 0.5)) card.hidePopover();
+    };
+    head.addEventListener('pointerup', release, done);
+    head.addEventListener('pointercancel', release, done);
+  });
 }

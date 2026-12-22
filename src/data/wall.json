@@ -1,64 +1,50 @@
 {
- "source": "Published articles, title and image as stored, snapshot cd7d1336, chosen by hand on 2026-12-19 as one set: land, water and sky with nobody in the frame, no lettering. Each thumbnail is the stored image cropped to 3:2 from its top edge.",
+ "source": "Published articles from snapshot 46f97c0d, 2026-12-22. Stored covers cropped to 3:2 for the homepage.",
  "articles": [
   {
-   "id": 432,
-   "title": "Ten Daily Supplications",
-   "scholar": "Ibn al-Jawzī"
+   "id": 515,
+   "title": "Honoring Parents",
+   "scholar": "Ibn al-Jawzī",
+   "summary": "Filial duty requires honoring parents and maintaining kinship, acknowledging parental sacrifices that can never be fully repaid."
   },
   {
-   "id": 353,
-   "title": "When Earth Replaces Water",
-   "scholar": "an-Nawawī"
-  },
-  {
-   "id": 458,
-   "title": "Adam and the Rebel",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 537,
-   "title": "Intercession on Judgment Day",
-   "scholar": "al-Bukhārī"
-  },
-  {
-   "id": 322,
-   "title": "God's Majesty",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 412,
-   "title": "A Path to Mercy",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 444,
-   "title": "The Prophet's Character",
-   "scholar": "adh-Dhahabī"
-  },
-  {
-   "id": 459,
-   "title": "Victory Belongs to God",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 557,
-   "title": "Patience Under Decree",
+   "id": 297,
+   "title": "Worship God Alone",
    "scholar": "Ibn Taymiyyah"
   },
   {
-   "id": 334,
-   "title": "The Prophet's Refuge in the Cave",
+   "id": 281,
+   "title": "Seeds and Streams of Deeds",
    "scholar": "Ibn al-Qayyim"
   },
   {
-   "id": 384,
-   "title": "Creation Points to Resurrection",
+   "id": 385,
+   "title": "Witnesses to God's Word",
    "scholar": "Ibn al-Qayyim"
   },
   {
-   "id": 390,
-   "title": "Oaths of Provision",
+   "id": 549,
+   "title": "Patience and God's Help",
+   "scholar": "Ibn al-Qayyim"
+  },
+  {
+   "id": 507,
+   "title": "Finding the Prophet's Way",
+   "scholar": "Ibn al-Jawzī"
+  },
+  {
+   "id": 416,
+   "title": "While You Still Can",
+   "scholar": "Ibn al-Jawzī"
+  },
+  {
+   "id": 512,
+   "title": "Mothers and the Companions",
+   "scholar": "Ibn al-Jawzī"
+  },
+  {
+   "id": 333,
+   "title": "Stages of the Seeker",
    "scholar": "Ibn al-Qayyim"
   }
  ]

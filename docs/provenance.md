@@ -2,6 +2,10 @@
 
 | File | Prompt | Tool | Date | Captures used |
 |---|---|---|---|---|
+| `public/home/platform.*` | Stored app cover for “Repentance and Resolve” (335), matching the player capture, full frame | OpenArabic, Sharp | 2026-12-22 | None |
+| `public/home/{crossing,train,market}*` | Separate wide, portrait and compact frames in `docs/imagery/night/`. Claude directed and critiqued the set in `brief.md`. | Codex ImageGen, Sharp | 2026-12-22 | None |
+| `src/assets/story/screens/` | Night theme, whole captures from `docs/specimens/app-captures/2026-12-22/` | Pixel emulator, Argent, Sharp | 2026-12-22 | Reader, word, line, card, Explore, player, Practice, voice review |
+| `src/assets/story/articles/{515,297,281,385,549,507,416,512,333}*` | Current article covers from `src/data/wall.json`, centre cropped to 3∶2 | Sharp | 2026-12-22 | None |
 | `public/home/dawn.*`, `public/home/dawn-tall.*`, `public/home/lake.*`, `public/home/night.*`, `public/home/night-tall.*`; originals in `docs/imagery/edges/` | Landscapes behind the first screen, Listen and the close, `docs/imagery/edges/brief.md`. No person, no lettering | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-20 | None |
 | `public/og.jpg` | `docs/imagery/edges/dawn.png` under a shade, with the mark, the product name and the home page's headline set in Inter afterwards, rendered in Chromium at 1200×630. The generated image holds no lettering | Claude, composited | 2026-12-20 | None |
 | `public/home/hero-tall.*`, `public/home/hero-wide.*` (no longer shown since 2026-12-20) | First screen, upright and wide, `docs/imagery/polish/brief.md`, second round | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-19 | `ios/02-tap-word`, laid on blank glass in perspective |

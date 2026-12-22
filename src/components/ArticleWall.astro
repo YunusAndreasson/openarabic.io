@@ -1,7 +1,8 @@
 ---
 // Real published texts: title, scholar and image as stored, each a link to its page. Nine of the set, each image whole in
-// its own 3:2 shape: a large lead beside four, then a row of four; a row to swipe on a narrow screen. The lead is also
-// encoded at 960 (`<id>-large`), because it is shown up to 576px wide.
+// its own 3:2 shape: a large lead with its stored summary beside four, then a row of four; a row to swipe on a narrow
+// screen. The lead is also encoded at 960 (`<id>-large`), because it is shown up to 576px wide. A cover carries the name
+// its text's page gives the same picture, so the browser can grow one into the other: base.css `Between pages`.
 import wall from '../data/wall.json';
 import { articlePath } from '../lib/words.mjs';
 
@@ -19,14 +20,13 @@ const leadSizes = '(min-width: 56.25rem) 576px, 72vw';
   {
     wall.articles.slice(0, 9).map((article, index) => (
       <li class:list={['wall-card', 'reveal', index === 0 && 'lead']}>
-        <a href={articlePath(article)}>
-        <picture>
+        <picture style={`view-transition-name:cover-${article.id}`}>
           <source type="image/avif" srcset={srcset(avif, article.id, 'avif')} sizes={index === 0 ? leadSizes : cardSizes} />
           <img src={webp[`../assets/story/articles/${article.id}.webp`]} srcset={srcset(webp, article.id, 'webp')} sizes={index === 0 ? leadSizes : cardSizes} width="720" height="480" alt="" loading="lazy" decoding="async" />
         </picture>
-        <h3>{article.title}</h3>
-        </a>
+        <h3><a href={articlePath(article)} data-stored>{article.title}</a></h3>
         <p>{article.scholar}</p>
+        {article.summary && <p class="wall-summary" data-stored>{article.summary}</p>}
       </li>
     ))
   }

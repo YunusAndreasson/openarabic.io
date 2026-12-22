@@ -5,17 +5,17 @@ import Device from '../components/Device.astro';
 import Backdrop from '../components/Backdrop.astro';
 import ArticleWall from '../components/ArticleWall.astro';
 import TappableLine from '../components/TappableLine.astro';
+import LinePlayer from '../components/LinePlayer.astro';
 import StoreQr from '../components/StoreQr.astro';
 import StoreLinks from '../components/StoreLinks.astro';
 import line from '../data/story-line.json';
-// The line itself, read aloud in Arabic: its stored track, copied so the player's length costs no third-party request.
-import lineAudio from '../assets/story/line-7106-ar.mp3?url';
 import scholarData from '../data/scholars.json';
 import footerScholars from '../data/footer-scholars.json';
 import startPath from '../data/start-path.json';
 import { articlePath } from '../lib/words.mjs';
-import '../styles/story.css';
 import '../styles/home.css';
+import '../styles/passage.css';
+import '../styles/player.css';
 
 // Each scholar links to their page. The footer's list holds the paths; a name missing there is a mistake, not a quiet gap.
 const pathOf = new Map(footerScholars.map((scholar) => [scholar.name, scholar.path]));
@@ -25,25 +25,27 @@ const scholars = scholarData.scholars.map((scholar) => {
   return { ...scholar, path };
 });
 
+// A press on an excerpt opens it at once: the browser fetches it while the pointer rests on it. Never /download-app, where
+// the Worker counts every request as a tap.
+const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: ['/read/*', '/author/*'] }, eagerness: 'moderate' }] });
 ---
 
-<Base>
+<Base description="Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means.">
   <SiteBar />
   <main>
     <section class="hero" id="top">
-      <Backdrop name="dawn" tall="dawn-tall" eager />
+      <Backdrop name="crossing" tall="crossing-tall" compact="crossing-compact" eager />
       <div class="hero-inner wrap">
         <div class="hero-words">
           <h1 aria-label="Read the classics of Islam in Arabic."><span>Read the classics</span> <span>of Islam in Arabic.</span></h1>
-          <p class="intro">Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.</p>
+          <p class="intro">Finished an Arabic course? Read <span>Ibn al-Jawzī</span> with English above each line. Tap any word to see what it means.</p>
           <p class="lede">If you can sound out Arabic script, you can start reading classical texts.</p>
           <StoreLinks />
           <p class="offer-note">Free. No ads. No subscription. An account is needed in the app.</p>
-          <p class="hero-try"><a href="#payoff">Try a passage <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" /></svg></a></p>
+          <p class="hero-try"><a href="#payoff">Try one sentence <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" /></svg></a></p>
         </div>
         <div class="hero-art">
-          <Device class="hero-front" screen="reader" eager sizes="(min-width: 56.25rem) 320px, 56vw" />
-          <Device class="hero-back" screen="explore" eager sizes="(min-width: 56.25rem) 280px, 48vw" />
+          <Device screen="reader" eager sizes="(min-width: 56.25rem) 320px, 65vw" />
         </div>
       </div>
     </section>
@@ -51,25 +53,26 @@ const scholars = scholarData.scholars.map((scholar) => {
     <div class="band" id="payoff">
       <section class="payoff wrap">
         <div class="prompt">
-          <h2 class="payoff-title"><span class="ask">Try reading a line from Ibn al-Jawzī.</span> <span class="read">Now read it.</span></h2>
+          <h2 class="payoff-title"><span class="ask">Ibn al-Jawzī on finding a new book</span> <span class="read">Read the line again in Arabic.</span></h2>
           <p class="demo-hint" id="turn">Which word means “a book”? Tap any word to check.</p>
         </div>
         <div class="passage">
           <a class="skip-words" href="#after-words">Skip past the text</a>
           <TappableLine />
-          <label class="lift-control">
-            <input id="lift" type="checkbox" aria-label="Hide translation" aria-controls="translation-1 translation-2" />
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-              <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-              <path class="take" d="M3 3l18 18" />
-            </svg>
-            <span class="take">Hide translation</span> <span class="bring">Show translation</span>
-          </label>
-          <p class="source">{line.scholar}, {line.work}</p>
+          <div class="passage-foot">
+            <label class="lift-control">
+              <input id="lift" type="checkbox" aria-label="Hide translation" aria-controls="translation-1 translation-2" />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path class="slash" pathLength="1" d="M3 3l18 18" />
+              </svg>
+              <span class="take">Hide translation</span> <span class="bring">Show translation</span>
+            </label>
+            <p class="source">{line.scholar}, {line.work}</p>
+          </div>
         </div>
         <div class="passage-offer" id="after-words" tabindex="-1">
-          <p class="payoff-note">In the app, the English stays above the line.</p>
           <p class="disclosure">The English is machine-translated. The audio uses AI voices.</p>
           <StoreLinks from="try" />
         </div>
@@ -77,43 +80,39 @@ const scholars = scholarData.scholars.map((scholar) => {
     </div>
 
     <section class="feature read wrap" id="read">
-      <h2 class="reveal">One tap gives you the meaning, a grammar note and audio.</h2>
+      <h2 class="reveal">Look up a word without losing your place.</h2>
       <div class="pair shelf reveal">
         <div class="slide"><Device screen="line" sizes="(min-width: 56.25rem) 340px, 62vw" /></div>
         <div class="slide low"><Device screen="card" sizes="(min-width: 56.25rem) 340px, 62vw" /></div>
       </div>
       <ul class="notes three reveal">
         <li class="caption">
-          <h3>Colour shows how multi-part words are built.</h3>
+          <h3><b>One tap</b> gives you the meaning, a grammar note and audio.</h3>
         </li>
         <li class="caption">
-          <h3>For most words, see the root and other words built on it.</h3>
+          <h3>Here, <b>“<span class="part-and">and</span> <span class="part-the">the</span> relief”</b> is one word in Arabic. The colours show where each part begins.</h3>
         </li>
         <li class="caption">
-          <h3>Save a word for later.</h3>
-          <p>Choose “Add to practice” on the word card.</p>
+          <h3>For most words, see <b>the root</b> and other words built on it.</h3>
         </li>
       </ul>
     </section>
 
     <section class="library wrap" id="library">
       <header class="sec-head">
-        <h2>What would you like to read?</h2>
-        <p class="sec-lede">Browse excerpts from classical works on creed, fiqh, sīrah, ḥadīth and tafsīr.</p>
+        <h2>Choose a passage to read next</h2>
+        <p class="sec-lede">Most texts are advanced. <a href="#easier">Start with one of these four easier excerpts.</a></p>
       </header>
       <ArticleWall />
-      <h3 class="start-title reveal">Where to start</h3>
-      <p class="sec-lede reveal">Most texts are advanced. These excerpts are easier.</p>
+      <h3 class="start-title reveal" id="easier">Four passages from an-Nawawī</h3>
       <ul class="start-list reveal">
         {
           startPath.articles.map((article) => (
             <li class="start-card">
               <a href={articlePath(article)}>
                 <span class="start-card-title" data-stored>{article.title}</span>
-                <span class="start-card-meta">
-                  {article.scholar}
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6" /></svg>
-                </span>
+                <span class="start-card-length">{article.lines} lines</span>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10h15m-6-6 6 6-6 6" /></svg>
               </a>
             </li>
           ))
@@ -125,9 +124,8 @@ const scholars = scholarData.scholars.map((scholar) => {
           scholars.map((scholar) => (
             <li class="scholar reveal">
               <h4><a href={scholar.path}>{scholar.name}</a></h4>
-              <div class="scholar-works">
-                <p data-stored>{scholar.works.slice(0, 2).join(', ')}</p>
-              </div>
+              <p data-stored>{scholar.works.slice(0, 2).join(', ')}</p>
+              <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10h15m-6-6 6 6-6 6" /></svg>
             </li>
           ))
         }
@@ -135,13 +133,14 @@ const scholars = scholarData.scholars.map((scholar) => {
     </section>
 
     <section class="band feature remember" id="remember">
+      <Backdrop name="train" tall="train-tall" />
       <div class="wrap split">
         <div class="split-words reveal">
-          <h2>Words return when your predicted recall falls to 90%.</h2>
+          <h2>Practise the words you had to look up.</h2>
           <ul class="notes">
             <li class="caption">
-              <h3>Review saved words with spaced repetition.</h3>
-              <p>You choose 10, 20 or 30 new words a day.</p>
+              <h3>Choose “Add to practice” on the word card.</h3>
+              <p>The app brings that word back for review.</p>
             </li>
             <li class="caption">
               <h3>Hear the Arabic, then say what it means in English.</h3>
@@ -158,26 +157,17 @@ const scholars = scholarData.scholars.map((scholar) => {
     </section>
 
     <section class="feature listen" id="listen">
-      <Backdrop name="lake" />
+      <Backdrop name="platform" width={1595} height={986} />
       <div class="wrap">
         <div class="feature-grid wide reveal">
-          <h2>Arabic audio on every word and every line.</h2>
+          <h2>Listen to the same sentence in Arabic.</h2>
           <div class="listen-side">
-            <div class="tile player">
-              <p class="player-english" lang="en" data-stored>{line.english}</p>
-              <p class="player-line" lang="ar" dir="rtl">{line.arabic}</p>
-              <div class="player-row">
-                <button class="play-button" type="button" aria-label="Play the line" hidden>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="to-play" d="M6 3.5v13l11-6.5z" /><path class="to-pause" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" /></svg>
-                </button>
-                <div class="track" hidden><span></span></div>
-                <span class="time" hidden></span>
-                <audio controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
-              </div>
-              <p class="source">{line.scholar}, {line.work}</p>
-            </div>
+            <LinePlayer />
             <ul class="notes">
-              <li class="caption"><h3>Every text plays English first, then Arabic, or Arabic only.</h3></li>
+              <li class="caption">
+                <h3>Arabic audio on every word and every line.</h3>
+                <p>Every text plays English first, then Arabic, or Arabic only.</p>
+              </li>
             </ul>
           </div>
           <div class="feature-art"><Device screen="player" /></div>
@@ -186,7 +176,7 @@ const scholars = scholarData.scholars.map((scholar) => {
     </section>
 
     <section class="closing" id="close">
-      <Backdrop name="night" tall="night-tall" />
+      <Backdrop name="market" tall="market-tall" />
       <div class="closing-words wrap reveal">
         <h2>Free. No ads. No subscription.</h2>
         <div class="closing-offer">
@@ -197,6 +187,7 @@ const scholars = scholarData.scholars.map((scholar) => {
       </div>
     </section>
   </main>
+  <script is:inline type="speculationrules" set:html={speculation} />
 </Base>
 
 <script>

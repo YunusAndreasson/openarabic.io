@@ -1,14 +1,40 @@
 /* Loaded by Device.astro, on the home page and /download-app. */
-/* A phone: a real capture, entire, with a bezel, an edge and a radius drawn here. `--dw` is its width. */
+/* A phone: a real capture, entire, in a frame drawn here: bezel, metal edge, side keys, shadow. `--dw` is the width of its
+   glass. Everything but the camera sits outside the capture. */
 .device {
-  --bz: calc(var(--dw) * 0.022);
-  position: relative; flex: none; width: var(--dw); aspect-ratio: var(--ratio); margin: var(--bz);
-  border-radius: 12.5% / calc(12.5% * var(--ratio)); background: var(--color-on-primary);
-  box-shadow: 0 0 0 var(--bz) var(--color-on-primary), 0 0 0 calc(var(--bz) + 1px) color-mix(in oklch, var(--color-on-surface) 38%, transparent),
-    0 calc(var(--dw) * 0.03) calc(var(--dw) * 0.06) color-mix(in oklch, var(--color-on-primary) 50%, transparent),
-    0 calc(var(--dw) * 0.16) calc(var(--dw) * 0.32) calc(var(--dw) * -0.08) color-mix(in oklch, var(--color-on-primary) 80%, transparent);
+  --bz: calc(var(--dw) * 0.024);
+  --metal: max(1.5px, calc(var(--dw) * 0.007));
+  --round: 13%;
+  --ink: var(--color-on-surface);
+  --dark: var(--color-on-primary);
+  position: relative; isolation: isolate; flex: none; width: var(--dw); aspect-ratio: var(--ratio); margin: var(--bz);
+  border-radius: var(--round) / calc(var(--round) * var(--ratio)); background: var(--dark);
+  box-shadow:
+    0 0 0 var(--bz) var(--dark),
+    0 calc(var(--dw) * 0.05) calc(var(--dw) * 0.1) color-mix(in oklch, var(--dark) 45%, transparent),
+    0 calc(var(--dw) * 0.2) calc(var(--dw) * 0.36) calc(var(--dw) * -0.06) color-mix(in oklch, var(--dark) 85%, transparent);
+
+  & picture { display: block; width: 100%; height: 100%; }
+  & img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+  & picture { border-radius: inherit; }
+
+  /* The metal edge: lit from the upper left, as the photographs behind it are. */
+  &::after {
+    content: ''; position: absolute; z-index: -1; inset: calc(-1 * (var(--bz) + var(--metal))); padding: var(--metal);
+    border-radius: calc(var(--dw) * 0.13 + var(--bz) + var(--metal));
+    background: conic-gradient(from 300deg,
+      color-mix(in oklch, var(--ink) 72%, var(--dark)), color-mix(in oklch, var(--ink) 26%, var(--dark)) 18%,
+      color-mix(in oklch, var(--ink) 40%, var(--dark)) 34%, color-mix(in oklch, var(--ink) 18%, var(--dark)) 52%,
+      color-mix(in oklch, var(--ink) 34%, var(--dark)) 70%, color-mix(in oklch, var(--ink) 22%, var(--dark)) 84%, color-mix(in oklch, var(--ink) 72%, var(--dark)));
+    mask: conic-gradient(var(--dark) 0 0) content-box exclude, conic-gradient(var(--dark) 0 0);
+  }
+  /* The keys on its right side, power over volume. */
+  & picture::before {
+    --key: color-mix(in oklch, var(--ink) 34%, var(--dark));
+    content: ''; position: absolute; z-index: -2; top: 24%; height: 24%; width: calc(var(--metal) * 1.6);
+    left: calc(100% + var(--bz) + var(--metal)); border-radius: 0 2px 2px 0;
+    background: linear-gradient(var(--key) 0 24%, transparent 0 42%, var(--key) 0);
+  }
+  /* The camera, which a capture does not hold. Only on a capture that includes its status bar. */
+  &.whole::before { content: ''; position: absolute; z-index: 1; top: 1.35%; left: 50%; width: 3.4%; aspect-ratio: 1; translate: -50%; border-radius: 50%; background: var(--dark); box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 8%, transparent); }
 }
-.device picture { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
-.device img { display: block; width: 100%; height: 100%; }
-/* The camera, which a capture does not hold. Only on a capture that includes its status bar. */
-.device.whole::before { content: ''; position: absolute; z-index: 1; top: 1.35%; left: 50%; width: 3.4%; aspect-ratio: 1; translate: -50%; border-radius: 50%; background: var(--color-on-primary); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-on-surface) 8%, transparent); }

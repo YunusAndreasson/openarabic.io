@@ -3,15 +3,15 @@ version: alpha
 name: OpenArabic
 description: One dark promo page played by the scroll, and reference pages that prove it.
 colors:                                        # source: open-arabic constants/colors.ts, dark theme
-  surface: "oklch(0.145 0.02 160)"             # sage.darkest
-  surface-raised: "oklch(0.185 0.022 158)"     # sage.dark, word card
-  outline: "oklch(0.305 0.022 154)"            # sage.outline, hairlines only
-  on-surface: "oklch(0.9715 0.0066 160.1)"     # sage.lighter
-  on-surface-quiet: "oklch(0.75 0.014 157)"    # text.secondaryMetadata
-  primary: "oklch(0.7323 0.085 151.5)"         # tint.primaryDark, the store action and links
-  primary-hover: "oklch(0.7478 0.0382 157.7)"  # forest.lighter, hover only
-  on-primary: "oklch(0.04 0.005 150.9)"        # pure.black
-  primary-deep: "oklch(0.54 0.0622 156.2)"     # tint.primary, non-text only: word underline
+  surface: "oklch(0.16 0.018 275)"             # night.page
+  surface-raised: "oklch(0.212 0.024 275)"     # night.card
+  outline: "oklch(0.34 0.036 275)"             # night.outline
+  on-surface: "oklch(0.945 0.012 275)"         # night.white
+  on-surface-quiet: "oklch(0.77 0.032 275)"    # textHierarchy.dark.tertiary
+  primary: "oklch(0.71 0.138 270)"             # tint.primaryDark
+  primary-hover: "oklch(0.8 0.1 270)"          # lighter periwinkle on hover
+  on-primary: "oklch(0.1 0.015 275)"           # night.void
+  primary-deep: "oklch(0.53 0.11 270)"         # non-text only, word underline
   grammar-conjunction: "oklch(0.68 0.09 250)"  # the 13 below paint Arabic parts and their English
   grammar-preposition: "oklch(0.66 0.12 90)"
   grammar-particle: "oklch(0.7 0.13 110)"
@@ -54,8 +54,8 @@ spacing:
   card-phone: 23rem
   card-laptop: 30rem
 rounded:
-  control: 6px
-  card: 14px
+  control: 10px
+  card: 16px
   capture: 20px
 fluid:
   arabic-line-phone: "clamp(30px, min(10.4vw, 6.2svh), 42px)"
@@ -111,7 +111,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. The headings of Read, Remember and Listen are the ledger's own sentences; the bar keeps the short names. No app screen appears twice.
+- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -129,7 +129,7 @@ The page is dark at every size: no light theme and no toggle. Set `color-scheme:
 | Signifier | `primary-deep` | Word underline. Non-text only |
 | Hairline | `outline` | Edges, never the only sign of anything |
 
-- Green means "you can act here". Navigation lists (footer, meta rows, breadcrumbs) use ink or quiet ink with an underline on hover, so green isn't spent on every link.
+- Periwinkle means "you can act here". Navigation lists (footer, meta rows, breadcrumbs) use ink or quiet ink with an underline on hover, so periwinkle isn't spent on every link.
 - A text's level is a quiet outlined tag, never a hue: hue belongs to grammar and to action.
 - Grammar hues appear only on Arabic word parts and the English they match. Parts come from the classifier in `vendor/classifier`, never by hand.
 - Text contrast at least 4.5:1, a signifier at least 3:1, composited on the real background.
@@ -166,8 +166,8 @@ Home page:
 
 | Role | Size and weight |
 |---|---|
-| The one headline, h1 | `clamp(2.5rem, 4.6vw, 4rem)`, 450, tracking -0.03em |
-| Feature heading, h2 (Read, Remember, Listen) | `clamp(1.875rem, 3.7vw, 3.125rem)`, 450 |
+| The one headline, h1 | `clamp(2.625rem, 4.95vw, 4.125rem)` on laptops, 500, tracking -0.044em |
+| Feature heading, h2 (Read, Remember, Listen) | `clamp(1.875rem, 3.7vw, 3.125rem)`, 475 |
 | Section heading, h2 (the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 450; the close up to 3.5rem |
 | Caption title, h3 | 1.0625rem, 550 |
 | Caption, notes | 1rem and 0.9375rem, quiet |
@@ -181,13 +181,13 @@ No English is larger than the h1, and nothing is set lighter than 400: display t
 
 ## Layout
 
-The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and behind Remember, and the three landscapes (first screen, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Each feature has a layout of its own, so no two sections repeat: Read is a centred claim over two phones side by side, with three notes in a row under them; Remember stands on the raised band, words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone over the lake. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
+The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and behind Remember, and the four full-width city photographs (first screen, Remember, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Each feature has a layout of its own, so no two sections repeat: Read is a centred claim over two phones side by side, with three notes in a row under them; Remember stands on the raised band, words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone on the platform from its cover. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 40px above the next, a grammar note sits under its word. Article cards run two to a row on a phone and three on a laptop. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
 ## Components
 
-**Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 1px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close.
+**Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 2px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close. While a word is open, its parts and the parts of its meaning take the app's grammar colours and the rest of the passage dims. On a phone the card is a sheet at the bottom of the window, as in the app, which can be pulled down by its head; a sheet that would cover its own word opens above it. From 900px it is a 27rem card centred under the word, or over it where there is no room. It is placed with `anchor()` insets, not `position-area` or `anchor-center`: Firefox 159 puts both a window's width away when the parent reads right to left.
 
 **Reader text.** From `docs/decisions/2026-10-31-spike-accessibility.md`.
 
@@ -201,19 +201,19 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **Coloured word.** Adjacent spans inside one `inline-block` word, changing only `color`. No padding, margin, weight or opacity on a segment. A mark-only segment merges into its base letter. iOS below 26.2 gets one colour, by the reader script. This has never been seen on a real iPhone.
 
-**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, on a ground that is 97% solid, blurred where the browser blurs: Gecko has drawn it unblurred, and the page under it must not read through. Content pages carry the same mark, height and action on a line that scrolls away.
+**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, clear over the first screen's photograph and then on a blurred ground that is 76% solid. The section being read has a pill behind its link, moved by the scroll alone. Firefox does draw the blur; only its headless screenshots leave it out. Content pages carry the same mark, height and action on a line that scrolls away.
 
-**Device.** An app screen is a real capture, entire, in a phone drawn in CSS (`src/components/Device.astro`, `src/styles/device.css`): a bezel, a 1px edge, a radius and a shadow, all four corners, at the capture's own shape. Nothing cuts a capture and nothing is drawn on one: no ring, arrow or label. A capture that includes its status bar gets the camera dot the capture cannot hold. Screens are large enough to read: about 300px wide on a laptop and 60% of the window on a phone. The words that explain a screen sit beside it, never over it.
+**Device.** An app screen is a real capture, entire, in a phone drawn in CSS (`src/components/Device.astro`, `src/styles/device.css`): a bezel, a metal edge lit from above, side keys, a radius and a shadow, all four corners, at the capture's own shape. Nothing cuts a capture and nothing is drawn on one: no ring, arrow or label. A capture that includes its status bar gets the camera dot the capture cannot hold. Screens are large enough to read: about 300px wide on a laptop and 60% of the window on a phone. The words that explain a screen sit beside it, never over it.
 
-**Backdrop.** A landscape behind a section (`src/components/Backdrop.astro`): it fills the section from edge to edge of the window and fades into the page through a mask, so it has no frame and no cut edge. It is scenery with empty alt. No photograph on the home page sits in a box. Words stand only on a landscape's dark side.
+**Backdrop.** A city photograph behind a section (`src/components/Backdrop.astro`): it fills the section from edge to edge of the window and fades into the page through a mask, so it has no frame and no cut edge. It is scenery with empty alt. No photograph on the home page sits in a box. Words stand only on a photograph’s dark side.
 
 **Card.** The few boxed surfaces (the passage, the player, a start card, an excerpt) share `rounded.capture` or `rounded.card` and a 1px edge. An excerpt's image is shown whole in its own 3:2 shape.
 
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
 
-**The tap section.** Says what to do: "Try reading a line from Ibn al-Jawzī." then "Which word means “a book”? Tap any word to check." The control is "Hide translation", then "Show translation", and it removes only the English. The heading turns to "Now read it."
+**The tap section.** Introduce the subject with "Ibn al-Jawzī on finding a new book" and ask "Which word means “a book”? Tap any word to check." The control is "Hide translation", then "Show translation", and it removes only the English. The heading turns to "Read the line again in Arabic."
 
-**Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, track and time; with no script the native control stays. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
+**Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, time and a scrubber drawn from the recording's loudness; with no script the native control stays. Each word of the line lights as it is spoken, from the times in `src/data/line-track.json`, which `scripts/line-track.mjs` ties to that one recording. One voice plays at a time, and an arrow key moves half a second. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
 
 **Attribution.** "Ibn al-Jawzī, Ṣayd al-Khāṭir", quiet, wherever the line appears.
 
@@ -225,7 +225,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 Everything works with no script and with reduced motion, and the static state is a complete page.
 
-- The home page brings sections in as they arrive (a fade and an 8px rise) and answers hover and focus on every card and link. Where the browser ties animation to the scroll, the lower phone of a pair drifts 28px as it passes; elsewhere it stands still. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
+- The home page brings sections in as they arrive (a fade and a 36px rise), lets a photograph move a little less than the page in front of it, and answers hover, press and focus on every card and link. All of it is CSS tied to the scroll (`animation-timeline`), so it stands wherever the reader stops; the lower phone of a pair drifts 36px each way as it passes. `scripts/check-home.mjs` proves the timelines reach the built page, because a CSS minifier once folded them away. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
 - In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
 - A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
 - Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
@@ -246,20 +246,21 @@ Article, word, dictionary, category, author and book pages open on their content
 
 ## Imagery
 
-Since 2026-12-20 the site shows two kinds of picture, each doing one job (`docs/decisions/2026-12-20-edges-pass.md`, `docs/decisions/2026-12-21-sections-pass.md`). The app's own screens, large and whole, show what the app is. Landscapes at the edges of the day carry the mood, in the same family as the images the app stores with its texts. No person is shown: the owner rejected every photograph of a man holding a phone as awkward and as saying nothing about Arabic.
+The Night theme follows the app’s photography of everyday Muslim life in a future Kuala Lumpur. The city feels inhabited through real wear, tropical planting, indigo shadow and a single practical light. The crossing, the train, the platform and the flower market follow one rainy night. Violet sky light returns in the train windows and on the wet paving beside the marigolds. Keep one reader in front of the crossing so the towers are visible. Carry the light of the article cover into the background behind each reading screen. A muted train window sits behind Practice. People can appear as candid figures in context. Avoid staged phone poses, stylised illustration, glossy rendering and imaginary interfaces.
 
-Landscapes come from the Codex route: Claude writes `docs/imagery/<set>/brief.md`, Codex generates, and Claude looks at every candidate at full size, corners included, and critiques it. The set in use is `docs/imagery/edges/brief.md`: one real direction of low light, deep shadow, real colour, film grain, nothing fantastical, no people, buildings or animals.
+Claude directs each set in `docs/imagery/<set>/brief.md`. Codex generates each composition independently. Claude inspects every candidate including the corners. Judge the final choice in the actual page at both aspect ratios.
 
+- Every woman visible in homepage photography, covers or captures wears a hijab covering her hair and neck. Check the original image, including background figures. Choose another image or recapture another screen if uncertain.
 - No lettering in a generated image, and nothing readable on any page. Fake Arabic means rejection on sight.
 - App UI is always a real, unedited capture, never generated or redrawn. On the page, captures are only cropped and scaled, by `node scripts/captures.mjs` from the numbers in `src/lib/captures.mjs`, and no capture is laid into a photograph. Every visible title and sentence in one stays outside `src/data/flagged-texts.json`.
 - Choose a capture for what it shows a visitor in two seconds: a strong opening line with coloured Arabic, a word card with its root, a player running. A screen that is mostly empty is a weak choice.
-- A landscape is composed for its slot: a dark, quiet side where words stand, and a dark lower part where it fades into the page. Words on one stay at 4.5:1 or better from 375 to 2560 wide.
-- The 9 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): land, water and sky with nobody in the frame, each whole at 3:2. Every article keeps the image stored with it; this site replaces none.
+- A photograph is composed for its slot: a dark, quiet side where words stand, and a dark lower part where it fades into the page. Words on one stay at 4.5:1 or better from 375 to 2560 wide.
+- The 9 excerpts the home page shows are stored article images chosen as one set (`src/data/wall.json`): a mix of urban scale and intimate everyday life, each whole at 3:2. Every article keeps the image stored with it; this site replaces none.
 - Add a row to `docs/provenance.md`.
 
 ## Review
 
-Run the rows a page type touches before it counts as done. `pnpm ship --production --dry-run` runs budgets, claims, parity and tokens. Browsers: Zen first, because it's the owner's, then Chromium. Green in Chromium alone is not a pass.
+Run the rows a page type touches before it counts as done. `pnpm ship --production --dry-run` runs budgets, claims, parity and tokens. Browsers: Zen first, because it's the owner's, then Chromium. Green in Chromium alone is not a pass. On a machine without Zen, Playwright's Firefox stands in, and the report says so.
 
 | Check | How judged | Pages |
 |---|---|---|

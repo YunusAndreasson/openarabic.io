@@ -492,3 +492,41 @@ The app’s Explore screen: a text to continue, featured texts and topics.
 The app’s Practice screen: how many words you would recall right now, and a chart of how long they hold.
 The app’s reader part-way through a text: three classical Arabic lines, each with its English above it, and parts of the words in colour.
 The app’s sheet for the word وَالْفَرَجُ: and the relief, an audio button, Add to practice, and the root it comes from.
+
+# Night theme, 2026-12-22. Draft description for the current reader.
+A passage in the app with English above each Arabic line and parts of the words in colour.
+
+# Stored article titles shown in the Night homepage library, 2026-12-22.
+Honoring Parents
+Worship God Alone
+Seeds and Streams of Deeds
+Witnesses to God's Word
+Patience and God's Help
+Finding the Prophet's Way
+While You Still Can
+Mothers and the Companions
+Stages of the Seeker
+
+# Reading after an Arabic course, 2026-12-22. Homepage and download page drafts.
+Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means.
+Finished an Arabic course? Read Ibn al-Jawzī with English above each line. Tap any word to see what it means.
+Try one sentence
+Ibn al-Jawzī on finding a new book
+Read the line again in Arabic.
+Look up a word without losing your place.
+Here, “and the relief” is one word in Arabic. The colours show where each part begins.
+Choose a passage to read next
+Most texts are advanced. Start with one of these four easier excerpts.
+Four passages from an-Nawawī
+Practise the words you had to look up.
+Listen to the same sentence in Arabic.
+Start with a few lines from an-Nawawī. Tap a word to check its meaning, then read the sentence again.
+The app brings that word back for review.
+
+# Components pass, 2026-12-22. Labels for the controls and the start list on the homepage.
+Play the word
+Position in the line
+5 lines
+7 lines
+11 lines
+12 lines

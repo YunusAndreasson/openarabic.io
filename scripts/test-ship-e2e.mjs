@@ -64,7 +64,7 @@ check('A wrong Worker name stops the run, before any upload', run.status === 1 &
 undo();
 run = ship('--dry-run');
 check('A plain ship is refused while the live domain is in the config', run.status === 1 && /has workers_dev false|holds a route/.test(run.output) && spyCalls().length === 0, run.output);
-undo = edit('src/styles/tokens.generated.css', '--color-primary: oklch(0.7323', '--color-primary: oklch(0.8');
+undo = edit('src/styles/tokens.generated.css', '--color-primary: oklch(', '--color-primary: oklch(0');
 run = ship('--production', '--dry-run');
 check('A hand-edited token stops the run', run.status === 1 && /tokens\.generated\.css has drifted/.test(run.output), run.output);
 undo();

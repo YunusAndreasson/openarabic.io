@@ -1,14 +1,14 @@
 /* Generated from DESIGN.md by `pnpm tokens`. Do not edit: `pnpm ship` stops on any difference. */
 :root {
-  --color-surface: oklch(0.145 0.02 160);
-  --color-surface-raised: oklch(0.185 0.022 158);
-  --color-outline: oklch(0.305 0.022 154);
-  --color-on-surface: oklch(0.9715 0.0066 160.1);
-  --color-on-surface-quiet: oklch(0.75 0.014 157);
-  --color-primary: oklch(0.7323 0.085 151.5);
-  --color-primary-hover: oklch(0.7478 0.0382 157.7);
-  --color-on-primary: oklch(0.04 0.005 150.9);
-  --color-primary-deep: oklch(0.54 0.0622 156.2);
+  --color-surface: oklch(0.16 0.018 275);
+  --color-surface-raised: oklch(0.212 0.024 275);
+  --color-outline: oklch(0.34 0.036 275);
+  --color-on-surface: oklch(0.945 0.012 275);
+  --color-on-surface-quiet: oklch(0.77 0.032 275);
+  --color-primary: oklch(0.71 0.138 270);
+  --color-primary-hover: oklch(0.8 0.1 270);
+  --color-on-primary: oklch(0.1 0.015 275);
+  --color-primary-deep: oklch(0.53 0.11 270);
   --color-grammar-conjunction: oklch(0.68 0.09 250);
   --color-grammar-preposition: oklch(0.66 0.12 90);
   --color-grammar-particle: oklch(0.7 0.13 110);
@@ -83,8 +83,8 @@
   --space-store-bar-inset: 11px;
   --space-card-phone: 23rem;
   --space-card-laptop: 30rem;
-  --radius-control: 6px;
-  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-card: 16px;
   --radius-capture: 20px;
   --fluid-arabic-line-phone: clamp(30px, min(10.4vw, 6.2svh), 42px);
   --fluid-arabic-line-laptop: clamp(44px, min(5.5vw, 11svh), 84px);

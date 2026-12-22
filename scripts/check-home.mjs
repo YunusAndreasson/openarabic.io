@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Run against a served build with node scripts/check-home.mjs <origin> [zen|chromium].
+// Run against a served build with node scripts/check-home.mjs <origin> [zen|chromium|firefox].
+// firefox is Playwright's own, for a machine without Zen: same engine, not the same browser.
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 import line from '../src/data/story-line.json' with { type: 'json' };
 import { CHROMIUM } from './ship/lib.mjs';
 import { zenSession } from './zen-driver.mjs';
@@ -29,11 +30,24 @@ async function start(name) {
       }),
     };
   }
-  assert.equal(name, 'chromium');
-  const browser = await chromium.launch({ executablePath: CHROMIUM });
+  assert(['chromium', 'firefox'].includes(name));
+  const browser = name === 'firefox' ? await firefox.launch() : await chromium.launch({ executablePath: CHROMIUM });
   const page = await browser.newPage({ hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  const shared = {
+    errors,
+    goto: (url) => page.goto(url),
+    resize: (size) => page.setViewportSize(size),
+    ev: (code) => page.evaluate(code),
+    press: (x, y) => page.touchscreen.tap(x, y),
+    quit: () => browser.close(),
+  };
+  if (name === 'firefox') return { ...shared, advance: async (x, y, distance) => { await page.mouse.move(x, y); await page.mouse.wheel(0, distance); } };
   const cdp = await page.context().newCDPSession(page);
   return {
+    ...shared,
     advance: async (x, y, distance) => {
       if (page.viewportSize().width >= 900) return page.mouse.wheel(0, distance);
       const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -42,11 +56,6 @@ async function start(name) {
       await sleep(100); // Lift after pausing so momentum doesn't skip the next example.
       await touch('touchEnd', []);
     },
-    goto: (url) => page.goto(url),
-    resize: (size) => page.setViewportSize(size),
-    ev: (code) => page.evaluate(code),
-    press: (x, y) => page.touchscreen.tap(x, y),
-    quit: () => browser.close(),
   };
 }
 
@@ -70,10 +79,20 @@ async function check(driver, width, height) {
     }
     assert.fail(expression);
   };
-  await ev('document.querySelector(".hero-try a").scrollIntoView({block:"nearest"})');
+  // Measure at rest. A sheet slides in, and a headless browser can stall halfway, so ask the animations and not the clock.
+  // The page's smooth scrolling is switched off: its last half pixel would read as the passage moving.
+  await ev('document.documentElement.style.scrollBehavior = "auto"');
+  // A scroll effect takes its place a frame after the scroll, so give it that frame first.
+  const rest = (selector) => sleep(200).then(() => waitFor(`(() => {
+    const running = (el) => el.getAnimations({ subtree: true }).some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity);
+    return !running(document.querySelector('${selector}')) && !running(document.querySelector('.hero-words'));
+  })()`));
+  await ev('document.querySelector(".hero-try a").scrollIntoView({block:"nearest",behavior:"instant"})');
+  await rest('.hero-try a');
   await tap('.hero-try a');
   // The passage lands under the sticky bar, not behind it.
   await waitFor('location.hash === "#payoff" && Math.abs(document.querySelector("#payoff").getBoundingClientRect().top - document.querySelector(".bar").getBoundingClientRect().bottom) < 1.5');
+  await rest('#payoff');
   assert(await ev('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'horizontal overflow');
   assert.equal(await ev('[...document.querySelectorAll(".w")].map(w => w.textContent).join(" ")'), line.arabic);
   assert.equal(await ev('[...document.querySelectorAll(".payoff-english")].map(p => p.textContent).join(" ")'), line.english);
@@ -88,6 +107,7 @@ async function check(driver, width, height) {
   for (const hidden of [true, false]) {
     await tap('#lift');
     await waitFor(`[...document.querySelectorAll('.payoff-english')].every(p => getComputedStyle(p).visibility === '${hidden ? 'hidden' : 'visible'}')`);
+    await rest('.passage'); // The pressed control springs back.
     assert.deepEqual(await ev(positions), before, 'translation toggle moved the passage');
     if (!hidden) continue;
     for (const [i, word] of line.words.entries()) {
@@ -95,9 +115,24 @@ async function check(driver, width, height) {
       await tap(selector);
       await waitFor(`document.querySelector('#w${i}').matches(':popover-open')`);
       assert.equal(await ev(`document.querySelector('#w${i} .card-gloss').textContent`), word.english);
+      await rest(`#w${i}`);
       await tap(`#w${i} .close`);
       await waitFor(`!document.querySelector(':popover-open') && document.activeElement.matches('${selector}')`);
     }
+  }
+  // The recording: the button plays it, the words light with it, and the slider moves it.
+  await ev('document.querySelector(".player").scrollIntoView({block:"center",behavior:"instant"})');
+  await rest('.play');
+  await tap('.play');
+  await waitFor(`!document.querySelector('#line-audio').paused && Number(getComputedStyle(document.querySelector('.player')).getPropertyValue('--t')) > 0.3`);
+  assert.equal(await ev(`document.querySelector('.play').ariaLabel`), 'Pause');
+  await tap('.play');
+  await waitFor(`document.querySelector('#line-audio').paused`);
+  await ev(`(() => { const range = document.querySelector('.scrub input'); range.value = 3; range.dispatchEvent(new Event('input')); })()`);
+  await waitFor(`Math.abs(document.querySelector('#line-audio').currentTime - 3) < 0.05 && Math.abs(Number(getComputedStyle(document.querySelector('.player')).getPropertyValue('--t')) - 3) < 0.05`);
+  // The scroll effects reach the built page. A minifier once folded their timelines away, and only the build showed it.
+  for (const timeline of ['ScrollTimeline', 'ViewTimeline']) {
+    assert(await ev(`document.getAnimations().some(a => a.timeline?.constructor.name === '${timeline}')`), `no ${timeline} runs: the build lost the scroll effects`);
   }
   // An app screen is shown whole: its picture keeps the file's own shape, and nothing is drawn over it.
   const demos = `[...document.querySelectorAll('.feature .device')]`;
@@ -108,13 +143,15 @@ async function check(driver, width, height) {
   })`), 'every app screen is whole, at its own shape');
   assert.equal(await ev(`document.querySelectorAll('.device > :not(picture)').length`), 0, 'nothing drawn on an app screen');
   // A landscape runs from edge to edge of the window and fades into the page: never a picture in a box.
-  assert(await ev(`[...document.querySelectorAll('.backdrop')].length === 3 && [...document.querySelectorAll('.backdrop')].every(b => {
+  assert(await ev(`[...document.querySelectorAll('.backdrop')].length === 4 && [...document.querySelectorAll('.backdrop')].every(b => {
     const r = b.getBoundingClientRect(), style = getComputedStyle(b);
     return r.left <= 0.5 && r.right >= document.documentElement.clientWidth - 0.5 && (style.maskImage || style.webkitMaskImage || 'none') !== 'none';
   })`), 'every landscape is full-bleed and masked');
 
   // Follow the page with real input. A stationary screenshot misses what disappears between stops
   // or never comes back after a quick swipe.
+  await ev('document.querySelector("#payoff").scrollIntoView({behavior:"instant"})');
+  await sleep(300); // A swipe sent in the same frame as that jump is dropped.
   const seen = new Set();
   for (let i = 0; i < 60; i++) {
     const { top, done, visible } = await ev(`({
@@ -130,14 +167,23 @@ async function check(driver, width, height) {
     })`);
     visible.forEach(index => seen.add(index));
     if (done) break;
-    await driver.advance(Math.round(width / 2), Math.round(height * 0.8), Math.round(height * 0.55));
-    await waitFor(`scrollY > ${top}`);
+    // A loaded machine can drop one synthetic event, so a stop is a trap only if a second one moves nothing either.
+    let moved = false;
+    for (let tries = 0; tries < 2 && !moved; tries++) {
+      await driver.advance(Math.round(width / 2), Math.round(height * 0.8), Math.round(height * 0.55));
+      for (let wait = 0; wait < 50 && !moved; wait++) {
+        await sleep(40);
+        moved = await ev(`scrollY > ${top}`);
+      }
+    }
+    assert(moved, `the page stops scrolling at ${top}`);
     await sleep(120);
   }
   assert.equal(seen.size, 5, 'all five app screens visible while scrolling');
   // Each section names its own screens, so none is shown twice.
   assert(await ev(`(() => { const s = [...document.querySelectorAll('.device img')].map(i => i.getAttribute('src')); return new Set(s).size === s.length; })()`), 'no app screen is shown twice');
   assert(await ev('document.querySelector("#close").getBoundingClientRect().top < innerHeight'), 'reached the close');
+  assert.deepEqual(driver.errors ?? [], [], 'console errors');
 }
 
 for (const name of process.argv[3] ? [process.argv[3]] : ['zen', 'chromium']) {

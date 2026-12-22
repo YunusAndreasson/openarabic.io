@@ -1,0 +1,38 @@
+---
+// The line, read aloud. Its words light as they are spoken and its bars are the recording's own loudness, both from
+// src/data/line-track.json. With no script the browser's own controls stay, and they work.
+import line from '../data/story-line.json';
+import track from '../data/line-track.json';
+// Copied into the build, so the length costs no third-party request.
+import lineAudio from '../assets/story/line-7106-ar.mp3?url';
+
+if (track.starts.length !== line.words.length) throw new Error('line-track.json: one start per word. See scripts/line-track.mjs.');
+
+/** Every `step`-th bar as one path, in a box 100 wide and 40 tall. A bar never falls below a dot. */
+const draw = (step: number) => {
+  const count = Math.floor(track.bars.length / step);
+  return Array.from({ length: count }, (_, i) => {
+    const loud = Math.max(...track.bars.slice(i * step, (i + 1) * step));
+    const half = (Math.max(loud ** 2.4, 0.05) * 19).toFixed(1);
+    return `M${(((i + 0.5) / count) * 100).toFixed(2)} ${20 - Number(half)}v${(Number(half) * 2).toFixed(1)}`;
+  }).join('');
+};
+const sizes = [['wide', draw(1)], ['narrow', draw(2)]] as const;
+---
+
+<div class="tile player" style={`--length:${track.seconds}`}>
+  <p class="player-english" lang="en" data-stored>{line.english}</p>
+  <p class="player-line" lang="ar" dir="rtl">{line.words.map((word, i) => <>{i > 0 && ' '}<span style={`--at:${track.starts[i]}`}>{word.arabic}</span></>)}</p>
+  <div class="player-row">
+    <button class="play" type="button" command="--toggle" commandfor="line-audio" aria-label="Play the line" hidden></button>
+    <div class="scrub" hidden>
+      {sizes.map(([size, d]) => (
+        <svg class={size} viewBox="0 0 100 40" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"><path vector-effect="non-scaling-stroke" d={d} /><path class="heard" vector-effect="non-scaling-stroke" d={d} /></svg>
+      ))}
+      <input type="range" min="0" max={track.seconds} step="0.01" value="0" aria-label="Position in the line" />
+    </div>
+    <span class="time" hidden></span>
+    <audio id="line-audio" controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+  </div>
+  <p class="source">{line.scholar}, {line.work}</p>
+</div>

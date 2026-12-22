@@ -1,0 +1,146 @@
+/* The home page's one line: words to press, the card each opens, the control that takes the English away. Markup in
+   TappableLine.astro and index.astro. No script is needed for any of it. */
+.payoff { position: relative; isolation: isolate; padding-block: var(--section) calc(var(--section) * 0.25); text-align: center; }
+/* A lamp over the page being read. */
+.payoff::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 50% auto; width: min(100vw, 84rem); height: min(100%, 52rem); translate: -50%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--color-primary) 17%, transparent), color-mix(in oklch, var(--color-primary) 7%, transparent) 55%, transparent);
+}
+.payoff > * { max-width: 54rem; margin-inline: auto; }
+.payoff-title { display: grid; }
+.payoff-title > span { grid-area: 1 / 1; align-self: center; }
+.demo-hint { margin-top: 10px; font-size: 1.0625rem; line-height: 1.45; text-wrap: balance; }
+
+.passage {
+  margin-block: clamp(20px, 4svh, 36px); border: 1px solid var(--edge); border-radius: calc(24px * var(--smooth)); corner-shape: squircle;
+  background: linear-gradient(to bottom, var(--color-surface-raised), color-mix(in oklch, var(--color-surface-raised) 45%, var(--color-surface)));
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--color-on-surface) 8%, transparent), 0 32px 80px -32px var(--shadow);
+}
+.passage > [role='group'] { padding: clamp(18px, 5svh, 52px) 12px clamp(18px, 4svh, 40px); }
+.clause + .clause { margin-top: clamp(14px, 3svh, 28px); }
+.payoff-english { color: var(--color-on-surface-quiet); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.4; text-wrap: balance; }
+
+/* The line */
+.line { margin-top: 3px; font-family: var(--type-arabic-line-family); font-size: clamp(1.75rem, 8.6vw, 2.25rem); line-height: 1.9; letter-spacing: 0; }
+.w {
+  position: relative; display: inline-block; appearance: none; min-width: 44px; min-height: 44px; margin: 0; padding: 0 0.07em 0.1em;
+  border: 0; border-radius: 0.2em; background: none; color: inherit; font: inherit; line-height: 1.8; letter-spacing: 0;
+  cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease);
+
+  /* The sign that a word can be pressed. */
+  &::after { content: ''; position: absolute; inset: auto 0.07em 0; height: 2px; border-radius: 2px; background: var(--color-primary-deep); transition: background-color var(--duration-state) var(--ease), inset var(--duration-state) var(--ease); }
+  & span { transition: color var(--duration-lift) var(--ease); }
+  @media (hover: hover) { &:hover { background: var(--tint); &::after { background: var(--color-primary); } } }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  &:active { background: var(--tint-strong); }
+  /* Open: its parts take the colours the app gives them, the same as their English in the card. */
+  &:has(+ :popover-open) {
+    background: var(--tint);
+    &::after { background: var(--color-primary); }
+    & span { color: var(--part, inherit); }
+  }
+}
+/* The rest of the line steps back while one word is explained. */
+.passage:has(:popover-open) :is(.w:not(:has(+ :popover-open)), .payoff-english) { opacity: 0.42; }
+
+/* The card. On a phone it is the app's sheet: at the bottom of the window, a thumb away, with the line still in view. On a
+   laptop it opens under its word. Where neither the space below the word nor the sheet's place fits, it opens above. */
+.word-card {
+  position: fixed; inset: anchor(bottom) 0 0; align-self: end; position-try-fallbacks: --over-word;
+  width: auto; max-width: 32rem; max-height: calc(50svh - anchor-size(height) / 2 - 12px); margin: 8px auto; margin-inline: max(8px, 50vw - 16rem);
+  overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 18px;
+  border: 1px solid var(--edge-strong); border-radius: calc(24px * var(--smooth)); corner-shape: squircle;
+  background: var(--color-surface-lifted); color: var(--color-on-surface); box-shadow: inset 0 1px 0 var(--edge), 0 24px 64px var(--shadow);
+  font-family: var(--type-small-family); font-size: var(--type-small-size); line-height: var(--type-small-line-height); text-align: left;
+  opacity: 0; translate: 0 calc(100% + 16px);
+  transition: opacity 0.16s var(--ease), translate 0.32s var(--ease), scale 0.2s var(--ease), display 0.32s allow-discrete, overlay 0.32s allow-discrete;
+
+  &:popover-open {
+    opacity: 1; translate: 0; scale: 1;
+    transition: opacity 0.12s var(--ease), translate 0.5s var(--spring), scale 0.4s var(--spring), display 0.5s allow-discrete, overlay 0.5s allow-discrete;
+    @starting-style { opacity: 0; translate: 0 calc(100% + 16px); }
+  }
+  & audio { width: 100%; height: 48px; margin-top: 14px; }
+}
+@position-try --over-word { inset: 0 0 anchor(top); align-self: end; }
+.card-head {
+  display: flex; align-items: center; gap: 6px; padding-top: 22px; touch-action: none;
+  /* The app's grab handle. */
+  &::before { content: ''; position: absolute; inset: 8px 50% auto; width: 36px; height: 4px; translate: -50%; border-radius: 4px; background: color-mix(in oklch, var(--color-on-surface) 26%, transparent); }
+}
+.card-gloss { font-size: 1.5rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; & span { color: var(--part, inherit); } }
+.card-note { margin-top: 6px; color: var(--color-on-surface-quiet); text-wrap: pretty; }
+/* The word the section asks for. */
+.tick {
+  flex: none; padding: 4px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary);
+  & path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.4s 0.22s var(--ease); }
+  :popover-open & path { @starting-style { stroke-dashoffset: 1; } }
+}
+.round {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--edge); background-clip: content-box; color: var(--color-on-surface); cursor: pointer; touch-action: manipulation;
+  transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
+  @media (hover: hover) { &:hover { background-color: var(--edge-strong); } }
+  &:active { scale: 0.92; }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+.card-head > .round:first-of-type { margin-left: auto; }
+.say { background-color: var(--tint-strong); color: var(--color-primary); @media (hover: hover) { &:hover { background-color: color-mix(in oklch, var(--color-primary) 32%, transparent); } } }
+.close { margin-right: -8px; }
+@keyframes speak { 50% { opacity: 0.2; } }
+:has(audio:playing) > .card-head { .wave-near { animation: speak 0.9s infinite; } .wave-far { animation: speak 0.9s 0.18s infinite; } }
+
+@media (width >= 56.25rem) {
+  .line { font-size: clamp(2.5rem, min(5vw, 8svh), 4.5rem); }
+  .word-card {
+    /* Centred on its word. Not `anchor-center`: Firefox 159 puts it a window's width to the left when its parent reads right to left. */
+    inset: anchor(bottom) auto auto calc(anchor(center) - 13.5rem); align-self: start; position-try-fallbacks: flip-block; width: 27rem; margin: 10px 0; padding: 4px 20px 20px;
+    translate: 0 6px; scale: 0.97;
+    transition-duration: 0.14s, 0.14s, 0.14s, 0.14s, 0.14s;
+    &:popover-open { @starting-style { translate: 0 10px; scale: 0.96; } }
+  }
+  .card-head { padding-top: 12px; touch-action: auto; &::before { display: none; } }
+}
+
+/* Under the line, the control and where the line is from. */
+.passage-foot { display: grid; justify-items: center; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid var(--edge); & .source { margin: 0; } }
+.lift-control {
+  position: relative; display: inline-grid; align-items: center; justify-items: center; gap: 8px; min-height: 44px; padding-inline: 16px 18px;
+  border-radius: calc(var(--radius-control) * var(--smooth)); corner-shape: squircle; background: var(--tint); color: var(--color-primary);
+  font-size: 0.9375rem; font-weight: 500; transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
+
+  & input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
+  & > span { grid-area: 1 / 2; }
+  & svg { grid-area: 1 / 1; }
+  & .slash { stroke-dasharray: 1; transition: stroke-dashoffset var(--duration-lift) var(--ease); }
+  &:has(:checked) .slash { stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--duration-state) var(--ease), opacity 0s var(--duration-state); }
+  &:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  &:active { scale: 0.97; }
+  @media (hover: hover) { &:hover { background: var(--tint-strong); } }
+}
+/* The English leaves like breath off glass. Its space stays, so neither the words nor the control move on a press. */
+:is(.ask, .read, .take, .bring, .demo-hint, .payoff-english) { transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), visibility 0.45s, translate 0.45s var(--ease); }
+.payoff-title .read, .bring,
+.payoff:has(#lift:checked) :is(.ask, .take, .payoff-english, .demo-hint) { opacity: 0; visibility: hidden; filter: blur(8px); }
+.payoff:has(#lift:checked) :is(.read, .bring) { opacity: 1; visibility: visible; filter: none; }
+.lift-control:has(input) > span { filter: none; transition-duration: 0.2s; }
+.clause + .clause .payoff-english { transition-delay: 0.08s; }
+
+.passage-offer { & .stores { justify-content: center; margin-top: 16px; } }
+.disclosure { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
+.skip-words { position: absolute; left: -200vw; padding: 12px 16px; background: var(--color-surface); &:focus { position: fixed; top: calc(var(--bar) + var(--space-gutter)); left: var(--space-gutter); z-index: 5; } }
+#after-words { scroll-margin-top: calc(var(--bar) + var(--space-block)); }
+
+@media (width >= 37.5rem) {
+  .passage-foot { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; padding: 12px 14px 12px 24px; }
+}
+/* Very short phones: the line, both translations and the control still fit under the bar. */
+@media (width < 56.25rem) and (height <= 600px) {
+  .payoff { padding-block: 18px 40px; }
+  .payoff-title { font-size: 1.5rem; }
+  .passage { margin-block: 12px 16px; }
+  .passage > [role='group'] { padding-block: 10px 12px; }
+  .passage-foot { gap: 6px; padding-block: 8px; }
+  .word-card { padding-bottom: 14px; font-size: 0.9375rem; line-height: 1.35; }
+  .card-head { padding-top: 16px; }
+}
