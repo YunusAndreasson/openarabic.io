@@ -1,20 +1,20 @@
 {
   "worker": "openarabic-site",
   "production": true,
-  "hash": "46f97c0d543dbe5c04f439e2092a040374b21e01f8e3b5ae38f11d5750b67052",
+  "hash": "4a82850f81cb49d40ca6857afd7e63d4ea2700494a64604ca73a89b2e03ce254",
   "hashOf": "snapshot",
-  "buildHash": "280ad488b05a53dcdab2e3611127d0c61e9a116c6969b65ad28c9d3a69ed26d1",
+  "buildHash": "b7bc62f08b0eeaf397e216d7a3fbdb468e1725e9ed0355a2742be5102d5bfe98",
   "approved": true,
-  "workerVersion": "d3ee5ee8-8ea5-4ac5-8f59-d6e55b9eefad",
-  "indexSha256": "99c68ac30b267bd4bdca6af5bac3e5a85b04f091e9a8ffc1914e31b84b392fc6",
-  "publishedAt": "2026-12-21T21:39:46.366Z",
+  "workerVersion": "3366dadd-5853-4191-9111-66966062a31f",
+  "indexSha256": "1290ab799c50557b070d4ca1e996bd6225c3e89e70cde82f456bad90feada941",
+  "publishedAt": "2026-12-22T22:46:43.627Z",
   "previous": {
     "production": true,
-    "hash": "cd7d1336428a9f6f52603fb58f8f6de53b8e444d7b117a2b208b03ad7099b70d",
+    "hash": "46f97c0d543dbe5c04f439e2092a040374b21e01f8e3b5ae38f11d5750b67052",
     "hashOf": "snapshot",
-    "buildHash": "f67d9d08b5d97264b363a5ae44026d76c107cb8baf358c8a4595e054c5de105e",
-    "workerVersion": "d24491ba-4123-4e06-a370-4208be898f25",
-    "indexSha256": "4c3060c1080b58c0f08150fa02dbb5f6b58f4c07aa4171f1d42cc7fa7c71f2d3",
-    "publishedAt": "2026-12-20T21:38:38.271Z"
+    "buildHash": "280ad488b05a53dcdab2e3611127d0c61e9a116c6969b65ad28c9d3a69ed26d1",
+    "workerVersion": "d3ee5ee8-8ea5-4ac5-8f59-d6e55b9eefad",
+    "indexSha256": "99c68ac30b267bd4bdca6af5bac3e5a85b04f091e9a8ffc1914e31b84b392fc6",
+    "publishedAt": "2026-12-21T21:39:46.366Z"
   }
 }
