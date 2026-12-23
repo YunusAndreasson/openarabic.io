@@ -3,7 +3,8 @@
 | File | Prompt | Tool | Date | Captures used |
 |---|---|---|---|---|
 | `public/home/platform.*` | Stored app cover for “Repentance and Resolve” (335), matching the player capture, full frame | OpenArabic, Sharp | 2026-12-22 | None |
-| `public/home/{crossing,train,market}*` | Separate wide, portrait and compact frames in `docs/imagery/night/`. Claude directed and critiqued the set in `brief.md`. | Codex ImageGen, Sharp | 2026-12-22 | None |
+| `public/home/bookshop*` | The close: the hero’s walkway in the rain, with a lit bookshop beside it and a man reading inside. The upright file is a crop of the wide one. Originals in `docs/imagery/night/`, directed and critiqued in `brief.md`. The window sill was painted back over the man’s legs | Codex ImageGen driven by `gpt-6.3-astra`, Sharp | 2026-12-23 | None |
+| `public/home/{crossing,train,market}*` | Separate wide, portrait and compact frames in `docs/imagery/night/`. `market*` is no longer shown since 2026-12-23. Claude directed and critiqued the set in `brief.md`. | Codex ImageGen, Sharp | 2026-12-22 | None |
 | `src/assets/story/screens/` | Night theme, whole captures from `docs/specimens/app-captures/2026-12-22/` | Pixel emulator, Argent, Sharp | 2026-12-22 | Reader, word, line, card, Explore, player, Practice, voice review |
 | `src/assets/story/articles/{515,297,281,385,549,507,416,512,333}*` | Current article covers from `src/data/wall.json`, centre cropped to 3∶2 | Sharp | 2026-12-22 | None |
 | `public/home/dawn.*`, `public/home/dawn-tall.*`, `public/home/lake.*`, `public/home/night.*`, `public/home/night-tall.*`; originals in `docs/imagery/edges/` | Landscapes behind the first screen, Listen and the close, `docs/imagery/edges/brief.md`. No person, no lettering | Codex, built-in image tool driven by `gpt-6.3-astra` | 2026-12-20 | None |

@@ -203,10 +203,11 @@ main img { color: transparent; }
 /* ---------- The close ---------- */
 .closing {
   position: relative; isolation: isolate; overflow: clip;
-  & .backdrop { height: min(109vw, 36rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 23% 52%, transparent 84%); }
-  & .backdrop img { object-position: 50% 54%; }
+  /* The reader and the sky stay clear; the words begin on the dark walkway. */
+  & .backdrop { height: min(152vw, 50rem, 150svh); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 16% 58%, transparent 92%); }
+  & .backdrop img { object-position: 50% 50%; }
 }
-.closing-words { padding-block: min(80vw, 27rem) 40px; }
+.closing-words { padding-block: min(120vw, 39rem, 116svh) 40px; }
 .closing-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 20px; & .stores { flex: none; } }
 .stores { display: flex; flex-wrap: wrap; gap: var(--space-store-gap); }
 .qr-plate { display: none; padding: 8px; background: var(--color-on-surface); border-radius: calc(12px * var(--smooth)); corner-shape: squircle; line-height: 0; }
@@ -218,6 +219,17 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   /* Keep the umbrella and the spires together in a shallow banner. */
   .hero .backdrop { height: calc(var(--bar) + min(63vw, 38svh, 26rem)); & img { object-position: 70% 22%; } }
   .hero-inner { padding-top: calc(var(--bar) + min(43vw, 34svh, 18rem)); }
+}
+
+/* A phone on its side: the wide picture, with the words beside the shop. */
+@media (width < 56.25rem) and (orientation: landscape) {
+  .closing {
+    & .backdrop { height: 100%; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 16% 84%, transparent); }
+    & .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 70%, transparent) 26% 42%, transparent 58%); }
+    & .backdrop img { object-position: 50% 36%; }
+    & :is(h2, .closing-offer, .offer-note) { max-width: 43%; }
+  }
+  .closing-words { display: grid; align-content: center; min-height: 58vw; padding-block: 48px; }
 }
 
 /* ---------- Laptop ---------- */
@@ -292,13 +304,14 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & > .feature-art { --dw: min(22vw, 19rem); grid-area: 1 / 9 / -1 / -1; padding: 24px 0 40px; }
   }
 
-  /* Keep the stall clear of the closing invitation. */
+  /* The words stand in the dark under the beam, with the towers and the lit shop beside them. */
   .closing {
-    & .backdrop { height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 22% 90%, transparent); }
-    & .backdrop img { object-position: 66% 70%; }
+    & .backdrop { height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 18% 84%, transparent); }
+    & .backdrop::after { background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 74%, transparent) 26% 43%, transparent 60%); }
+    & .backdrop img { object-position: 50% 36%; }
     & h2 { max-width: 13ch; font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
   }
-  .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(32rem, 46vw, 46rem); padding-block: 96px; }
+  .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(36rem, 54vw, min(100svh, 72rem)); padding-block: 96px; }
   .qr-plate { display: block; }
 }
 

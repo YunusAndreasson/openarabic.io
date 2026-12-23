@@ -1,12 +1,40 @@
 # A violet night in Kuala Lumpur
 
-Claude directed the scenes and reviewed each candidate. Codex used the built-in ImageGen tool to generate each frame independently. The final compositions follow one commuter across a bridge and into an empty train. A flower seller prepares the first garland before dawn. Violet comes from the weather, glass and wet paving. The marigolds keep the colour of the lamp.
+Claude directed the scenes and reviewed each candidate. Codex used the built-in ImageGen tool to generate each frame independently. The final compositions follow one commuter across a bridge, into an empty train and, since 2026-12-23, to a bookshop that is still open. Violet comes from the weather, glass and wet paving. The page edges keep the colour of the lamp.
 
-The commuter and the vendor are the only people in these photographs. Keep all signs, lettering and interface elements out of the scenes. Any woman in the wider collection must wear a hijab covering her hair and neck.
+The commuter and the bookseller are the only people in these photographs. Keep all signs, lettering and interface elements out of the scenes. Any woman in the wider collection must wear a hijab covering her hair and neck.
 
 ## Selection
 
-Keep both spires and the umbrella in the gap between the copy and the phone. The tall crop omits the upper concrete ceiling and fades out the base of the bridge. On shorter screens, the separate compact frame leaves room for both spires. Keep the train windows dim behind the practice screens. The market moves in close enough to see the vendor's hands and leaves the left side in shadow on desktop.
+Keep both spires and the umbrella in the gap between the copy and the phone. The tall crop omits the upper concrete ceiling and fades out the base of the bridge. On shorter screens, the separate compact frame leaves room for both spires. Keep the train windows dim behind the practice screens. The market moves in close enough to see the vendor's hands and leaves the left side in shadow on desktop. The bookshop replaced it on 2026-12-23.
+
+## The close: the bookshop
+
+The owner liked the flower market but wanted a bookshop, and asked for a strong last impression. The page opens on a man alone in the rain and later quotes Ibn al-Jawzī: "When I saw a book I had not seen before, it was as if I had stumbled upon a treasure." The last picture is where that night was going: the same walkway, a bookshop still open, and a man reading in it.
+
+**First version, refused by the owner on 2026-12-23:** "conceptually good but the book and the scene looks VERY unrealistic". The open book was oversized, blank and lit like a lamp, the other books were identical blank props, everything was in focus, and the light was honey and violet. The long prompts full of adjectives had asked for exactly that, and each edit of an edit made it more polished.
+
+**What changed in the second version:**
+
+- Real photographs of bookshops, two at night and three by day, were the yardstick. They were looked at, never given to the image tool.
+- Prompts of 60 to 130 plain words, a photo caption with camera facts. No "cinematic", "golden", "glowing" or "detailed". Every candidate is a new frame from text.
+- The book is an ordinary closed hardback, smaller than a forearm. No open page is shown, so nothing has to be blank or lettered.
+- One bare tube light, a stop overexposed, and a dark road. The one test was whether a newspaper's picture editor would believe it.
+
+Four scenes, 36 frames: from an upper window, from across the lane, along the walkway, and through a wet car window. The upper window won, because its dark road leaves room for the words. In the frame shown to the owner a smiling seller and the customer held one book with all four hands.
+
+**Second version, sent back on 2026-12-23:** the umbrella "doesn't look realistic", and the picture is "a bit too perfect, you never see two people looking that happy handing over a book". The umbrella hung from nothing.
+
+**What changed in the third version:** the same place, angle and light, with an ordinary moment in it. No smiles, no eye contact, no handover, no umbrella. The prompt says what the bodies do instead of what they feel. Of three actions (looking at a book alone, a book passed over without a glance, both looking down at the table) the first won: he looks at a book, and the seller goes on filling a shelf.
+
+**Third version, refused on 2026-12-23:** "just as bad, they look super stereotypical. Ask yourself: would this image qualify for the Financial Times?" It wouldn't. A poor lane, a tarpaulin and an old man in sandals is a cliché about the readers, however real the light is.
+
+**Fourth version:** a contemporary bookshop as an architecture photograph: one long lit window in a dark concrete wall, seen from across the street, one modern man inside. The owner's verdict: realistic, "but lost connection with the purple color, the Blade Runner Kuala Lumpur theme".
+
+**Fifth version, in use:** the fourth's shop and reader inside the hero's city. `crossing.png` was the reference for weather and light, the fourth version for the shop and the man. Violet was described as light with a source, the low clouds, and the shop's lamps stay plain warm white. Of 15 frames (the fourth relit, the shop set in the city, and inside the shop looking out) the view from under the beam won, because it returns to the walkway the page opens on.
+
+- **Retouched:** the man's legs were drawn over the window sill, so the sill and the wall below it were copied back from just beside him. The rest is the frame as generated.
+- **Upright:** a crop of the same photograph, enlarged. Separate upright frames of the second version were refused because the cloth and stone looked etched.
 
 ## Generation prompts
 
@@ -37,3 +65,11 @@ Vertical portrait 9:16. A sophisticated, deeply realistic architectural street p
 ### crossing-compact.png
 
 Wide 16:9 original realistic photographic still of a tiny solitary man in dark clothes walking under a black umbrella over a long elevated open uncovered pedestrian bridge, near-future Kuala Lumpur at night. His silhouette is small, x64%, y42%. Strong simple geometry. The gently rising bridge runs left to right across the middle of the frame with a single narrow strip of warm copper lighting just under its handrail. Behind him a GREAT sense of distance, a compressed vista of Kuala Lumpur's luminous Petronas twin towers grouped at x54%, spire tips about 9% down from top, layers of dark residential blocks on left fading into violet rain, subtle golden pinpoints of windows. The humid sky between skyscrapers is a softly glowing amethyst PURPLE, lavender city light reflected in the mist. A few wet arching palm fronds on left side framing the scene, atmospheric rain. Lower third completely dark shadow underneath the bridge. A brooding intelligent contemporary 70mm film still, exquisite quiet naturalism. Exactly one man, seen from a distance. Never a drawing, CGI, sci-fi concept art or a neon city. NO text, NO signs, no graffiti, no watermark or lettering, no ornamental lights.
+
+### bookshop.png
+
+References: `crossing.png` and the fourth version. Photograph Kuala Lumpur in the rain from deep under a concrete beam, 16:9, as in the first reference. A damp pier and the unlit passage occupy the left 42%. Through the wide opening see a wet walkway crossing to the bookshop from the second reference, set into the base of an immense concrete block on the right. Leave sky above the low roof and a glimpse of the small pale Petronas towers among dark buildings in haze near centre. Keep the long window at eye level, shelves full, wood naturally warm. Only one small man inside, thirty, untidy dark hair, full beard, navy overshirt, grey trousers and black backpack, reading a small book held low. Fine grain, no signs or lettering. Violet light from city clouds catches falling rain and wet concrete, fading almost to black under the beam.
+
+### bookshop-tall.png
+
+Not generated: the area 620 × 941 at 960, 0 of `bookshop.png`, enlarged to 1080 × 1639.

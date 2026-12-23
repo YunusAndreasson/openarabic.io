@@ -1,24 +1,29 @@
 ---
 // A city photograph behind a section, from edge to edge of the window and fading into the page, so it has no frame and no
-// cut edge. It is scenery, not information: empty alt. `tall` names the upright frame a narrow screen gets instead.
+// cut edge. It is scenery, not information: empty alt. `tall` names the upright frame a narrow screen gets instead; with
+// `turns`, a phone on its side gets the wide frame back.
 interface Props {
   name: string;
   tall?: string;
   compact?: string;
+  turns?: boolean;
   eager?: boolean;
   width?: number;
   height?: number;
+  tallWidth?: number;
+  tallHeight?: number;
 }
-const { name, tall, compact, eager = false, width = 1672, height = 941 } = Astro.props;
+const { name, tall, compact, turns = false, eager = false, width = 1672, height = 941, tallWidth = 941, tallHeight = 1672 } = Astro.props;
 const narrow = '(max-width: 56.24rem)';
+const upright = turns ? narrow + ' and (orientation: portrait)' : narrow;
 const short = narrow + ' and (min-aspect-ratio: 4/7)';
 ---
 
 <picture class="backdrop">
   {compact && <source type="image/avif" media={short} srcset={`/home/${compact}.avif`} width="960" height="540" />}
   {compact && <source type="image/webp" media={short} srcset={`/home/${compact}.webp`} width="960" height="540" />}
-  {tall && <source type="image/avif" media={narrow} srcset={`/home/${tall}.avif`} width="941" height="1672" />}
-  {tall && <source type="image/webp" media={narrow} srcset={`/home/${tall}.webp`} width="941" height="1672" />}
+  {tall && <source type="image/avif" media={upright} srcset={`/home/${tall}.avif`} width={tallWidth} height={tallHeight} />}
+  {tall && <source type="image/webp" media={upright} srcset={`/home/${tall}.webp`} width={tallWidth} height={tallHeight} />}
   <source type="image/avif" srcset={`/home/${name}.avif`} width={width} height={height} />
   <img src={`/home/${name}.webp`} width={width} height={height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
 </picture>
