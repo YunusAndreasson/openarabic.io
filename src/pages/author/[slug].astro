@@ -19,10 +19,10 @@ const jsonLd = [
 ];
 ---
 
-<Content title={`Texts by ${author.name} | OpenArabic`} description={`Excerpts from classical works by ${author.name}, in Arabic with English under every line.`} canonical={path} jsonLd={jsonLd} ogType="profile">
+<Content title={`Texts by ${author.name} | OpenArabic`} description={`Excerpts from classical works by ${author.name}, in Arabic with English under every line.`} canonical={path} jsonLd={jsonLd} ogType="profile" shape="wide">
   <h1 data-stored>{shownName(author.name)}</h1>
   <p class="lead">Excerpts from <span data-stored>{works.join(', ')}</span>.</p>
-  <p>{difficultyLine(articles)}</p>
-  <ArticleList articles={articles} />
+  <p class="lead">{difficultyLine(articles)}</p>
+  <ArticleList main articles={articles} />
   <Offer from="read" screen="read" />
 </Content>

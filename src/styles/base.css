@@ -10,6 +10,8 @@
   --edge-strong: color-mix(in oklch, var(--color-on-surface) 18%, transparent);
   --tint: color-mix(in oklch, var(--color-primary) 13%, transparent);
   --tint-strong: color-mix(in oklch, var(--color-primary) 21%, transparent);
+  /* Ink a step back, where it stands over a photograph. */
+  --quiet-over: color-mix(in oklch, var(--color-on-surface) 78%, transparent);
   --color-surface-lifted: color-mix(in oklch, var(--color-on-surface) 5%, var(--color-surface-raised));
   --shadow: color-mix(in oklch, var(--color-on-primary) 80%, transparent);
   /* The light a filled button catches on its upper edge. */
@@ -19,13 +21,17 @@
 }
 @supports (corner-shape: squircle) { :root { --smooth: 1.6; } }
 
-/* Between pages: a short cross-fade, and an excerpt's cover grows into the same picture on its page. */
+/* Between pages: a short cross-fade while the bar stands still, and a text's cover grows into the same picture on its page. */
 @view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: var(--duration-navigate); animation-timing-function: var(--ease); }
 ::view-transition-group(*) { animation-duration: 0.36s; animation-timing-function: var(--ease); }
-::view-transition-image-pair(*) { overflow: clip; border-radius: var(--radius-card); }
-::view-transition-image-pair(root) { border-radius: 0; }
-::view-transition-old(*), ::view-transition-new(*) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--duration-navigate); animation-timing-function: var(--ease); }
+::view-transition-image-pair(.cover) { overflow: clip; border-radius: var(--radius-card); }
+::view-transition-old(.cover), ::view-transition-new(.cover) { width: 100%; height: 100%; object-fit: cover; }
+/* The covers nobody pressed leave with their page. */
+::view-transition-old(.cover):only-child { animation-duration: var(--duration-navigate); }
+/* Not the home page's bar: a name would make it the ground its own glass blurs, and the page behind would show through sharp. */
+.top { view-transition-name: top; }
+[style*='cover-'] { view-transition-class: cover; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +55,7 @@ body {
 h1, h2, p, figure { margin: 0; }
 
 h1 {
-  font-family: var(--type-title-family);
+  font-family: "Inter Site", "Inter Fallback Title", system-ui, sans-serif;
   font-size: var(--type-title-size);
   font-weight: var(--type-title-weight);
   line-height: var(--type-title-line-height);

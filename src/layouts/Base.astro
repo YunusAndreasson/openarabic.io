@@ -20,6 +20,7 @@ interface Props {
   storedDescription?: boolean;
   /** Never indexed, even in production: search results and the analytics choice. */
   neverIndex?: boolean;
+  bodyClass?: string;
 }
 
 const {
@@ -31,6 +32,7 @@ const {
   ogImage = '/og.jpg',
   storedDescription = false,
   neverIndex = false,
+  bodyClass,
 } = Astro.props;
 const robots = __OA_PRODUCTION__ ? (neverIndex ? 'noindex, follow' : null) : 'noindex, nofollow';
 // The page-view count, first-party, with no script and no cookie. Type only, never the page itself.
@@ -53,6 +55,11 @@ const graph = [
   { '@type': 'MobileApplication', '@id': absolute('/#app'), name: SITE_NAME, operatingSystem: 'iOS, Android', applicationCategory: 'EducationalApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: person, publisher: organization, sameAs: [APP_STORE, PLAY_STORE] },
   ...jsonLd,
 ];
+// A page opens at once: the browser fetches it while a pointer rests on its link. Fetched, never prerendered, because a page
+// drawn before it is asked for would count a view nobody made. Never /download-app, where the Worker counts a request as a tap.
+const speculation = JSON.stringify({
+  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/download-app*', '/dictionary/search*', '/*.pdf'] } }, { not: { selector_matches: '[href^="#"], [download]' } }] }, eagerness: 'moderate' }],
+});
 // Escaped so stored text can't close the script element.
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
@@ -67,6 +74,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <meta name="description" content={description} {...storedMark} />
     {/* Search Console's HTML-tag ownership check, the same token as the old site. Without it the property loses verification at the cutover. */}
     <meta name="google-site-verification" content="7Ph-VBorESFEHDcvOZq7wp9DHLUe88ARuxlwaPseG00" />
+    {/* Before any stylesheet arrives, so no page flashes white on its way in. */}
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={themeColorHex} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:site_name" content={SITE_NAME} />
@@ -87,9 +96,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
     <Footer />
     <img class="view-count" src={`/v?p=${viewType}`} width="1" height="1" alt="" decoding="async" />
+    <script is:inline type="speculationrules" set:html={speculation}></script>
   </body>
 </html>

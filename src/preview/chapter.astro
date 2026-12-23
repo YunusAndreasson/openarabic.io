@@ -2,6 +2,10 @@
 // `astro dev` only (integration.mjs). A translare draft chapter, read as the article reader reads a text: the same
 // markup, colours, sheet and script as src/pages/read/[slug].astro. Below the text, what a reviewer needs that the
 // reader doesn't show: source fixes, new dictionary entries, what blocks the release.
+import '../styles/sound.css';
+import '../styles/reader.css';
+import LiftControl from '../components/LiftControl.astro';
+import WordSheet from '../components/WordSheet.astro';
 import Content from '../layouts/Content.astro';
 import type { GetStaticPaths } from 'astro';
 import { wordHtml } from '../lib/segments.mjs';
@@ -61,20 +65,17 @@ const play = (clip: Clip) => { const url = clipUrl(clip); return url?.startsWith
   </p>
   <p class="quiet" lang="ar" dir="rtl" data-stored>{a.title_ar}</p>
   {a.summary && <p class="quiet" data-stored>{a.summary}</p>}
-  <p class="quiet disclosures">The English is machine-translated. The audio uses AI voices.</p>
-  <p class="tap-hint" aria-hidden="true">Tap a word you don’t know.</p>
+  <p class="disclosures">The English is machine-translated. The audio uses AI voices.</p>
+  <div class="reader-tools">
+    <p class="tap-hint" aria-hidden="true">Tap a word you don’t know.</p>
+    <LiftControl />
+  </div>
   <a class="skip" href="#review-h">Skip past the text</a>
   <div id="reader" data-gl={`/preview/gl/${book}/${chapter}.json`}>
     <p id="hint" class="vh" hidden>Each Arabic line is a button. Press it to go through its words, then press a word for its meaning.</p>
     <Fragment set:html={html} />
   </div>
-  <div id="sheet" popover role="dialog" aria-labelledby="se" tabindex="-1" lang="en" dir="ltr">
-    <p id="se" class="card-gloss" tabindex="-1"></p>
-    <p id="sn" class="quiet"></p>
-    <button id="sa" type="button" hidden>Play</button>
-    <a id="sl">Full entry</a>
-    <button id="sc" type="button" popovertarget="sheet" popovertargetaction="hide">Close</button>
-  </div>
+  <WordSheet />
   <section class="preview-review">
     <h2 id="review-h" tabindex="-1">For review</h2>
     <p>
@@ -84,7 +85,7 @@ const play = (clip: Clip) => { const url = clipUrl(clip); return url?.startsWith
     <p class="quiet">
       {stats.sentences} sentences, {stats.words} words. Dictionary: {stats.reused_entries} words use an existing entry, {stats.new_entries} new entries
       {stats.book_entries ? `, ${stats.book_entries} made in an earlier chapter` : ''}. Word audio: {stats.word_audio_reused} existing clips{stats.word_audio_made ? `, ${stats.word_audio_made} new clips made on this machine (marked with a dot; not uploaded yet)` : ''}; {stats.clips_to_make} clips still to make.
-      Tap a word, then Play.
+      Tap a word, then its speaker.
     </p>
     {stats.lexicon && (
       <p class="quiet">

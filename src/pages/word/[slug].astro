@@ -3,6 +3,8 @@
 import Content from '../../layouts/Content.astro';
 import type { GetStaticPaths } from 'astro';
 import Entries from '../../components/Entries.astro';
+import '../../styles/sound.css';
+import '../../styles/word.css';
 import Example from '../../components/Example.astro';
 import Offer from '../../components/Offer.astro';
 import { getWordEnrichment } from '../../../vendor/word-enrichment';
@@ -40,9 +42,9 @@ const jsonLd = [
   {enrichment && <p class="quiet word-facts">Root <bdi class="inline-ar" lang="ar">{enrichment.triliteralRoot}</bdi> <span data-stored>{enrichment.rootTransliteration}. {enrichment.partOfSpeech}. {enrichment.headwordTransliteration}.</span></p>}
   {(ar || en) && (
     <div class="sounds">
-      {ar && <p class="sound"><span class="quiet">Arabic</span><audio controls preload="none" src={ar} aria-label="This word read aloud in Arabic"></audio></p>}
-      {en && <p class="sound"><span class="quiet">English</span><audio controls preload="none" src={en} aria-label="This word read aloud in English"></audio></p>}
-      <p class="quiet">The audio uses AI voices.</p>
+      {ar && <p class="sound pill"><span>Arabic</span><audio controls controlslist="nodownload noplaybackrate noremoteplayback" preload="none" src={ar} aria-label="This word read aloud in Arabic"></audio></p>}
+      {en && <p class="sound pill"><span>English</span><audio controls controlslist="nodownload noplaybackrate noremoteplayback" preload="none" src={en} aria-label="This word read aloud in English"></audio></p>}
+      <p class="disclosures">The audio uses AI voices.</p>
     </div>
   )}
 
@@ -56,7 +58,7 @@ const jsonLd = [
   {first && (
     <section>
       <h2>Example sentence</h2>
-      <Example example={first} />
+      <Example example={first} first />
       <p class="quiet section-note">The English is machine-translated.</p>
     </section>
   )}
@@ -70,7 +72,7 @@ const jsonLd = [
   {enrichment?.wordFamily?.length > 0 && (
     <section>
       <h2>Words from the same root</h2>
-      <ul class="entries">
+      <ul class="entries wordy">
         {enrichment.wordFamily.map((member: any) => {
           const label = <><span class="entry-ar" lang="ar" dir="rtl">{member.letters}</span> <span data-stored>{member.meaning}</span></>;
           return <li>{member.path && known.has(member.path) ? <a href={member.path}>{label}</a> : <span class="entry-plain">{label}</span>}</li>;
@@ -79,7 +81,7 @@ const jsonLd = [
     </section>
   )}
   {rest.length > 0 && (
-    <section>
+    <section class="later">
       <h2>More example sentences</h2>
       {rest.map((example) => <Example example={example} />)}
     </section>

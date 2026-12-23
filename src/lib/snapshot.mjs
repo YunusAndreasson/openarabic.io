@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { articlePath, authorPath, bucketOf, BUCKETS, wordPath } from './words.mjs';
+import { articlePath, authorPath, bucketOf, BUCKETS, filed, wordPath } from './words.mjs';
 import flaggedTexts from '../data/flagged-texts.json' with { type: 'json' };
 
 const flagged = new Set(flaggedTexts.articles);
@@ -42,6 +42,27 @@ export const lettersMatch = (arabic, words) => {
   return shown.length > 0 && lettersOf(arabic) === lettersOf(shown.map((word) => word.word_form).join(''));
 };
 
+/** A stored sentence cut around the one word in it whose letters are `form`'s: [before, word, after], which join to the sentence as stored. Null if none or several match. */
+export function aroundWord(sentence, form) {
+  const wanted = lettersOf(form ?? '');
+  const tokens = sentence.split(' ');
+  const at = tokens.flatMap((token, index) => (wanted && lettersOf(token) === wanted ? [index] : []));
+  if (at.length !== 1) return null;
+  // Its comma or full stop stays outside.
+  const [, open, word, close] = tokens[at[0]].match(/^([^\u0621-\u06ED]*)(.*?)([^\u0621-\u06ED]*)$/su);
+  const before = tokens.slice(0, at[0]).map((token) => `${token} `).join('');
+  const after = tokens.slice(at[0] + 1).map((token) => ` ${token}`).join('');
+  return [before + open, word, close + after];
+}
+
+/** A long letter in parts by the first two letters each word is filed under: "Ba", "Be", "Bi". A short one is a single part with no name. */
+const GROUP_FROM = 60;
+export function groupEntries(entries) {
+  if (entries.length < GROUP_FROM) return [{ key: null, entries }];
+  const groups = Map.groupBy(entries, (root) => filed(root.meaning).match(/^[a-z]{1,2}/)?.[0] ?? '');
+  return [...groups].map(([key, list]) => ({ key, entries: list }));
+}
+
 export function indexSnapshot(snapshot) {
   const { categories, authors, articles, article_sentences: sentences, sentence_words: words, roots } = snapshot.tables;
   const published = articles.filter((article) => article.published);
@@ -79,7 +100,7 @@ export function indexSnapshot(snapshot) {
       const examples = rows.map((word) => {
         const sentence = sentenceById.get(word.sentence_id);
         const article = articleById.get(sentence.article_id);
-        return { wordForm: word.word_form, english: word.english, grammarNote: word.grammar_note, sentenceArabic: sentence.arabic, sentenceEnglish: sentence.english, articleTitle: article.title, articlePath: articlePath(article) };
+        return { wordForm: word.word_form, english: word.english, grammarNote: word.grammar_note, sentenceArabic: sentence.arabic, around: aroundWord(sentence.arabic, word.word_form), sentenceEnglish: sentence.english, sentenceAudio: sentence.audio_url, articleTitle: article.title, articlePath: articlePath(article) };
       });
       const counts = new Map();
       for (const id of new Set(rows.map((word) => word.sentence_id))) {
@@ -111,7 +132,8 @@ export function indexSnapshot(snapshot) {
     entriesIn: (bucket) =>
       qualifying
         .filter((root) => bucketOf(root.meaning) === bucket)
-        .sort((a, b) => a.meaning.localeCompare(b.meaning, 'en') || a.id - b.id),
+        // As in a printed dictionary: "a book", "book" and "the book" stand together, under "book".
+        .sort((a, b) => filed(a.meaning).localeCompare(filed(b.meaning), 'en') || a.meaning.localeCompare(b.meaning, 'en') || a.id - b.id),
     /** The dictionary's letters that hold a word, in A to Z order. */
     letters: () => {
       const present = new Set(qualifying.map((root) => bucketOf(root.meaning)));

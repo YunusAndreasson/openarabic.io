@@ -20,9 +20,11 @@ pnpm, with exact pins. Don't copy the spike's `wrangler.jsonc`, `astro.config.mj
 | Deploy, which goes live; undo it | `pnpm ship --production`; `pnpm ship:rollback` |
 | Generate tokens after changing `DESIGN.md` | `pnpm tokens` |
 | Make the app screens after a recapture, from `src/lib/captures.mjs` | `node scripts/captures.mjs`; `--hash` prints each source's hash to record |
-| Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen`; `node scripts/check-analytics.mjs <origin>` |
+| Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen\|firefox`; `node scripts/check-analytics.mjs <origin>` |
 | Serve a build locally, no upload | `wrangler dev -c dist/server/wrangler.json --port 4400` |
 | Prove the Worker name, after a build | `grep -o '"name":"[^"]*"\|"routes"' dist/*/wrangler.json` prints only `openarabic-site`. A `--name` flag would hide a wrong name |
+| Safari's engine, on a served build, after any UI change | `node scripts/check-webkit.mjs <origin>`, WebKitGTK on a virtual screen. Not an iPhone |
+| Zen where it isn't installed | Unpack its release in a temporary folder and set `ZEN_BIN` to the binary for the checks above |
 | Zen, without touching the owner's | `zen-browser --headless --no-remote --profile "$(mktemp -d)" --screenshot /tmp/z.png <url>` |
 
 CI (`.github/workflows/verify.yml`) runs `pnpm ship:test` on every push and pull request, on fixture data, and never deploys. No schedule exists, and content reaches readers only when someone runs `pnpm ship`. `origin` is the public `YunusAndreasson/openarabic.io`: push `main` only when the owner asks.
@@ -86,4 +88,4 @@ The repository is public. MIT covers the code; [NOTICE.md](NOTICE.md) lists the 
 2. UI: the `DESIGN.md` `Review` rows your change touches were run.
 3. UI: checked once in Zen, with Chromium second. Green in Chromium alone isn't a pass.
 4. Copy: every sentence is in `PRODUCT.md` or on a draft list.
-5. Your last message lists what you did not verify. No iPhone or WebKit is available here, so those stay unproven.
+5. Your last message lists what you did not verify. No iPhone is available here, so it stays unproven: WebKitGTK is the same engine with other controls.

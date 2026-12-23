@@ -315,6 +315,16 @@ Easier
 Advanced
 Expert
 No entries match. Try another word, or browse by letter.
+{} entries match. These are the closest {}.
+# The content pages' 2026-12-23 pass: the header's name, a sentence's recording, a letter's parts, and the level filter.
+Site
+This sentence read aloud in Arabic
+Words by their first letters
+Level
+All {}
+Easier {}
+Advanced {}
+Expert {}
 Creed
 Ḥadīth
 Iḥsān

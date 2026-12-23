@@ -46,7 +46,6 @@ docs/research/raw/
 # Generated from the snapshot at build
 src/generated/
 public/img/
-public/reader.js
 .ship/images/
 .ship/segments/
 

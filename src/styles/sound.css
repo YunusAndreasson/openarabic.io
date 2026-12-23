@@ -1,0 +1,26 @@
+/* ---------- Sound ----------
+   The browser's own control, so it plays with no script. Its dark ground is blended away and only its lines stay, on ours.
+   Chromium's extra buttons go too; the volume is the device's. */
+.pill {
+  display: flex; align-items: center; height: 48px; overflow: clip; border: 1px solid var(--edge); border-radius: 999px; background: var(--color-surface-raised);
+  transition: border-color var(--duration-state) var(--ease);
+  @media (hover: hover) { &:hover { border-color: var(--edge-strong); } }
+  &:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  &:has(:playing) { border-color: var(--color-primary-deep); }
+  & audio { flex: 1; min-width: 0; height: 46px; outline: 0; filter: contrast(1.5); mix-blend-mode: screen; }
+}
+/* Firefox draws a 40px bar at the foot of a taller box. */
+@supports (-moz-appearance: none) { .pill audio { height: 40px; } }
+.pill audio {
+  &::-webkit-media-controls-enclosure { border-radius: 0; background: none; }
+  &::-webkit-media-controls-panel { background: none; }
+  &::-webkit-media-controls-mute-button, &::-webkit-media-controls-volume-control-container { display: none; }
+}
+.sounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-word) 12px; max-width: var(--space-measure); margin-top: var(--space-thought); & > .disclosures { grid-column: 1 / -1; } }
+/* One word: its name on the pill, and no clock for a second of sound. */
+.sound {
+  & > span { flex: none; padding-left: 16px; font-size: 0.9375rem; font-weight: 500; }
+  & audio::-webkit-media-controls-current-time-display, & audio::-webkit-media-controls-time-remaining-display { display: none; }
+}
+.content .sounds p + p { margin-top: 0; }
+@media (width < 22rem) { .sounds { grid-template-columns: minmax(0, 1fr); } }

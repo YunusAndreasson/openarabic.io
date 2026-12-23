@@ -42,16 +42,15 @@ export const AUTHOR_MOVED = { 106: 16 };
 export const BUCKETS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0-9', 'other'];
 const STOP = ['to ', 'the ', 'a ', 'an '];
 
-/** The old site's A to Z rule: "to bring" files under B. Only the bucket is affected, never the slug. */
+/** What a meaning is filed under: "to bring" and "a bringer" under "bring". For order and letters only, never shown and never in a slug. */
+export function filed(meaning) {
+  const text = meaning.trim().toLowerCase();
+  const prefix = STOP.find((stop) => text.startsWith(stop) && text.length > stop.length);
+  return prefix ? text.slice(prefix.length).trimStart() : text;
+}
+/** The old site's A to Z rule. Only the bucket is affected, never the slug. */
 export function bucketOf(meaning) {
-  let text = meaning.trim().toLowerCase();
-  for (const prefix of STOP) {
-    if (text.startsWith(prefix) && text.length > prefix.length) {
-      text = text.slice(prefix.length).trimStart();
-      break;
-    }
-  }
-  const first = text[0] ?? '';
+  const first = filed(meaning)[0] ?? '';
   if (first >= 'a' && first <= 'z') return first;
   if (first >= '0' && first <= '9') return '0-9';
   return 'other';

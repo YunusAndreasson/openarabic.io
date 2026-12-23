@@ -1,5 +1,7 @@
 ---
-// Article cards, hardest last. Text as stored. Images are served from the build.
+// Article cards, hardest last. Text as stored. Images are served from the build, and a cover carries the name its text's page
+// gives the same picture, so the browser can grow one into the other: base.css `Between pages`.
+import '../styles/cards.css';
 import { articlePath, levelName } from '../lib/words.mjs';
 import { imageOf } from '../lib/images.mjs';
 
@@ -15,20 +17,34 @@ interface Props {
   articles: Article[];
   /** The line under each title. The work it is from, unless this names the scholar instead. */
   authorOf?: (article: Article) => string;
+  /** The page is this list: its first covers load at once, and a reader can keep one level of a long one. */
+  main?: boolean;
 }
-const { articles, authorOf } = Astro.props;
+const { articles, authorOf, main = false } = Astro.props;
+// The covers a first screen holds, on a phone or a laptop.
+const FIRST = 4;
+const slot = '(min-width: 56.25rem) 232px, (min-width: 44rem) 31vw, 46vw';
+const counts = Map.groupBy(articles, (article) => levelName(article.difficulty_level));
+const filter = main && counts.size > 1 && articles.length > 8;
 ---
 
+{filter && (
+  <fieldset class="levels">
+    <legend class="vh">Level</legend>
+    <label><input type="radio" name="level" value="all" checked />All <span>{articles.length}</span></label>
+    {[...counts].map(([name, list]) => <label><input type="radio" name="level" value={name} />{name} <span>{list.length}</span></label>)}
+  </fieldset>
+)}
 <ul class="cards">
-  {articles.map((article) => {
+  {articles.map((article, index) => {
     const image = imageOf(article.image_url);
+    const first = main && index < FIRST;
+    const level = levelName(article.difficulty_level);
     return (
-      <li class="card">
-        <a href={articlePath(article)}>
-          {image && <img src={image.src(480)} width={480} height={Math.round((480 * image.height) / image.width)} alt="" loading="lazy" decoding="async" />}
-          <span class="card-title" data-stored>{article.title}</span>
-        </a>
-        <p class="quiet meta"><span data-stored>{authorOf ? authorOf(article) : article.book}</span> <span class="level">{levelName(article.difficulty_level)}</span></p>
+      <li class="card" data-level={level}>
+        {image && <span class="card-cover"><img style={`view-transition-name:cover-${article.id}`} src={image.src(480)} srcset={image.cardSrcset} sizes={first ? slot : `auto, ${slot}`} width={480} height={320} alt="" loading={first ? 'eager' : 'lazy'} fetchpriority={first && index === 0 ? 'high' : undefined} decoding="async" /></span>}
+        <p class="card-title"><a href={articlePath(article)} data-stored>{article.title}</a></p>
+        <p class="card-meta"><span data-stored>{authorOf ? authorOf(article) : article.book}</span> <span class="level">{level}</span></p>
       </li>
     );
   })}

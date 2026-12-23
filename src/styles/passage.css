@@ -76,16 +76,7 @@
   & path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.4s 0.22s var(--ease); }
   :popover-open & path { @starting-style { stroke-dashoffset: 1; } }
 }
-.round {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--edge); background-clip: content-box; color: var(--color-on-surface); cursor: pointer; touch-action: manipulation;
-  transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
-  @media (hover: hover) { &:hover { background-color: var(--edge-strong); } }
-  &:active { scale: 0.92; }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-}
 .card-head > .round:first-of-type { margin-left: auto; }
-.say { background-color: var(--tint-strong); color: var(--color-primary); @media (hover: hover) { &:hover { background-color: color-mix(in oklch, var(--color-primary) 32%, transparent); } } }
 .close { margin-right: -8px; }
 @keyframes speak { 50% { opacity: 0.2; } }
 :has(audio:playing) > .card-head { .wave-near { animation: speak 0.9s infinite; } .wave-far { animation: speak 0.9s 0.18s infinite; } }
@@ -104,26 +95,11 @@
 
 /* Under the line, the control and where the line is from. */
 .passage-foot { display: grid; justify-items: center; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid var(--edge); & .source { margin: 0; } }
-.lift-control {
-  position: relative; display: inline-grid; align-items: center; justify-items: center; gap: 8px; min-height: 44px; padding-inline: 16px 18px;
-  border-radius: calc(var(--radius-control) * var(--smooth)); corner-shape: squircle; background: var(--tint); color: var(--color-primary);
-  font-size: 0.9375rem; font-weight: 500; transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
-
-  & input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
-  & > span { grid-area: 1 / 2; }
-  & svg { grid-area: 1 / 1; }
-  & .slash { stroke-dasharray: 1; transition: stroke-dashoffset var(--duration-lift) var(--ease); }
-  &:has(:checked) .slash { stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--duration-state) var(--ease), opacity 0s var(--duration-state); }
-  &:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-  &:active { scale: 0.97; }
-  @media (hover: hover) { &:hover { background: var(--tint-strong); } }
-}
 /* The English leaves like breath off glass. Its space stays, so neither the words nor the control move on a press. */
-:is(.ask, .read, .take, .bring, .demo-hint, .payoff-english) { transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), visibility 0.45s, translate 0.45s var(--ease); }
-.payoff-title .read, .bring,
-.payoff:has(#lift:checked) :is(.ask, .take, .payoff-english, .demo-hint) { opacity: 0; visibility: hidden; filter: blur(8px); }
-.payoff:has(#lift:checked) :is(.read, .bring) { opacity: 1; visibility: visible; filter: none; }
-.lift-control:has(input) > span { filter: none; transition-duration: 0.2s; }
+:is(.ask, .read, .demo-hint, .payoff-english) { transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), visibility 0.45s, translate 0.45s var(--ease); }
+.payoff-title .read,
+.payoff:has(#lift:checked) :is(.ask, .payoff-english, .demo-hint) { opacity: 0; visibility: hidden; filter: blur(8px); }
+.payoff:has(#lift:checked) .read { opacity: 1; visibility: visible; filter: none; }
 .clause + .clause .payoff-english { transition-delay: 0.08s; }
 
 .passage-offer { & .stores { justify-content: center; margin-top: 16px; } }

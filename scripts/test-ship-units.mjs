@@ -14,8 +14,9 @@ import { canonical, fetchSnapshot, hashOf, readAnonKey, TABLES } from './ship/fe
 import { compareSnapshots, MAX_TOUCHED_SENTENCES, writeReport } from './ship/compare.mjs';
 import { validateSnapshot } from './ship/validate.mjs';
 import { doctor, fixture } from './ship-test/fixture.mjs';
-import { bucketOf, wordSlug } from '../src/lib/words.mjs';
-import { lettersMatch } from '../src/lib/snapshot.mjs';
+import { bucketOf, filed, wordSlug } from '../src/lib/words.mjs';
+import { aroundWord, groupEntries, lettersMatch } from '../src/lib/snapshot.mjs';
+import { dictionary } from '../src/lib/search.mjs';
 
 let passed = 0;
 const failures = [];
@@ -123,6 +124,8 @@ refuses('A script over the 1 KB reader budget', () => budget({ 'dist/client/read
 refuses('A home page over 60 KB of JS', () => budget({ 'dist/client/index.html': page(`<script>window.x='${big(120000)}'</script>`) }), /\/ \(home\) ships [\d.]+ KB of JS gzip, over its 60\.00 KB/);
 refuses('CSS over 12 KB on another page', () => budget({ 'dist/client/privacy.html': page(`<style>${big(30000)}</style>`) }), /over the 12\.00 KB budget/);
 refuses('Fonts over the first-view budget', () => budget({ 'dist/client/privacy.html': page('<style>@font-face{src:url(/f.woff2)}</style>'), 'dist/client/f.woff2': Buffer.alloc(120000) }), /over the 110\.00 KB first-view budget/);
+refuses('A reader page over 12 KB of text and markup', () => budget({ 'dist/client/read/long-1.html': page(big(30000)) }), /reader budget/);
+allows('A reader page\'s styles count as CSS, not as its text', () => budget({ 'dist/client/read/styled-1.html': page(`${big(9000)}<style>${big(12000)}</style>`) }));
 refuses('A glossary over 25 KB', () => budget({ 'dist/client/gl/1.json': big(40000) }), /glossary brotli/);
 refuses('A reader page over 12 KB', () => budget({ 'dist/client/read/x-1.html': page(big(20000)) }), /over the 12\.00 KB reader budget/);
 refuses('A 26 MiB asset', () => budget({ 'dist/client/big.bin': Buffer.alloc(26 * 1024 * 1024) }), /over the 25 MiB limit/);
@@ -286,6 +289,24 @@ check('"to bring" files under B', bucketOf('to bring') === 'b');
 check('Matching letters with different marks match', lettersMatch('كتاب', [{ word_form: 'كِتَابٌ' }]));
 check('Different letters do not match', !lettersMatch('كتاب', [{ word_form: 'كنز' }]));
 check('Empty word rows do not match', !lettersMatch('كتاب', [{ word_form: '' }]));
+const marked = aroundWord('قرأتُ الكِتَابَ، ثم نمتُ', 'الْكِتَابَ');
+check('A word is marked in its sentence, its comma outside, and the sentence is as stored', marked?.[1] === 'الكِتَابَ' && marked.join('') === 'قرأتُ الكِتَابَ، ثم نمتُ', JSON.stringify(marked));
+check('A word that stands twice is not marked', aroundWord('كتاب بعد كتاب', 'كتاب') === null);
+check('A word that is not there is not marked', aroundWord('قرأت شيئا', 'كتاب') === null);
+check('"The" alone is filed as itself', filed('the') === 'the' && filed('The book') === 'book');
+const long = Array.from({ length: 80 }, (_, id) => ({ id, meaning: id < 50 ? 'to back' : 'a bell' }));
+check('A long letter is parted by first two letters', groupEntries(long).map((group) => `${group.key}${group.entries.length}`).join() === 'ba50,be30');
+check('A short letter is one part', groupEntries(long.slice(0, 5)).length === 1);
+
+// ---- The dictionary's search
+const find = dictionary([[1, 'الْكِتَابُ', 'the book'], [2, 'دَفْتَر', 'notebook'], [3, 'كُتُب', 'books'], [4, 'صَلَاة', 'prayer'], [5, 'إِبْرَاهِيم', 'Abraham'], [6, 'كِتَاب', 'book'], [7, 'عَلَى', 'upon']]);
+const ids = (query, limit = 40) => find(query, limit).hits.map((hit) => hit.id).join();
+check('Search: the word itself, then words that begin with it, then the rest', ids('book') === '1,6,3,2', ids('book'));
+check('Search: "to", "a" and "the" are not part of the word', ids('the book') === '1,6,3,2');
+check('Search: Arabic without its marks, with or without the article', ids('كتاب') === '1,6' && ids('الكتاب') === '1,6', ids('كتاب'));
+check('Search: alef, yāʾ and tāʾ marbūṭa as people type them', ids('ابراهيم') === '5' && ids('صلاه') === '4' && ids('علي') === '7');
+check('Search: only marks or spaces find nothing', ids('َ') === '' && ids(' ') === '');
+check('Search: a cut list knows how many there were', find('book', 2).hits.length === 2 && find('book', 2).total === 4);
 
 fs.rmSync(TEMP, { recursive: true, force: true });
 for (const failure of failures) console.log(`FAIL ${failure}`);

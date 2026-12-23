@@ -1,6 +1,7 @@
 // Only what a file can't answer: AGENTS.md `Prerender or on-demand`, docs/site-plan.md `URL parity`.
 // A prerendered page never reaches this. Everything else is a redirect, a real 404 or the store route.
 import data from './generated/worker-data.json';
+import { dictionary } from './lib/search.mjs';
 import { APP_STORE, APPLE_PROVIDER_TOKEN, PLAY_STORE } from './lib/site.mjs';
 import { AUTHOR_MOVED, escapeAttribute, wordPath } from './lib/words.mjs';
 
@@ -113,30 +114,18 @@ function downloadRoute(request: Request, url: URL, env: Env): Response | null {
   return redirect(307, storeUrl(store, from, url.searchParams), { 'Cache-Control': 'no-store', Vary: 'User-Agent' });
 }
 
-const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const MAX_RESULTS = 40;
+/** The bundled index, no Supabase read: docs/decisions/2026-11-01-dictionary-search.md. */
+const search = dictionary(data.words);
 
-/** docs/decisions/2026-11-01-dictionary-search.md: the bundled index, no Supabase read. Bare letters are for comparing only. */
-function search(query: string) {
-  const lower = query.toLowerCase();
-  const arabic = /[؀-ۿ]/.test(query);
-  const bare = query.replace(MARKS, '');
-  const hits: { id: number; letters: string; meaning: string; rank: number }[] = [];
-  for (const [id, { letters, meaning }] of words) {
-    const text = meaning.toLowerCase();
-    const found = arabic ? letters.replace(MARKS, '').includes(bare) : text.includes(lower);
-    if (found) hits.push({ id, letters, meaning, rank: text === lower ? 0 : text.startsWith(lower) ? 1 : 2 });
-  }
-  return hits.sort((a, b) => a.rank - b.rank || a.meaning.localeCompare(b.meaning)).slice(0, MAX_RESULTS);
-}
-
-async function searchPage(request: Request, url: URL, env: Env): Promise<Response> {
-  const page = await env.ASSETS.fetch(new URL('/dictionary/search', request.url));
+async function searchPage(url: URL, page: Response): Promise<Response> {
   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 60);
   if (!query) return finish(new Response(page.body, page));
-  const hits = search(query);
+  const { hits, total } = search(query, MAX_RESULTS);
   const list = hits.map((hit) => `<li><a href="${wordPath(hit)}"><span class="entry-ar" lang="ar" dir="rtl">${escapeAttribute(hit.letters)}</span> <span>${escapeAttribute(hit.meaning)}</span></a></li>`).join('');
-  const results = hits.length > 0 ? `<ul class="entries">${list}</ul>` : '<p>No entries match. Try another word, or browse by letter.</p>';
+  // A list cut short says so.
+  const cut = total > hits.length ? `<p class="quiet">${total.toLocaleString('en')} entries match. These are the closest ${hits.length}.</p>` : '';
+  const results = hits.length > 0 ? `${cut}<ul class="entries">${list}</ul>` : '<p>No entries match. Try another word, or browse by letter.</p>';
   const filled = (await page.text()).replace('value=""', `value="${escapeAttribute(query)}"`).replace('<div id="results"></div>', () => `<div id="results">${results}</div>`);
   return html(filled, { headers: { 'Cache-Control': 'public, max-age=300' } });
 }
@@ -173,7 +162,8 @@ export default {
     // `pnpm dev` only: pages aren't files yet. The production bundle drops this branch and the import with it.
     if (import.meta.env.DEV && !/^\/(word|read|author)\/\d+$/.test(pathname) && pathname !== '/download-app' && pathname !== '/v' && !pathname.endsWith('.mp3')) {
       const { default: astro } = await import('@astrojs/cloudflare/entrypoints/server');
-      return astro.fetch(request, env as never, ctx as never);
+      const page = await astro.fetch(request, env as never, ctx as never);
+      return pathname === '/dictionary/search' ? searchPage(url, page) : page;
     }
 
     if (pathname.startsWith('/_astro/') && pathname.endsWith('.mp3')) return audioFile(request, env);
@@ -201,7 +191,7 @@ export default {
       if (response) return response;
       return finish(await env.ASSETS.fetch(new URL('/download-app', request.url)));
     }
-    if (pathname === '/dictionary/search') return searchPage(request, url, env);
+    if (pathname === '/dictionary/search') return searchPage(url, await env.ASSETS.fetch(new URL('/dictionary/search', request.url)));
 
     const route = pathname.match(/^\/(word|read|author)\/([^/]+)$/);
     if (route) {

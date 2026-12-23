@@ -7,7 +7,8 @@ import { fail, pacer, ROOT, sha256 } from './lib.mjs';
 import { MIN_GAP_MS } from './fetch.mjs';
 import { imageSource } from '../../src/lib/words.mjs';
 
-export const WIDTHS = [320, 640, 960, 1280];
+// 480 is a card on a phone with two pixels to a point. AVIF was tried on 2026-12-23: 27% smaller, but over 20 minutes to make the set.
+export const WIDTHS = [320, 480, 640, 960, 1280];
 const OG = { width: 1200, height: 630 };
 
 export async function prepareImages(snapshot, root = ROOT) {

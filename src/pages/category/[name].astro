@@ -19,9 +19,9 @@ const jsonLd = [
 ];
 ---
 
-<Content title={`${label}: classical Arabic texts | OpenArabic`} description={`Excerpts from classical works on ${label}, in Arabic with English under every line.`} canonical={path} jsonLd={jsonLd}>
+<Content title={`${label}: classical Arabic texts | OpenArabic`} description={`Excerpts from classical works on ${label}, in Arabic with English under every line.`} canonical={path} jsonLd={jsonLd} shape="wide">
   <h1>{label}</h1>
   <p class="lead">{difficultyLine(articles)}</p>
-  <ArticleList articles={articles} authorOf={(article) => shownName(site().author(article.author_id).name)} />
+  <ArticleList main articles={articles} authorOf={(article) => shownName(site().author(article.author_id).name)} />
   <Offer from="read" screen="read" />
 </Content>

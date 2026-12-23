@@ -1,5 +1,7 @@
 ---
 // Keep both languages verbatim, splitting each at the same clause boundary.
+import '../styles/controls.css';
+import Icon from './Icon.astro';
 import line from '../data/story-line.json';
 
 const tracks = import.meta.glob<string>('../assets/story/words/*.mp3', { query: '?url', import: 'default', eager: true });
@@ -40,10 +42,10 @@ const ASKED = 'a book';
                     <p class="card-gloss">{parts(word.english_segments, word.english, ' ').map((part, i) => <>{i > 0 && ' '}<span style={paint(part)}>{part.text}</span></>)}</p>
                     {word.english === ASKED && <svg class="tick" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m5 11.5 4.2 4.2L17.5 7" /></svg>}
                     <button class="round say" type="button" command="--toggle" commandfor={`${id}-audio`} aria-label="Play the word" hidden>
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5z" /><path class="wave-near" d="M15.4 9.2a4 4 0 0 1 0 5.6" /><path class="wave-far" d="M18 6.8a7.4 7.4 0 0 1 0 10.4" /></svg>
+                      <Icon name="speaker" />
                     </button>
                     <button class="round close" type="button" popovertarget={id} popovertargetaction="hide" aria-label="Close">
-                      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14" /></svg>
+                      <Icon name="close" />
                     </button>
                   </div>
                   <p class="card-note" data-stored>{word.grammar_note}</p>

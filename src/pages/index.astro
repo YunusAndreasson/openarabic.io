@@ -6,6 +6,7 @@ import Backdrop from '../components/Backdrop.astro';
 import ArticleWall from '../components/ArticleWall.astro';
 import TappableLine from '../components/TappableLine.astro';
 import LinePlayer from '../components/LinePlayer.astro';
+import LiftControl from '../components/LiftControl.astro';
 import StoreQr from '../components/StoreQr.astro';
 import StoreLinks from '../components/StoreLinks.astro';
 import line from '../data/story-line.json';
@@ -24,10 +25,6 @@ const scholars = scholarData.scholars.map((scholar) => {
   if (!path) throw new Error(`index: ${scholar.name} has no author page in footer-scholars.json.`);
   return { ...scholar, path };
 });
-
-// A press on an excerpt opens it at once: the browser fetches it while the pointer rests on it. Never /download-app, where
-// the Worker counts every request as a tap.
-const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: ['/read/*', '/author/*'] }, eagerness: 'moderate' }] });
 ---
 
 <Base description="Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means.">
@@ -60,15 +57,7 @@ const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: ['/read
           <a class="skip-words" href="#after-words">Skip past the text</a>
           <TappableLine />
           <div class="passage-foot">
-            <label class="lift-control">
-              <input id="lift" type="checkbox" aria-label="Hide translation" aria-controls="translation-1 translation-2" />
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
-                <circle cx="12" cy="12" r="3" />
-                <path class="slash" pathLength="1" d="M3 3l18 18" />
-              </svg>
-              <span class="take">Hide translation</span> <span class="bring">Show translation</span>
-            </label>
+            <LiftControl controls="translation-1 translation-2" />
             <p class="source">{line.scholar}, {line.work}</p>
           </div>
         </div>
@@ -187,7 +176,6 @@ const speculation = JSON.stringify({ prefetch: [{ where: { href_matches: ['/read
       </div>
     </section>
   </main>
-  <script is:inline type="speculationrules" set:html={speculation} />
 </Base>
 
 <script>

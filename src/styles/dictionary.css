@@ -1,0 +1,33 @@
+/* ---------- The dictionary ---------- */
+.search {
+  position: relative; display: flex; gap: 4px; margin-block: var(--space-thought); padding: 3px; border: 1px solid color-mix(in oklch, var(--color-on-surface-quiet) 60%, var(--color-surface)); border-radius: calc(14px * var(--smooth)); corner-shape: squircle; background: var(--color-surface-raised);
+  /* The field's edge is how it is found, so it meets 3:1 against the page (3.4:1); a hairline would be 1.5:1. */
+  &:has(input:focus-visible) { border-color: var(--color-primary); outline: 1px solid var(--color-primary); }
+  & svg { position: absolute; inset: 0 auto 0 16px; margin-block: auto; color: var(--color-on-surface-quiet); pointer-events: none; }
+  /* 16px at least, the size below which iOS zooms into a field. */
+  & input { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px 0 46px; border: 0; outline: 0; background: none; color: inherit; font: inherit; &::placeholder { color: var(--color-on-surface-quiet); opacity: 1; } }
+  @media (width < 56.25rem) { & input { padding-left: 40px; font-size: 1rem; } & svg { left: 12px; } & [type='submit'] { padding-inline: 14px; font-size: 1rem; } }
+}
+/* 28 places at most, so 7 or 14 across leaves no letter alone on a row. */
+.letters {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: var(--space-thought) 0; padding: 0; list-style: none;
+  & a { display: grid; place-items: center; min-height: 44px; border-radius: var(--round-control); corner-shape: squircle; background: var(--color-surface-raised); color: var(--color-on-surface); font-size: 1rem; font-weight: 500; text-decoration: none; transition: background-color var(--duration-state) var(--ease); }
+  & a:hover { background: var(--tint-strong); }
+  & [aria-current] { background: var(--color-primary); color: var(--color-on-primary); &:hover { background: var(--color-primary-hover); } }
+  @media (width >= 40rem) { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+}
+/* The parts of a long letter. It stays, because a thousand words are too many to scroll back through, and where the browser
+   can it marks the part being looked at. */
+.jump {
+  position: sticky; top: 0; z-index: 1; margin-inline: calc(-1 * var(--space-gutter)); background: color-mix(in oklch, var(--color-surface) 82%, transparent); backdrop-filter: blur(16px) saturate(1.5);
+  & ul { display: flex; gap: 2px; margin: 0; padding: 6px var(--space-gutter); overflow: auto hidden; overscroll-behavior-x: contain; list-style: none; scrollbar-width: none; scroll-target-group: auto; }
+  & a { display: grid; place-items: center; min-width: 44px; min-height: 40px; padding-inline: 8px; border-radius: var(--round-control); corner-shape: squircle; color: var(--color-on-surface-quiet); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease), background-color var(--duration-state) var(--ease); }
+  & a:hover { color: var(--color-on-surface); }
+  & a:target-current { background: var(--tint-strong); color: var(--color-on-surface); }
+}
+.content .group { margin-top: var(--space-block); scroll-margin-top: 60px; & h2 { margin-bottom: 10px; font-size: 1.125rem; } }
+/* Laid out when it is near, at a height told from its count, so the scroll bar and the links above are right from the start. */
+.group > .entries { --rows: round(up, var(--n) / var(--cols), 1); content-visibility: auto; contain-intrinsic-size: auto calc(var(--rows) * 56px); }
+/* 404: the way on, said once and offered as a form. */
+.lost .search { margin-top: var(--space-block); }
+@media print { .group > .entries { content-visibility: visible; } }

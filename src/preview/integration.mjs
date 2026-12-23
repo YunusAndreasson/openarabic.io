@@ -53,7 +53,7 @@ function serveReader(_req, res) {
   const source = fs.readFileSync(path.join(process.cwd(), 'src/scripts/reader.src.js'), 'utf8');
   res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.end(transformSync(source, { target: 'es2020', define: { __AUDIO__: '""' } }).code);
+  res.end(transformSync(source, { target: 'esnext', define: { __AUDIO__: '""' } }).code);
 }
 
 export const translarePreview = () => ({

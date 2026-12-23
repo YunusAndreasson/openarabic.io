@@ -176,14 +176,15 @@ No English is larger than the h1, and nothing is set lighter than 400: display t
 
 **Files**
 
-- Stacks: `"Amiri Subset", "Noto Naskh Arabic", serif` and `"Inter Site", "Inter Fallback", system-ui, sans-serif`.
+- Stacks: `"Amiri Subset", "Amiri Fallback", "Noto Naskh Arabic", serif` and `"Inter Site", "Inter Fallback", system-ui, sans-serif`.
 - Amiri 400 and Inter, variable 250 to 600, are subset into `src/fonts/` and preloaded with `font-display: swap`. Ship both OFL texts.
+- Pages are drawn before their fonts arrive, so each has a stand-in from the reader's own machine, scaled to its width and line metrics (`src/styles/fonts.css`): `Inter Fallback` and, for titles, `Inter Fallback Title` are Arial, `Amiri Fallback` is Noto Naskh Arabic, Android's own. iPhones have neither Noto nor a measured match, so a line there may still wrap anew once.
 
 ## Layout
 
 The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the raised band behind the passage and behind Remember, and the four full-width city photographs (first screen, Remember, Listen, close), which run behind their sections from edge to edge of the window. In the band the ask stands alone on the left line, and what the app adds comes under the passage, after it has been read; the control that hides the English sits above the attribution. Each feature has a layout of its own, so no two sections repeat: Read is a centred claim over two phones side by side, with three notes in a row under them; Remember stands on the raised band, words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone on the platform from its cover. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
-**Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 40px above the next, a grammar note sits under its word. Article cards run two to a row on a phone and three on a laptop. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
+**Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 36px above the next, a grammar note sits under its word. Article cards run two to a row on a phone, three from 704px, and four on a list page on a laptop. A page to read is 46rem wide and a list to look through 64rem. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
 ## Components
 
@@ -195,17 +196,20 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 - Words move by Tab, never by arrow keys: Orca keeps the arrow keys in browse mode.
 - A direct tap or click on a word opens its card. Tell it from a press on the sentence by the event target, never by `detail` or `pointerType`.
 - The reader card is one shared `popover`, `role="dialog"`. Escape, Close, Tab off Close and tapping outside all close it and put focus back on the same word with `preventScroll`.
+- The card holds the word in its grammar colours, its meaning, the note, its sound and its page. While it is open the other lines dim, by opacity on whole lines, never on a word. On a phone it is a sheet at the bottom of the window, or above its word if it would cover it; from 900px it is 26rem wide under the word, or over it. CSS places it, by `anchor()` insets, and no script scrolls the page for it. On its way out it takes no press, so the next word can be tapped at once.
 - Close stays in every card: Android Back doesn't close a popover.
 - `Skip past the text` comes before the first word, works with no script, and targets the next section's `h2`.
 - One visually hidden English instruction above the text, shown by the script only. Never an `aria-description` per sentence, because the Arabic voice reads it.
 
 **Coloured word.** Adjacent spans inside one `inline-block` word, changing only `color`. No padding, margin, weight or opacity on a segment. A mark-only segment merges into its base letter. iOS below 26.2 gets one colour, by the reader script. This has never been seen on a real iPhone.
 
-**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, clear over the first screen's photograph and then on a blurred ground that is 76% solid. The section being read has a pill behind its link, moved by the scroll alone. Firefox does draw the blur; only its headless screenshots leave it out. Content pages carry the same mark, height and action on a line that scrolls away.
+**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, clear over the first screen's photograph and then on a blurred ground that is 76% solid. The section being read has a pill behind its link, moved by the scroll alone. Firefox does draw the blur; only its headless screenshots leave it out. Content pages carry the same mark, height and action on a line that scrolls away, with Library and Dictionary between them. A phone has room for Dictionary only, as a search icon that keeps its name for a screen reader; the footer holds the rest.
 
 **Device.** An app screen is a real capture, entire, in a phone drawn in CSS (`src/components/Device.astro`, `src/styles/device.css`): a bezel, a metal edge lit from above, side keys, a radius and a shadow, all four corners, at the capture's own shape. Nothing cuts a capture and nothing is drawn on one: no ring, arrow or label. A capture that includes its status bar gets the camera dot the capture cannot hold. Screens are large enough to read: about 300px wide on a laptop and 60% of the window on a phone. The words that explain a screen sit beside it, never over it.
 
 **Backdrop.** A city photograph behind a section (`src/components/Backdrop.astro`): it fills the section from edge to edge of the window and fades into the page through a mask, so it has no frame and no cut edge. It is scenery with empty alt. No photograph on the home page sits in a box. Words stand only on a photograph’s dark side.
+
+**Cover.** An article's own picture opens its page from edge to edge behind the bar and fades out under the title, as in the app. It is 40% of the window's height at most, so the first Arabic line stays on the first screen. The title stands only on the faded part. The bar's words meet 4.5:1 on the brightest stored picture through a gradient that is gone before the picture's middle; measure again if the gradient or the crop changes.
 
 **Card.** The few boxed surfaces (the passage, the player, a start card, an excerpt) share `rounded.capture` or `rounded.card` and a 1px edge. An excerpt's image is shown whole in its own 3:2 shape.
 
@@ -213,7 +217,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **The tap section.** Introduce the subject with "Ibn al-Jawzī on finding a new book" and ask "Which word means “a book”? Tap any word to check." The control is "Hide translation", then "Show translation", and it removes only the English. The heading turns to "Read the line again in Arabic."
 
-**Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, time and a scrubber drawn from the recording's loudness; with no script the native control stays. Each word of the line lights as it is spoken, from the times in `src/data/line-track.json`, which `scripts/line-track.mjs` ties to that one recording. One voice plays at a time, and an arrow key moves half a second. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press.
+**Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, time and a scrubber drawn from the recording's loudness; with no script the native control stays. Each word of the line lights as it is spoken, from the times in `src/data/line-track.json`, which `scripts/line-track.mjs` ties to that one recording. One voice plays at a time, and an arrow key moves half a second. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press. On content pages the browser's own control stands in a pill, its ground blended away and its lines kept, so it plays with no script; a single word's has its language as its label and no clock.
 
 **Attribution.** "Ibn al-Jawzī, Ṣayd al-Khāṭir", quiet, wherever the line appears.
 
@@ -226,6 +230,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 Everything works with no script and with reduced motion, and the static state is a complete page.
 
 - The home page brings sections in as they arrive (a fade and a 36px rise), lets a photograph move a little less than the page in front of it, and answers hover, press and focus on every card and link. All of it is CSS tied to the scroll (`animation-timeline`), so it stands wherever the reader stops; the lower phone of a pair drifts 36px each way as it passes. `scripts/check-home.mjs` proves the timelines reach the built page, because a CSS minifier once folded them away. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
+- Between pages: a 200ms cross-fade, and a text's cover grows from its card into its page. The browser does it, and one that can't just opens the page. In the reader a 2px line along the top of the window shows how far through the text the reader is, drawn by the scroll.
 - In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
 - A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
 - Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
@@ -234,11 +239,15 @@ Everything works with no script and with reduced motion, and the static state is
 
 ## Content surfaces
 
-Article, word, dictionary, category, author and book pages open on their content and take the visitor one step towards the app. No hero, sticky bar or popup. The one offer sits where `docs/site-plan.md`'s page map puts it.
+Article, word, dictionary, category, author and book pages open on their content and take the visitor one step towards the app. No hero, popup or sticky header. The one thing that stays on screen is the row of two-letter links on a long dictionary letter. The one offer sits where `docs/site-plan.md`'s page map puts it.
 
 - Reader words are links to their word page in the HTML and with no script.
 - The reader shows `word_form` where its letters match the stored sentence, and the stored `arabic` with no tapping where they don't.
-- An article's own image sits below its title, is served from the build, and doubles as its `og:image`. It never pushes the first Arabic line off the first screen.
+- An article's own image is the page's `Cover`, is served from the build, and doubles as its `og:image`. It never pushes the first Arabic line off the first screen.
+- Every reader has the home page's translation control. Here it blurs the English and keeps its place, so no line moves, and pointing at or pressing one line shows it. A screen reader skips the English while it is hidden.
+- A word page marks the word in its example where its letters match exactly one word there, and nowhere otherwise. The first example has its sentence's sound.
+- A dictionary letter runs in the order of a printed dictionary, so "a book", "book" and "the book" stand together. From 60 words it is parted by first two letters.
+- A list of more than 8 texts can be kept to one level, with radio buttons and no script.
 - The App Store rating appears only on `/download-app`, with no count, and renders nothing if the lookup fails.
 - Say "excerpts", not "complete works". Be honest that most texts are harder.
 - Disclose once per page, near first use: machine-translated English and AI voices.

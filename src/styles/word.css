@@ -1,0 +1,30 @@
+/* ---------- A word ---------- */
+.big-word { display: block; margin-bottom: -12px; font-size: var(--fluid-arabic-word); font-weight: 400; line-height: var(--type-arabic-word-line-height); text-align: right; overflow-wrap: anywhere; }
+/* The word, and its meaning under it. From 40rem they share a baseline, meaning left. Never by whether both fit: on a phone that
+   hung on the font, so a word that fitted in one face and not the other moved the whole page when Amiri arrived. */
+.word-head { @media (width >= 40rem) { display: flex; flex-flow: row-reverse wrap; justify-content: space-between; align-items: last baseline; column-gap: var(--space-block); } }
+.word-en { display: block; flex: 1 1 9.5rem; font-size: clamp(1.75rem, 5.6vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.028em; text-wrap: balance; }
+.word-en-tail { color: var(--color-on-surface-quiet); font-weight: 400; }
+.word-intro { margin-top: 4px; }
+.content .word-facts { margin-top: 0; }
+.source { margin-top: var(--space-block); }
+
+/* The word in a sentence, and the word itself, marked where it stands. */
+.example {
+  & + & { margin-top: var(--space-block); padding-top: var(--space-block); border-top: 1px solid var(--edge); }
+  & mark { padding: 0 0.12em 0.1em; margin-inline: -0.12em; border-radius: 0.2em; background: var(--tint-strong); color: inherit; }
+  & .example-word { margin-top: var(--space-thought); font-weight: 500; }
+  & .example-word + .quiet { margin-top: 2px; max-width: var(--space-measure); }
+  & .example-from { margin-top: var(--space-word); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }
+  & .pill { max-width: 20rem; margin-top: var(--space-thought); }
+}
+/* The first is what the page is for, so it stands on the ground the home page gives its passage. */
+.example.first {
+  padding: 12px clamp(16px, 4vw, 28px) 20px; border: 1px solid var(--edge); border-radius: calc(20px * var(--smooth)); corner-shape: squircle;
+  background: linear-gradient(to bottom, var(--color-surface-raised), color-mix(in oklch, var(--color-surface-raised) 45%, var(--color-surface)));
+}
+.content .section-note { margin-top: 12px; font-size: 0.875rem; }
+.faq { & dt { font-weight: 500; margin-top: var(--space-thought); } & dd { margin: var(--space-word) 0 0; color: var(--color-on-surface-quiet); } }
+/* Far below the first screen: laid out when it is near. */
+.later { content-visibility: auto; contain-intrinsic-size: auto 60rem; }
+@media print { .later { content-visibility: visible; } .word-en-tail { color: CanvasText; } .example { break-inside: avoid; &.first { border: 0; padding: 0; background: none; } }  }

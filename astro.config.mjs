@@ -9,7 +9,9 @@ export default defineConfig({
   // The floating dev toolbar reads as a broken element on the page.
   devToolbar: { enabled: false },
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // Styles go inside the page. As files they cost a round trip before anything could be drawn: 200 to 300 ms on a slow phone,
+  // measured in docs/decisions/2026-12-23-content-pass.md.
+  build: { format: 'file', inlineStylesheets: 'always' },
   session: false,
   // Only `pnpm ship --production` sets this. Everything else is a noindexed preview.
   // Current browsers only: 'esnext' ships the CSS and script as written, with no fallback for older ones.

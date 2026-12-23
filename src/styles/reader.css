@@ -1,0 +1,111 @@
+/* ---------- The reader ----------
+   As in the app: the text's own picture opens the page behind the bar, and the title stands where it has faded. */
+.covered {
+  --cover: min(64vw, 40svh, 27rem);
+  & .article-title { padding-top: calc(var(--cover) - var(--top) - 3.25rem); }
+}
+/* Dark enough at the bar for its words to meet 4.5:1 on the brightest of the stored pictures, and gone before the picture's middle. */
+.covered .top {
+  margin-bottom: 0; border: 0;
+  &::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--top) * 2.2); pointer-events: none; background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 82%, transparent), color-mix(in oklch, var(--color-surface) 50%, transparent) 45%, transparent); }
+  & .top-nav a { color: var(--color-on-surface); }
+}
+.cover {
+  position: absolute; z-index: -1; inset: 0 max(0px, 50% - 36rem) auto; height: var(--cover); pointer-events: none;
+  mask-image: linear-gradient(to bottom, var(--color-on-primary) 38%, color-mix(in oklch, var(--color-on-primary) 55%, transparent) 64%, color-mix(in oklch, var(--color-on-primary) 16%, transparent) 84%, transparent);
+  & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; color: transparent; }
+  @media (width >= 72rem) { mask-composite: intersect; mask-image: linear-gradient(to bottom, var(--color-on-primary) 38%, color-mix(in oklch, var(--color-on-primary) 55%, transparent) 64%, color-mix(in oklch, var(--color-on-primary) 16%, transparent) 84%, transparent), linear-gradient(to right, transparent, var(--color-on-primary) 16% 84%, transparent); }
+}
+/* From a card's corners to none, as the picture grows into the page's: base.css `Between pages`. */
+@keyframes unround { from { border-radius: var(--radius-card); } }
+::view-transition-image-pair(.cover) { border-radius: 0; animation: unround 0.36s var(--ease); }
+.article-title { margin-bottom: var(--space-word); }
+.content .article-meta {
+  color: var(--color-on-surface-quiet);
+  /* On a phone the author and book have a line of their own, so neither the level nor a late font starts a new one. */
+  @media (width < 40rem) { & > :first-child { flex-basis: 100%; } & > .sep { display: none; } }
+}
+.content .article-audio { margin-top: var(--space-thought); }
+.reader-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--space-thought); margin-top: 14px; }
+.tap-hint { flex: 1 1 8rem; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+
+#reader {
+  margin-top: var(--space-word); view-timeline: --text block;
+  /* How far through the text the reader is: a line along the top of the window, drawn by the scroll. */
+  &::before { content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: 2px; background: var(--color-primary); transform-origin: left; scale: 0 1; }
+  & .en { margin: 2px 0 36px; }
+}
+@keyframes read { from { scale: 0 1; } to { scale: 1 1; } }
+@supports (animation-timeline: view()) { #reader::before { animation: read linear both; animation-timeline: --text; animation-range: contain; } }
+.w {
+  display: inline-block; min-height: 44px; padding: 0 0.1em; border-bottom: 1px solid var(--color-primary-deep); border-radius: 0.2em 0.2em 0 0; color: inherit; text-decoration: none; cursor: pointer; transition: background-color var(--duration-state) var(--ease);
+  @media (hover: hover) { &:hover { background: var(--tint); border-bottom-color: var(--color-primary); } }
+  &[data-on] { background: var(--tint-strong); border-bottom-color: var(--color-primary); }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 0; }
+}
+.reading.t { border-radius: 8px; &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; } }
+/* The other lines step back while a word is explained. */
+#reader > :is(.reading, .en) { transition: opacity var(--duration-state) var(--ease), filter var(--duration-lift) var(--ease); }
+#reader:has([data-on]) > :is(.reading, .en):not(:has([data-on]), :has([data-on]) + .en) { opacity: 0.4; }
+/* The translation, taken away: out of focus and still in its place, so the text never moves and one line can be asked for. */
+.content:has(#lift:checked) #reader > .en { filter: blur(7px); opacity: 0.5; cursor: pointer; user-select: none; &:is(:hover, :active) { filter: none; opacity: 1; } }
+.skip { position: absolute; left: -200vw; padding: var(--space-thought); background: var(--color-surface); &:focus { position: fixed; left: var(--space-gutter); top: var(--space-gutter); z-index: 3; outline: 2px solid var(--color-primary); } }
+
+/* The word card. On a phone it is the app's sheet: at the bottom of the window, a thumb away, and above its word if it would
+   cover it. On a laptop it opens under its word, or over it where there is no room. The home page's is in passage.css. */
+#reader .w[data-on] { anchor-name: --word; }
+#sheet {
+  position: fixed; position-anchor: --word; inset: anchor(bottom, 0px) 0 0; align-self: end; position-try-fallbacks: --over;
+  width: auto; max-width: 32rem; max-height: calc(50svh - anchor-size(height, 0px) / 2 - 12px); margin: 8px max(8px, 50vw - 16rem); padding: 14px 12px 14px 20px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--edge-strong); border-radius: calc(24px * var(--smooth)); corner-shape: squircle; background: var(--color-surface-lifted); color: var(--color-on-surface);
+  box-shadow: inset 0 1px 0 var(--edge), 0 24px 64px var(--shadow);
+  /* On its way out it takes no press: the next word may be under it. */
+  opacity: 0; translate: 0 28px; pointer-events: none; transition: opacity 0.16s var(--ease), translate 0.2s var(--ease), scale 0.2s var(--ease), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+
+  &:popover-open {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 4px;
+    opacity: 1; translate: 0; scale: 1; pointer-events: auto; transition: opacity 0.12s var(--ease), translate 0.45s var(--spring), scale 0.4s var(--spring), display 0.45s allow-discrete, overlay 0.45s allow-discrete;
+    @starting-style { opacity: 0; translate: 0 48px; }
+  }
+  &:focus { outline: 0; }
+}
+@position-try --over { inset: 0 0 anchor(top, 0px); align-self: end; }
+#sw { grid-area: 1 / 1; justify-self: start; font-size: 2.125rem; line-height: 1.75; }
+#sa { grid-area: 1 / 2; }
+#sc { grid-area: 1 / 3; }
+#se { grid-column: 1 / -1; margin: 0; padding-right: 8px; font-size: 1.375rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; &:focus { outline: 0; } }
+.content #sn { grid-column: 1 / -1; margin-top: 6px; padding-right: 8px; color: var(--color-on-surface-quiet); font-size: var(--type-small-size); line-height: 1.45; &:empty { margin: 0; } }
+#sl { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-small-size); &:focus-visible { outline-offset: -2px; border-radius: 6px; } }
+/* The first press on a slow line: the shape of the answer until it comes. */
+@keyframes wait { 50% { opacity: 0.4; } }
+#se:empty { height: 1.25em; margin-block: 2px; border-radius: 6px; background: var(--edge); width: 60%; animation: wait 1.2s 0.15s infinite; }
+@media (width >= 56.25rem) {
+  #sheet {
+    inset: anchor(bottom, 25vh) auto auto calc(anchor(center, 50vw) - 13rem); align-self: start; position-try-fallbacks: flip-block; width: 26rem; margin: 10px 0; translate: 0 6px; scale: 0.97;
+    transition-duration: 0.14s;
+    &:popover-open { @starting-style { translate: 0 10px; scale: 0.96; } }
+  }
+}
+/* A browser that can't place the card by its word (Safari 18) docks it at the bottom, and the script scrolls the word above it. */
+@supports not (top: anchor(bottom, 0px)) {
+  #sheet { inset: auto 0 0; width: min(100% - 16px, 32rem); max-height: 50svh; margin: 8px auto; }
+  .w { scroll-margin-bottom: calc(50svh + 16px); }
+}
+/* Its own sound is playing: only the script's voice, so the waves are the pressed button's answer. */
+#sa:active { background-color: color-mix(in oklch, var(--color-primary) 40%, transparent); }
+
+/* Word parts. One letter each, because the longest article must fit 12 KB brotli. The gate gives iOS below 26.2 one colour, by the reader script. */
+.a { color: var(--color-grammar-article); }
+.b { color: var(--color-grammar-conjunction); }
+.c { color: var(--color-grammar-possessive); }
+.d { color: var(--color-grammar-preposition); }
+.e { color: var(--color-grammar-plural); }
+.f { color: var(--color-grammar-interrogative); }
+.g { color: var(--color-grammar-particle); }
+.h { color: var(--color-grammar-subject-prefix); }
+.i { color: var(--color-grammar-demonstrative); }
+.j { color: var(--color-grammar-negation); }
+.k { color: var(--color-grammar-verb); }
+.l { color: var(--color-grammar-future); }
+.x { color: var(--color-grammar-accent); }
+@media print { .w { border-bottom: 0; min-height: 0; } .a, .b, .c, .d, .e, .f, .g, .h, .i, .j, .k, .l, .x { color: inherit; } }

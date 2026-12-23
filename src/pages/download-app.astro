@@ -1,5 +1,6 @@
 ---
 // The file behind the store route. iPhones and Android phones are sent on by the Worker; others and bots get this. D8: the one place with the rating.
+import '../styles/get.css';
 import Content from '../layouts/Content.astro';
 import StoreLinks from '../components/StoreLinks.astro';
 import StoreQr from '../components/StoreQr.astro';
@@ -9,7 +10,7 @@ import Device from '../components/Device.astro';
 const rating = snapshotFile() ? site().rating : null;
 ---
 
-<Content title="Download OpenArabic: Read the Classics" description="Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means." canonical="/download-app">
+<Content title="Download OpenArabic: Read the Classics" description="Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means." canonical="/download-app" shape="getting">
   <div class="get">
     <div class="get-words">
       <h1>OpenArabic: Read the Classics</h1>

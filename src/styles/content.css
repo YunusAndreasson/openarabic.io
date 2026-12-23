@@ -1,26 +1,49 @@
-/* DESIGN.md `Content surfaces`: every page but the home page. Tokens only. */
-:root { --content-max: 46rem; }
+/* DESIGN.md `Content surfaces`: what every page but the home page shares. A page's own parts are in the files beside this one, and
+   the page or component that uses one imports it, so nobody waits for styles they won't see. Tokens only, and for current browsers:
+   what one lacks it leaves out, and the page reads the same. docs/decisions/2026-12-23-content-pass.md. */
+:root {
+  --content-max: 46rem;
+  --top: 64px;
+  --gap-section: clamp(40px, 7svh, 64px);
+  --round-card: calc(var(--radius-card) * var(--smooth));
+  --round-control: calc(var(--radius-control) * var(--smooth));
+}
+/* A page that is a list to look through is wider than one to read. Set on the body, for its bar and footer too. */
+.wide { --content-max: 64rem; }
 
-/* The same line as the home page's bar: mark, name, the one action, a hairline under it. Not sticky here. */
-.top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-thought); min-height: 64px; margin-bottom: var(--space-block); padding: 0 max(var(--space-gutter), calc((100% - var(--content-max)) / 2 + var(--space-gutter))); border-bottom: 1px solid var(--color-outline); font-size: var(--type-small-size); }
-.top a:not(.top-app) { display: inline-flex; align-items: center; min-height: 44px; }
-.top-name { gap: 10px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
-.top-name svg { color: var(--color-primary); }
-.top-name:focus-visible { outline-offset: 3px; }
+/* ---------- The bar ----------
+   The home page's line: mark, name, the ways on, the one action. It scrolls away. */
+.top {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; min-height: var(--top); margin-bottom: clamp(20px, 3.6svh, 32px);
+  padding: 0 max(var(--space-gutter), calc((100% - var(--content-max)) / 2 + var(--space-gutter))); border-bottom: 1px solid var(--edge);
+}
+.top-name { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
+.top-nav {
+  display: flex;
+  & a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: var(--round-control); corner-shape: squircle; color: var(--quiet-over); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease), background-color var(--duration-state) var(--ease); }
+  & a:is(:hover, [aria-current]) { color: var(--color-on-surface); }
+  @media (hover: hover) { & a:hover { background: var(--edge); } }
+  /* On a phone there is room for one way on, as its icon: its name stays for a screen reader. */
+  @media (width < 40rem) {
+    & .top-library { display: none; }
+    & span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (width >= 40rem) { & a { padding-inline: 14px; } & svg { display: none; } }
+}
+.top-app { margin-left: 8px; }
 
-.content { max-width: var(--content-max); margin-inline: auto; padding: 0 var(--space-gutter); }
-.content section { margin-top: var(--fluid-beat-gap); }
-.content h1 { font-size: clamp(2rem, 6.4vw, 2.75rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+/* ---------- The column ---------- */
+.content { isolation: isolate; max-width: var(--content-max); margin-inline: auto; padding: 0 var(--space-gutter); }
+.content section { margin-top: var(--gap-section); }
+.content h1 { font-size: clamp(2rem, 6.4vw, 2.75rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.028em; }
 .content :is(h1, h2):not(:has([lang="ar"])) { text-wrap: balance; }
-.content h2 { font-size: var(--type-beat-size); font-weight: 500; line-height: var(--type-beat-line-height); letter-spacing: -0.01em; margin: 0 0 var(--space-thought); }
+.content h2 { font-size: var(--type-beat-size); font-weight: 500; line-height: var(--type-beat-line-height); letter-spacing: -0.018em; margin: 0 0 var(--space-thought); }
 .content h3 { font-size: var(--type-body-size); font-weight: 500; margin: var(--space-thought) 0 var(--space-word); }
 .content h2:focus { outline: 0; }
 .content p + p { margin-top: var(--space-word); }
 .lead { max-width: var(--space-measure); margin-top: var(--space-word); color: var(--color-on-surface-quiet); }
 .prose { max-width: var(--space-measure); }
-.crumbs { margin-bottom: var(--space-word); }
-.crumbs a { color: var(--color-on-surface-quiet); }
-.crumbs a:hover { color: var(--color-on-surface); }
+.crumbs { margin-bottom: var(--space-word); & a { color: var(--color-on-surface-quiet); &:hover { color: var(--color-on-surface); } } }
 /* Meta and breadcrumb links are the way on from a text or a word. Their hit area grows to 40px, and the line doesn't move. */
 .meta a, .crumbs a { padding-block: 10px; margin-block: -10px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -30,225 +53,73 @@ a:hover { text-decoration-thickness: 2px; }
 /* Arabic: DESIGN.md `Typography`. No letter-spacing, no justification, no text-wrap. */
 [lang="ar"] { font-family: var(--type-arabic-reading-family); font-weight: 400; letter-spacing: 0; }
 .reading { font-size: var(--type-arabic-reading-size); line-height: var(--type-arabic-reading-line-height); text-align: right; max-width: var(--space-measure-arabic); margin-left: auto; }
-.inline-ar { font-size: var(--type-arabic-inline-size); line-height: var(--type-arabic-inline-line-height); }
-.big-word { display: block; font-size: var(--fluid-arabic-word); font-weight: 400; line-height: var(--type-arabic-word-line-height); text-align: right; overflow-wrap: anywhere; }
-.word-head { display: grid; justify-items: end; }
-.word-en { justify-self: start; margin-top: calc(-1 * var(--space-word)); font-size: clamp(1.75rem, 5.6vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
-.word-en-tail { color: var(--color-on-surface-quiet); font-weight: 400; }
-.word-intro { margin-top: var(--space-thought); }
-.word-facts { margin-top: var(--space-word); }
-.book-ar + h1 { margin-top: calc(-1 * var(--space-thought)); }
-.book-ar { font-size: var(--fluid-arabic-word); line-height: var(--type-arabic-word-line-height); text-align: right; }
-@media (min-width: 56.25rem) {
-  /* On a laptop the two share one row, meaning left and Arabic right, on a common baseline. */
-  .word-head { grid-template-columns: minmax(0, 1fr) auto; align-items: last baseline; column-gap: var(--space-block); }
-  .word-head .big-word { grid-column: 2; grid-row: 1; }
-  .word-en { grid-column: 1; grid-row: 1; margin-top: 0; }
+/* A name of two words beside English is one thing: it moves to the next line whole. */
+.inline-ar { display: inline-block; font-size: var(--type-arabic-inline-size); line-height: var(--type-arabic-inline-line-height); }
+/* With the full stop after it. */
+.whole { white-space: nowrap; }
+.en { max-width: var(--space-measure); color: var(--color-on-surface-quiet); }
+.content .reading + .en { margin-top: 2px; }
+
+.content .disclosures { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+
+/* ---------- The one offer ---------- */
+.offer {
+  padding: var(--space-block) var(--space-thought); border: 1px solid var(--edge); border-radius: calc(20px * var(--smooth)); corner-shape: squircle;
+  background: radial-gradient(120% 90% at 100% 0, var(--tint), transparent 60%), var(--color-surface-raised);
+  & .stores { margin-top: var(--space-thought); }
+  & .price { margin-top: var(--space-thought); font-weight: 500; }
+  &.has-screen .stores { clear: both; }
+  @media (width >= 56.25rem) { padding-inline: var(--space-block); }
 }
-.sounds { display: grid; gap: var(--space-word); margin-top: var(--space-block); }
-.sound { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; max-width: var(--space-measure); }
-.content .sound + .sound { margin-top: 0; }
-audio { width: 100%; height: 48px; color-scheme: dark; max-width: var(--space-measure); }
-
-.senses, .topics, .legal ul, .legal ol { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-word); }
-.example + .example { margin-top: var(--space-block); padding-top: var(--space-block); border-top: 1px solid var(--color-outline); }
-.content .example-word { margin-top: var(--space-thought); font-weight: 500; }
-.content .example-word + .quiet { margin-top: 2px; max-width: var(--space-measure); }
-.content .example-from { margin-top: var(--space-word); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }
-.content .section-note { margin-top: var(--space-thought); }
-.source { margin-top: var(--space-block); }
-.faq dt { font-weight: 500; margin-top: var(--space-thought); }
-.faq dd { margin: var(--space-word) 0 0; color: var(--color-on-surface-quiet); }
-
-/* The one offer */
-.offer { margin-top: var(--fluid-beat-gap); padding: var(--space-block) var(--space-thought); background: var(--color-surface-raised); border: 1px solid var(--color-outline); border-radius: var(--radius-card); }
-.offer .stores { margin-top: var(--space-thought); }
-/* One real capture beside the offer's words: the screen the offer is about. */
-.offer-screen { float: right; width: clamp(5.75rem, 26vw, 9.5rem); margin: 0 0 var(--space-thought) var(--space-thought); }
-.offer-screen img { display: block; width: 100%; height: auto; border: 1px solid var(--color-outline); border-radius: var(--radius-card); }
-.offer.has-screen .stores { clear: both; }
-/* The download page's badges follow the account note: the same gap as in the offer, not touching it. */
-.content > .stores { margin-top: var(--space-thought); }
-.offer .price { margin-top: var(--space-thought); font-weight: 500; }
 .content .offer .price + .quiet { margin-top: 2px; }
+/* One real capture beside the offer's words: the screen the offer is about. */
+.offer-screen { float: right; width: clamp(5.75rem, 26vw, 9.5rem); margin: 0 0 var(--space-thought) var(--space-thought); & img { display: block; width: 100%; height: auto; border: 1px solid var(--edge-strong); border-radius: var(--radius-card); } }
 .price { font-weight: 500; }
 .stores { display: flex; flex-wrap: wrap; gap: var(--space-store-gap); }
+/* The download page's badges follow the account note: the same gap as in the offer, not touching it. */
+.content > .stores { margin-top: var(--space-thought); }
 .rating { margin-top: var(--space-word); }
-.button { display: inline-flex; align-items: center; min-height: 48px; padding-inline: var(--space-store-inset); background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-control); text-decoration: none; }
-.button:hover { background: var(--color-primary-hover); }
-.button { font-weight: 500; }
-.button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.button, .search button {
+  display: inline-flex; align-items: center; min-height: 48px; padding-inline: var(--space-store-inset); border: 0; border-radius: var(--round-control); corner-shape: squircle; background: var(--color-primary); color: var(--color-on-primary);
+  box-shadow: var(--lit); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
+  &:hover { background: var(--color-primary-hover); }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+.book-ar { font-size: var(--fluid-arabic-word); line-height: var(--type-arabic-word-line-height); text-align: right; & + h1 { margin-top: calc(-1 * var(--space-block)); } }
+.senses, .topics, .legal ul, .legal ol { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-word); }
 .download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-thought); margin-block: var(--space-thought); }
 
-/* Lists */
-.entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: var(--space-word); }
-.entries a, .entry-plain { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: var(--space-word); height: 100%; min-height: 56px; padding: var(--space-word) 12px; border: 1px solid var(--color-outline); border-radius: var(--radius-control); color: var(--color-on-surface); text-decoration: none; font-size: var(--type-small-size); line-height: 1.25; transition: border-color var(--duration-state) var(--ease), background-color var(--duration-state) var(--ease); }
-.entries a:hover { border-color: var(--color-primary); background: var(--color-surface-raised); }
-.entries a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.entry-plain { color: var(--color-on-surface-quiet); border-style: dashed; }
-.entry-ar { flex: none; font-size: var(--type-arabic-inline-size); line-height: 1.4; }
-.letters { list-style: none; margin: var(--space-thought) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-word); }
-.letters a { display: inline-flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding-inline: var(--space-word); border: 1px solid var(--color-outline); border-radius: var(--radius-control); text-decoration: none; transition: border-color var(--duration-state) var(--ease); }
-.letters a:hover { border-color: var(--color-primary); }
-.letters [aria-current] { background: var(--color-primary); color: var(--color-on-primary); }
-.search { display: flex; gap: var(--space-word); margin-block: var(--space-thought); }
-.search input:focus-visible, .search button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.search input::placeholder { color: var(--color-on-surface-quiet); opacity: 1; }
-.search button:hover { background: var(--color-primary-hover); }
-.search input { flex: 1; min-width: 0; min-height: 48px; padding-inline: var(--space-thought); font: inherit; color: var(--color-on-surface); background: var(--color-surface-raised); border: 1px solid color-mix(in oklch, var(--color-on-surface-quiet) 60%, var(--color-surface)); border-radius: var(--radius-control); }
-/* A field's edge is how it is found, so it meets 3:1 against the page (3.4:1); a hairline would be 1.5:1. */
-.search button { min-height: 48px; padding-inline: var(--space-store-inset); font: inherit; font-weight: 500; color: var(--color-on-primary); background: var(--color-primary); border: 0; border-radius: var(--radius-control); cursor: pointer; }
-#results { margin-block: var(--space-block); }
-/* On a phone the whole placeholder fits at 375px: 16px, the size below which iOS zooms into the field, and tighter insets. */
-@media (width < 56.25rem) {
-  .search input, .search button { font-size: 1rem; }
-  .search input { padding-inline: 12px; }
-  .search button { padding-inline: 14px; }
-  /* Inside the offer's padding the two badges need 293px at the home page's short-screen size, so they stay on one row down to 375px with a scrollbar. */
-  .offer .badge img { height: 44px; }
-  .offer .badge img[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; }
-}
-
-.cards { list-style: none; margin: var(--space-block) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-block) 12px; }
-.card a { display: block; color: var(--color-on-surface); text-decoration: none; }
-.card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-control); background: var(--color-surface-raised); }
-.card-title { display: block; margin-top: var(--space-word); font-size: 1rem; font-weight: 500; line-height: 1.25; }
-.card .quiet { margin-top: 2px; font-size: 0.8125rem; line-height: 1.35; }
-.card a:hover .card-title { text-decoration: underline; }
-.card img { transition: filter var(--duration-state) var(--ease); }
-@media (hover: hover) { .card a:hover img { filter: brightness(1.12); } }
-.card a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: var(--radius-control); }
-@media (min-width: 56.25rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-block) var(--space-thought); } }
-
 /* Level: a quiet tag, the same in a card and under a title. Not a colour, so it never competes with grammar or links. */
-.level { display: inline-block; padding: 0 6px; border: 1px solid var(--color-outline); border-radius: 4px; font-size: 0.8125rem; line-height: 1.4; white-space: nowrap; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-word); }
-.meta a { color: var(--color-on-surface-quiet); }
-.meta a:hover { color: var(--color-on-surface); }
+.level { display: inline-block; padding: 0 6px; border: 1px solid var(--edge-strong); border-radius: 5px; font-size: 0.8125rem; line-height: 1.4; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-word); & a { color: var(--color-on-surface-quiet); &:hover { color: var(--color-on-surface); } } }
 .sep { color: var(--color-outline); }
-/* Phones are sent to the store, so this page is read on a laptop: the words on the left line, three whole phones beside
-   them, each a step lower than the last. */
-:root:has(.get) { --content-max: 72rem; }
-.get { display: grid; gap: var(--space-block); }
-.get-words > .stores { margin-top: var(--space-thought); }
-.content .get section { margin-top: 0; }
-.shots { --dw: min(25vw, 13.25rem); display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2.4vw, 28px); padding-block: 8px 40px; }
-.shots .device:nth-child(2) { margin-top: calc(var(--dw) * 0.2); }
-.shots .device:nth-child(3) { margin-top: calc(var(--dw) * 0.4); }
-@media (min-width: 56.25rem) {
-  .get { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-block) clamp(24px, 4vw, 64px); padding-block: clamp(8px, 4svh, 48px); }
-  .get h1 { font-size: clamp(2.5rem, 4.2vw, 3.5rem); font-weight: 450; letter-spacing: -0.03em; }
-  .shots { --dw: min(14.2vw, 12.75rem); position: relative; isolation: isolate; }
-  .shots::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('../assets/story/articles/549.webp') left center / 50% 100% no-repeat, url('/home/platform.webp') right center / 50% 100% no-repeat; filter: blur(20px); opacity: 0.65; mask-image: radial-gradient(closest-side, var(--color-on-primary) 30%, transparent); }
-}
-.qr-laptop { display: none; margin-top: var(--space-thought); }
-/* The QR: dark modules on a light plate, as on the home page. Without these the SVG fills the column and draws nothing. */
-.qr-laptop { width: fit-content; padding: 6px; background: var(--color-on-surface); border-radius: 10px; line-height: 0; }
-.qr { display: block; width: 104px; height: 104px; shape-rendering: crispEdges; }
-.qr path { fill: none; stroke: var(--color-surface); stroke-width: 1; }
-@media (min-width: 56.25rem) { .qr-laptop { display: block; } }
 
-.legal { max-width: var(--space-measure); }
-.legal h2 { margin-top: var(--fluid-beat-gap); }
-.legal h1 + .quiet { margin-top: var(--space-word); }
+/* ---------- Legal and small pages ---------- */
+.legal { max-width: var(--space-measure); & h2 { margin-top: var(--gap-section); } & h1 + .quiet { margin-top: var(--space-word); } & h3 + p { margin-top: 0; } }
 .content .legal p + p, .content .prose + .prose { margin-top: var(--space-thought); }
-.legal h3 + p { margin-top: 0; }
 .legal h1 + .quiet + p, .legal h1 + p { margin-top: var(--space-block); }
-
-/* Reader */
-.article-title { margin-bottom: var(--space-word); }
-.content .article-meta { color: var(--color-on-surface-quiet); }
-.article-image { display: block; width: 100%; height: auto; max-height: 32svh; object-fit: cover; margin-top: var(--space-thought); border-radius: var(--radius-capture); background: var(--color-surface-raised); }
-.listen-card { margin-top: var(--space-thought); padding: 12px var(--space-thought) 14px; background: var(--color-surface-raised); border: 1px solid var(--color-outline); border-radius: var(--radius-card); }
-.article-audio { display: block; max-width: none; }
-.content .listen-card .disclosures { margin-top: var(--space-word); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }
-.listen-card > .disclosures:first-child { margin-top: 0; }
-.content .tap-hint { margin-top: var(--space-block); color: var(--color-on-surface); font-weight: 500; }
-.tap-hint + #reader { margin-top: var(--space-thought); }
-#reader { margin-top: var(--space-block); }
-#reader .en { margin: 2px 0 40px; max-width: var(--space-measure); }
-.content .en { max-width: var(--space-measure); color: var(--color-on-surface-quiet); }
-.content .reading + .en { margin-top: 2px; }
-.w { display: inline-block; min-height: 44px; padding: 0 0.1em; color: inherit; text-decoration: none; border-bottom: 1px solid var(--color-primary-deep); cursor: pointer; }
-.w:hover { border-bottom-color: var(--color-on-surface-quiet); }
-.w[data-on] { background: color-mix(in oklch, var(--color-on-surface) 10%, var(--color-surface)); border-bottom-color: var(--color-primary); }
-.w:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 0; }
-.reading.t:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.skip { position: absolute; left: -200vw; padding: var(--space-thought); background: var(--color-surface); }
-.skip:focus { position: fixed; left: var(--space-gutter); top: var(--space-gutter); z-index: 2; outline: 2px solid var(--color-primary); }
-#sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: var(--space-card-laptop); max-height: 70svh; margin: 0 0 0 auto; overflow: auto; padding: var(--space-thought) var(--space-thought) 0; color: var(--color-on-surface); background: var(--color-surface-raised); border: 1px solid var(--color-outline); border-radius: var(--radius-card) var(--radius-card) 0 0; }
-#sheet:focus, #se:focus { outline: 0; }
-/* On a laptop the card opens under the word it explains, not in the corner: the word marked data-on is the anchor.
-   It hangs from the word's right edge, as Arabic reads, and moves to the other side or above when it would not fit. */
-@media (min-width: 56.25rem) {
-  @supports (anchor-name: --a) {
-    #reader .w[data-on] { anchor-name: --word; }
-    #sheet {
-      position-anchor: --word; inset: auto; margin: 6px 0;
-      position-area: bottom span-left; position-try-fallbacks: bottom span-right, top span-left, top span-right;
-      width: var(--space-card-laptop); max-height: min(24rem, calc(50svh - 2rem));
-      border-radius: var(--radius-card);
-      box-shadow: 0 18px 48px color-mix(in oklch, var(--color-on-primary) 70%, transparent);
-    }
-  }
+.choice-buttons {
+  display: flex; gap: var(--space-word); margin-top: var(--space-thought);
+  & button { min-height: 48px; padding-inline: var(--space-store-inset); font: inherit; color: var(--color-primary); background: transparent; border: 1px solid var(--color-primary); border-radius: var(--radius-control); cursor: pointer; }
+  & [aria-pressed="true"] { color: var(--color-on-primary); background: var(--color-primary); }
 }
-.card-gloss { font-size: var(--type-gloss-size); font-weight: var(--type-gloss-weight); line-height: var(--type-gloss-line-height); }
-/* The card: meaning, its note, then the two things you can do with the word on one row, and Close apart from them. */
-#sheet:popover-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-word) var(--space-thought); }
-#se, #sn, #sc { flex: 0 0 100%; }
-#sn { margin-top: calc(-1 * var(--space-word) + 2px); max-width: var(--space-measure); }
-#sl { display: inline-flex; align-items: center; min-height: 44px; }
-#sa, #sc { display: block; min-height: 44px; padding: 0; font: inherit; color: var(--color-primary); text-align: left; background: none; border: 0; cursor: pointer; }
-/* Play is the card's one control, so it looks like one. The script hides it for the 4% of words with no audio. */
-#sa { display: inline-flex; align-items: center; gap: var(--space-word); padding-inline: 14px 18px; margin-top: var(--space-word); border: 1px solid var(--color-primary); border-radius: 999px; font-weight: 500; transition: background-color var(--duration-state) var(--ease); }
-#sa::before { content: ''; width: 0.75em; height: 0.85em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-#sa:hover { background: color-mix(in oklch, var(--color-primary) 14%, var(--color-surface-raised)); }
-#sa[hidden] { display: none; }
-#sa + #sl { margin-top: var(--space-word); }
-#sc { position: sticky; bottom: 0; margin-top: var(--space-word); border-top: 1px solid var(--color-outline); background: var(--color-surface-raised); }
-#sa:focus-visible, #sc:focus-visible, #sl:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-/* Word parts. One letter each, because the longest article must fit 12 KB brotli. The gate gives iOS below 26.2 one colour, by the reader script. */
-.a { color: var(--color-grammar-article); }
-.b { color: var(--color-grammar-conjunction); }
-.c { color: var(--color-grammar-possessive); }
-.d { color: var(--color-grammar-preposition); }
-.e { color: var(--color-grammar-plural); }
-.f { color: var(--color-grammar-interrogative); }
-.g { color: var(--color-grammar-particle); }
-.h { color: var(--color-grammar-subject-prefix); }
-.i { color: var(--color-grammar-demonstrative); }
-.j { color: var(--color-grammar-negation); }
-.k { color: var(--color-grammar-verb); }
-.l { color: var(--color-grammar-future); }
-.x { color: var(--color-grammar-accent); }
-
-@media (min-width: 56.25rem) {
-  .offer { padding-inline: var(--space-block); }
-}
-@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
-.choice-buttons { display: flex; gap: var(--space-word); margin-top: var(--space-thought); }
-.choice-buttons button { min-height: 48px; padding-inline: var(--space-store-inset); font: inherit; color: var(--color-primary); background: transparent; border: 1px solid var(--color-primary); border-radius: var(--radius-control); cursor: pointer; }
-.choice-buttons [aria-pressed="true"] { color: var(--color-on-primary); background: var(--color-primary); }
-.word-intro { margin-top: var(--space-word); }
-
-/* Content pages: the header and footer share the reading column's edges, so the page has one left line. */
-footer .footer-inner { max-width: var(--content-max); }
-@media (min-width: 56.25rem) { footer .footer-inner { padding-inline: var(--space-gutter); } }
-
-/* 404: the way on, said once and offered as a form. */
-.lost .search { margin-top: var(--space-block); }
+/* The header and footer share the column's edges, so the page has one left line. */
+footer .footer-inner { max-width: var(--content-max); margin-top: clamp(56px, 10svh, 88px); @media (width >= 56.25rem) { padding-inline: var(--space-gutter); } }
+/* Inside the offer's padding the two badges need 293px at the home page's short-screen size, so they stay on one row down to 375px with a scrollbar. */
+@media (width < 56.25rem) { .offer .badge img { height: 44px; &[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; } } }
+/* The reading line stays: it moves only as the reader scrolls. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; } .cards > li, #se:empty { animation: none !important; } }
 
 /* Print: a text or a word page on paper is the Arabic and its English, black on white. */
 @media print {
   :root { color-scheme: light; }
   html, body { background: none; color: CanvasText; }
-  .top, footer, .offer, audio, .article-audio, .sounds, .skip, .tap-hint, #sheet, .search, .letters, .view-count, .article-image { display: none !important; }
-  .content { max-width: none; padding: 0; }
+  .top, footer, .offer, audio, .pill, .skip, .reader-tools, .levels, .jump, #sheet, .search, .letters, .view-count, .cover, #reader::before { display: none !important; }
+  .content { max-width: none; padding: 0; & .article-title { padding-top: 0 !important; } }
   .content section { margin-top: 1.5rem; break-inside: avoid-page; }
   a { color: inherit; text-decoration: none; }
-  .w { border-bottom: 0; min-height: 0; }
-  #reader .en, .quiet, .lead, .word-en-tail, .meta, .meta * { color: CanvasText; }
-  .reading, #reader .en, .example { break-inside: avoid; }
-  [class*="part-"], .a, .b, .c, .d, .e, .f, .g, .h, .i, .j, .k, .l, .x { color: inherit; }
+  .en, .quiet, .lead, .meta, .meta *, .disclosures { color: CanvasText; }
+  .reading, .en { break-inside: avoid; }
 }
