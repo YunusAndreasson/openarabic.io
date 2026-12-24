@@ -32,7 +32,7 @@ const sizes = [['wide', draw(1)], ['narrow', draw(2)]] as const;
       <input type="range" min="0" max={track.seconds} step="0.01" value="0" aria-label="Position in the line" />
     </div>
     <span class="time" hidden></span>
-    <audio id="line-audio" controls preload="metadata" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
+    <audio id="line-audio" controls preload="none" src={lineAudio} aria-label="The line from Ibn al-Jawzī, read aloud in Arabic"></audio>
   </div>
   <p class="source">{line.scholar}, {line.work}</p>
 </div>

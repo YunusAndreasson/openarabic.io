@@ -12,7 +12,6 @@
   --gap: clamp(16px, 2vw, 24px);
   --section: clamp(64px, 12svh, 120px);
   --bar: 56px;
-  --band: color-mix(in oklch, var(--color-surface-raised) 60%, var(--color-surface));
   @media (width >= 56.25rem) { --bar: 64px; }
 }
 
@@ -65,20 +64,30 @@ main img { color: transparent; }
 
 /* ---------- Photographs ----------
    Behind a section. It fills the section and fades out, so it has no edge to be cut at. */
-.backdrop { position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none; & img { display: block; width: 100%; height: 100%; object-fit: cover; } }
+.backdrop {
+  position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none;
+  & img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* One tile of film grain over every photograph, at the window's own sharpness: it holds the set together and keeps the dark
+     gradients from banding. `--shade` darkens the side where words stand. */
+  &::after { content: ''; position: absolute; inset: 0; background: url('/home/grain.webp') 0 0 / var(--grain, 192px), var(--shade, none); }
+  @media (resolution >= 2dppx) { --grain: 128px; }
+}
 
 /* ---------- The first screen ---------- */
 .hero {
   /* Only sideways: the phone's shadow falls on into the next section. */
   position: relative; isolation: isolate; overflow-x: clip;
   /* The bar's words stand on this while the bar is clear. */
-  &::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--bar) * 2.2); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 72%, transparent), transparent); }
-  & .backdrop { bottom: auto; height: calc(var(--bar) + clamp(185px, min(91vw, 46svh), 460px)); mask-image: linear-gradient(to bottom, var(--color-on-primary) 45%, color-mix(in oklch, var(--color-on-primary) 32%, transparent) 65%, transparent 95%); }
-  & .backdrop img { object-position: 50% calc(53% - min(9vw, 4svh)); }
+  &::before { content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--bar) * 2.4); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 84%, transparent) 10%, color-mix(in oklch, var(--color-surface) 60%, transparent) 40%, color-mix(in oklch, var(--color-surface) 18%, transparent) 74%, transparent); }
+  /* The reader stands on the words: his feet are 70% down the picture, which is moved up until they are just above the headline. */
+  --words-at: calc(var(--bar) + clamp(110px, min(56vw, 100svh - 29rem), 290px));
+  --height: calc(var(--bar) + clamp(185px, min(91vw, 46svh), 460px));
+  & .backdrop { --shade: linear-gradient(to bottom, transparent 70%, color-mix(in oklch, var(--color-surface) 58%, transparent) 75%, color-mix(in oklch, var(--color-surface) 78%, transparent) 84%); top: min(0px, var(--words-at) - 14px - 0.7 * var(--height)); bottom: auto; height: var(--height); mask-image: linear-gradient(to bottom, var(--color-on-primary) 70%, transparent 99%); }
+  & .backdrop img { object-position: 50% 100%; }
 }
 /* On a layer of its own: Safari's engine paints a picture that moves with the scroll over plain text in front of it, and the
    whole first screen went dark. */
-.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: calc(var(--bar) + clamp(110px, min(56vw, 100svh - 29rem), 290px)) 56px; }
+.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 56px; }
 .hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 550; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
 .intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; & span { white-space: nowrap; } }
 .lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
@@ -93,9 +102,6 @@ main img { color: transparent; }
 .badge { border-radius: 8px; transition: opacity var(--duration-state) var(--ease), scale var(--duration-state) var(--spring); &:active { scale: 0.97; } }
 .hero-art {
   --dw: min(65vw, 17rem); position: relative; isolation: isolate; display: flex; justify-content: center; align-items: flex-start;
-  /* The screen's light on the air around the phone. */
-  /* The glow reaches over the link above it, so it never takes a tap. */
-  &::before { content: ''; position: absolute; z-index: -1; pointer-events: none; top: -14%; width: calc(2.1 * var(--dw)); aspect-ratio: 1; background: radial-gradient(closest-side, color-mix(in oklch, var(--color-primary) 24%, transparent), transparent); }
 }
 
 /* ---------- Shared by the features ---------- */
@@ -108,7 +114,7 @@ main img { color: transparent; }
 .sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
 .sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; }
 .source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
-.feature-art { --dw: min(60vw, 16rem); display: flex; justify-content: center; padding-block: 12px 28px; }
+.feature-art { --dw: min(60vw, 16rem); display: flex; align-items: start; justify-content: center; padding-block: 12px 28px; }
 .notes { display: grid; margin: 0; padding: 0; list-style: none; & li { padding-block: 16px; border-top: 1px solid var(--edge); } }
 .caption {
   & h3 { font-size: 1.125rem; font-weight: 550; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; }
@@ -177,13 +183,14 @@ main img { color: transparent; }
   @media (width < 56.25rem) { & > svg { display: none; } }
 }
 
-/* ---------- Remember ----------
-   The band rises out of the page and sinks back into it. */
+/* ---------- Remember and Listen ----------
+   Each opens on its photograph, with nothing over the people in it. The words and the phones come after, over its dark floor. */
+:is(.remember, .listen) {
+  position: relative; isolation: isolate; overflow: clip; padding-top: min(84vw, 33rem);
+  & .backdrop { bottom: auto; height: min(94vw, 37rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+}
 .remember {
-  position: relative; isolation: isolate; overflow: clip; margin-top: calc(var(--section) * 0.3); padding-block: var(--section) calc(var(--section) * 0.7);
-  background: linear-gradient(to bottom, transparent, var(--band) 22% 78%, transparent);
-  & .backdrop { opacity: 0.68; mask: radial-gradient(ellipse 90% 39% at 50% 70%, var(--color-on-primary), transparent); }
-  & .backdrop img { object-position: right center; }
+  margin-top: calc(var(--section) * 0.3); padding-bottom: calc(var(--section) * 0.7);
   & .notes { margin-top: 24px; }
 }
 .example-note { padding-top: 14px; border-top: 1px solid var(--edge); color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
@@ -191,23 +198,15 @@ main img { color: transparent; }
 .overlap-front { --dw: var(--ow); z-index: 1; }
 .overlap .overlap-back { --dw: calc(var(--ow) * 0.86); margin: calc(var(--ow) * 0.3) 0 0 calc(var(--ow) * -0.14); }
 
-/* ---------- Listen ----------
-   The station in the player's cover continues behind the controls. */
-.listen {
-  position: relative; isolation: isolate; overflow: clip; padding-bottom: clamp(32px, 6svh, 64px);
-  & .backdrop { top: auto; height: min(158vw, 41rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 24% 58%, transparent 96%); }
-  & .backdrop img { filter: saturate(0.74) brightness(0.72); }
-}
+.listen { padding-bottom: clamp(32px, 6svh, 64px); }
 .listen-side { display: grid; gap: 20px; }
 
 /* ---------- The close ---------- */
 .closing {
   position: relative; isolation: isolate; overflow: clip;
-  /* The reader and the sky stay clear; the words begin on the dark walkway. */
-  & .backdrop { height: min(152vw, 50rem, 150svh); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 16% 58%, transparent 92%); }
-  & .backdrop img { object-position: 50% 50%; }
+  & .backdrop { bottom: auto; height: min(104vw, 42rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 80%, transparent); }
 }
-.closing-words { padding-block: min(120vw, 39rem, 116svh) 40px; }
+.closing-words { padding-block: min(98vw, 39.5rem) 40px; }
 .closing-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 20px; & .stores { flex: none; } }
 .stores { display: flex; flex-wrap: wrap; gap: var(--space-store-gap); }
 .qr-plate { display: none; padding: 8px; background: var(--color-on-surface); border-radius: calc(12px * var(--smooth)); corner-shape: squircle; line-height: 0; }
@@ -216,17 +215,17 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
 
 /* ---------- Between a phone and a laptop ---------- */
 @media (width < 56.25rem) and (aspect-ratio >= 4/7) {
-  /* Keep the umbrella and the spires together in a shallow banner. */
-  .hero .backdrop { height: calc(var(--bar) + min(63vw, 38svh, 26rem)); & img { object-position: 70% 22%; } }
-  .hero-inner { padding-top: calc(var(--bar) + min(43vw, 34svh, 18rem)); }
+  /* A shallower banner: the reader and the floor in front of him. */
+  .hero { --words-at: calc(var(--bar) + min(43vw, 34svh, 18rem)); --height: calc(var(--bar) + min(63vw, 38svh, 26rem)); & .backdrop img { object-position: 50% 80%; } }
 }
 
-/* A phone on its side: the wide picture, with the words beside the shop. */
+/* A phone on its side: the wide frame, with the closing words on its dark wall. */
 @media (width < 56.25rem) and (orientation: landscape) {
+  .hero .backdrop { mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent); & img { object-position: 50% 74%; } }
+  :is(.remember, .listen) { padding-top: 50vw; & .backdrop { height: 56.25vw; } }
   .closing {
-    & .backdrop { height: 100%; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 16% 84%, transparent); }
-    & .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 70%, transparent) 26% 42%, transparent 58%); }
-    & .backdrop img { object-position: 50% 36%; }
+    & .backdrop { height: 100%; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 84%, transparent); }
+    & .backdrop img { object-position: 50% 70%; }
     & :is(h2, .closing-offer, .offer-note) { max-width: 43%; }
   }
   .closing-words { display: grid; align-content: center; min-height: 58vw; padding-block: 48px; }
@@ -236,34 +235,29 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
 @media (width >= 56.25rem) {
   .footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gap); & .footer-brand { margin-top: -6px; } }
 
-  /* The wide frame fills the first screen; its left half is dark, and the words stand there. */
+  /* A photograph is shown whole, at the window's own width. In the first one the reader stands on the words: --words is the
+     room they take at the foot of the window, and the picture is moved up until his feet are just above it. */
   .hero {
-    & .backdrop { bottom: 0; height: auto; mask-image: linear-gradient(to bottom, var(--color-on-primary) 62%, transparent); }
-    /* Keep the towers just left of the phone as the window grows beyond the grid. */
-    & .backdrop img { width: min(100%, 96rem); margin-inline: auto; object-position: 74% 16%; transform: translateX(-15%); mask-image: linear-gradient(to right, transparent, var(--color-on-primary) 40% 84%, transparent 99.5%); }
-    /* The photograph ends behind the phone. Its reflection, out of focus, carries the sky on to the window's edge. */
-    & .backdrop::before {
-      content: ''; position: absolute; inset: 0 auto 0 calc(50% + min(100%, 96rem) * 0.35 - 15rem); width: min(100%, 96rem); scale: -1 1;
-      background: image-set(url('/home/crossing.avif') type('image/avif'), url('/home/crossing.webp') type('image/webp')) 74% 16% / cover; filter: blur(32px); opacity: 0.66;
-      mask-image: linear-gradient(to left, transparent, var(--color-on-primary) 16%, transparent 46%);
+    --words: 26.5rem; --feet: min(41.9vw, 100svh - var(--words));
+    & .backdrop {
+      top: calc(var(--feet) - 41.9vw); height: 56.25vw; mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent);
+      /* The sun stops at his feet, so the headline never stands on lit floor. */
+      --shade: linear-gradient(to bottom, transparent 74.6%, color-mix(in oklch, var(--color-surface) 56%, transparent) calc(74.6% + 26px), color-mix(in oklch, var(--color-surface) 70%, transparent) 79%, color-mix(in oklch, var(--color-surface) 80%, transparent) 86%);
     }
-    & h1 { font-size: clamp(2.625rem, 4.95vw, 4.25rem); }
+    & h1 { font-size: clamp(2.625rem, 4.95vw, 4.5rem); }
   }
-  :is(.hero, .listen, .closing) .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 88%, transparent) 38%, color-mix(in oklch, var(--color-surface) 72%, transparent) 47%, transparent 61%); }
-  .hero-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; min-height: min(100svh, 62rem); padding-block: calc(var(--bar) + 48px) 56px; }
-  .hero-words { grid-column: 1 / span 6; }
+  .hero-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; min-height: calc(var(--feet) + var(--words)); padding-block: calc(var(--bar) + 24px) 36px; }
+  .hero-words { grid-column: 1 / span 8; display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; & > * { grid-column: 1 / -1; } & .stores { grid-column: 1; } & .hero-try { grid-area: 4 / 2; margin-top: clamp(16px, 3svh, 28px); } }
   .hero-art {
-    --dw: clamp(13rem, min(24vw, (100svh - var(--bar) - 116px) * 0.45), 20rem); grid-column: 9 / -1;
+    --dw: clamp(13rem, min(24vw, (100svh - var(--bar) - 116px) * 0.45), 20rem); grid-area: 1 / 9 / auto / -1; align-self: center;
   }
   .intro { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); }
-  .lede { font-size: 1.0625rem; }
+  .lede { max-width: none; font-size: 1.0625rem; }
 
   /* Read: the claim in the middle, the line and the tapped word side by side, the notes in a row under them. */
   .read {
     & > h2 { max-width: 15em; margin-inline: auto; text-align: center; }
     & .shelf { --dw: clamp(14rem, min(25vw, (100svh - var(--bar) - 150px) * 0.45), 21rem); gap: clamp(32px, 5vw, 80px); padding: 24px 0 72px; }
-    /* Diffuse the same cover behind the two views of the passage. */
-    & .shelf::before { content: ''; position: absolute; pointer-events: none; inset: 4% 0; z-index: -1; background: url('../assets/story/articles/549.webp') center / cover; opacity: 0.4; filter: blur(48px); mask-image: radial-gradient(closest-side, var(--color-on-primary) 22%, transparent); }
   }
   .low { margin-top: clamp(40px, 6vw, 88px); }
   .notes li { padding-block: 20px; }
@@ -282,36 +276,34 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   .start-card a { padding: 20px 24px; }
   .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
 
+  /* Remember and Listen: the photograph whole, then the phones rise over its dark right side and the words stand on its floor. */
+  :is(.remember, .listen) {
+    padding-top: 0;
+    & .backdrop { height: 56.25vw; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+  }
+  /* The floor in front of the table falls into shade, and the words stand there. */
+  .remember .backdrop { --shade: linear-gradient(to bottom, transparent 62%, color-mix(in oklch, var(--color-surface) 62%, transparent) 78%); }
   /* Remember: words on the left, the overlapping pair on the right. */
-  .remember .backdrop { opacity: 0.8; mask: radial-gradient(ellipse 54% 80% at 80% 50%, var(--color-on-primary) 30%, transparent) intersect, linear-gradient(to bottom, transparent, var(--color-on-primary) 26% 74%, transparent); }
-  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
-  .split-words { grid-column: 1 / span 5; }
+  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; padding-top: 29vw; }
+  .split-words { grid-column: 1 / span 5; padding-top: 16.5vw; }
   .overlap { --ow: min(23vw, 20rem); grid-column: 7 / -1; justify-content: flex-end; padding-block: 0; }
 
-  /* Listen: the player and its phone, beside the platform. */
-  .listen {
-    padding-top: calc(var(--section) + 24px);
-    & .backdrop { inset: 0; height: auto; }
-    /* Centre the platform's vanishing point behind the phone in the last four columns. */
-    & .backdrop img { position: relative; left: calc(50% + min(30vw, 24rem)); transform: translateX(-50%); width: max(75%, 60rem); max-width: none; mask-image: linear-gradient(to right, transparent, var(--color-on-primary) 36%); }
-    & .backdrop::after { background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 91%, transparent) 47%, transparent 78%); }
-    & .notes li { border-top-color: var(--edge-strong); }
-  }
+  /* Listen: the player under the circle, its phone beside both. */
+  .listen .notes li { border-top-color: var(--edge-strong); }
   .feature-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap); row-gap: 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(11vw, 1fr) auto auto; column-gap: var(--gap); row-gap: 0; padding-top: 26.5vw;
     & > h2 { grid-area: 2 / 1 / 3 / span 7; }
     & > .listen-side { grid-area: 3 / 1 / 4 / span 7; margin-top: 28px; }
-    & > .feature-art { --dw: min(22vw, 19rem); grid-area: 1 / 9 / -1 / -1; padding: 24px 0 40px; }
+    & > .feature-art { --dw: min(22vw, 19rem); grid-area: 1 / 9 / -1 / -1; padding: 0; }
   }
 
-  /* The words stand in the dark under the beam, with the towers and the lit shop beside them. */
+  /* The words stand on the dark wall, beside the open door. */
   .closing {
-    & .backdrop { height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 18% 84%, transparent); }
-    & .backdrop::after { background: linear-gradient(90deg, var(--color-surface), color-mix(in oklch, var(--color-surface) 74%, transparent) 26% 43%, transparent 60%); }
-    & .backdrop img { object-position: 50% 36%; }
+    & .backdrop { bottom: 0; height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 86%, transparent); }
+    & .backdrop img { object-position: 50% 70%; }
     & h2 { max-width: 13ch; font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
   }
-  .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(36rem, 54vw, min(100svh, 72rem)); padding-block: 96px; }
+  .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(36rem, 56.25vw, max(100svh, 44rem)); padding-block: 96px 20vw; }
   .qr-plate { display: block; }
 }
 
@@ -319,10 +311,11 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
    Tighten the first screen so the whole offer still fits. */
 @media (width < 56.25rem) and (height <= 600px) {
   .hero {
-    & .backdrop { height: calc(var(--bar) + 160px); & img { object-position: 70% 31%; } }
+    --words-at: calc(var(--bar) + min(33vw, 8rem)); --height: calc(var(--bar) + 160px);
+    & .backdrop img { @media (orientation: landscape) { object-position: 50% 76%; } }
     & .stores { margin-top: 12px; }
   }
-  .hero-inner { gap: 20px; padding-block: calc(var(--bar) + min(33vw, 8rem)) 20px; }
+  .hero-inner { gap: 20px; padding-block: var(--words-at) 20px; }
   .intro { margin-top: 10px; font-size: 1rem; }
   .lede { font-size: 0.9375rem; }
   .badge img { height: 44px; &[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; } }
@@ -343,10 +336,10 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     @keyframes rise { from { opacity: 0; translate: 0 36px; } }
     .reveal { animation: rise var(--home-ease) both; animation-timeline: view(); animation-range: entry 0px entry 260px; }
     /* A photograph moves a little less than the page in front of it. */
-    @keyframes deep { from { translate: 0 -5%; } to { translate: 0 5%; } }
-    :is(.remember, .listen, .closing) .backdrop img { scale: 1.1; animation: deep linear both; animation-timeline: view(); }
-    @keyframes sink { to { translate: 0 9%; } }
-    .hero .backdrop img, .hero .backdrop::before { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    @keyframes deep { from { translate: 0 -3%; } to { translate: 0 3%; } }
+    :is(.remember, .listen, .closing) .backdrop img { scale: 1.06; animation: deep linear both; animation-timeline: view(); }
+    @keyframes sink { to { translate: 0 4%; } }
+    .hero .backdrop img { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
 
     @media (width < 56.25rem) { .wall-card { --back: 1; animation: aside linear both; animation-timeline: view(inline); } }
     @media (width < 37.5rem) { .slide .device { animation: aside linear both; animation-timeline: view(inline); } }

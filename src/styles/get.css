@@ -11,8 +11,14 @@
 @media (width >= 56.25rem) {
   .get { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-block) clamp(24px, 4vw, 64px); padding-block: clamp(8px, 4svh, 48px); }
   .content .get h1 { font-size: clamp(2.5rem, 4.2vw, 3.5rem); font-weight: 450; letter-spacing: -0.03em; }
-  .shots { --dw: min(14.2vw, 12.75rem); position: relative; isolation: isolate; }
-  .shots::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('../assets/story/articles/549.webp') left center / 50% 100% no-repeat, url('/home/platform.webp') right center / 50% 100% no-repeat; filter: blur(20px); opacity: 0.65; mask-image: radial-gradient(closest-side, var(--color-on-primary) 30%, transparent); }
+  .shots { --dw: min(14.2vw, 12.75rem); }
+  /* The shaded end of the first screen's wall of books, from edge to edge behind the phones. */
+  .get { position: relative; isolation: isolate; }
+  .get::before {
+    content: ''; position: absolute; z-index: -1; inset: -7rem calc(50% - 50vw) -3rem; pointer-events: none;
+    background: image-set(url('/home/wall.avif') type('image/avif'), url('/home/wall.webp') type('image/webp')) 100% 62% / cover;
+    mask: linear-gradient(to right, transparent 34%, var(--color-on-primary) 78%) intersect, linear-gradient(to bottom, transparent, var(--color-on-primary) 26% 62%, transparent 96%);
+  }
 }
 /* The QR: dark modules on a light plate, as on the home page. Without these the SVG fills the column and draws nothing. */
 .qr-laptop { display: none; width: fit-content; margin-top: var(--space-thought); padding: 6px; background: var(--color-on-surface); border-radius: 10px; line-height: 0; @media (width >= 56.25rem) { display: block; } }

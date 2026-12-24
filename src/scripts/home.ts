@@ -30,6 +30,13 @@ if ('commandForElement' in HTMLButtonElement.prototype) {
   const range = player.querySelector('input')!;
   const time = player.querySelector<HTMLElement>('.time')!;
   const length = Number(range.max);
+  // The recording is as heavy as the first photograph, so it waits until the player is a screen away.
+  const near = new IntersectionObserver((seen) => {
+    if (!seen.some((entry) => entry.isIntersecting)) return;
+    audio.preload = 'metadata';
+    near.disconnect();
+  }, { rootMargin: '100%' });
+  near.observe(player);
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
   // `--t` is the second being heard. One animation runs it beside the sound, so the bars and the words need no frame loop.
   const hand = player.animate({ '--t': ['0', String(length)] }, { duration: length * 1000, fill: 'both' });

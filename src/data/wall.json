@@ -1,51 +1,51 @@
 {
- "source": "Published articles from snapshot 46f97c0d, 2026-12-22. Stored covers cropped to 3:2 for the homepage.",
+ "source": "Published articles from snapshot 4a82850f, 2026-12-24. Stored covers cropped to 3:2 for the homepage, chosen in the amber and stone of its photographs.",
  "articles": [
   {
-   "id": 515,
-   "title": "Honoring Parents",
+   "id": 517,
+   "title": "How the Companions Preserved Hadith",
    "scholar": "Ibn al-Jawzī",
-   "summary": "Filial duty requires honoring parents and maintaining kinship, acknowledging parental sacrifices that can never be fully repaid."
+   "summary": "The companions sought the Prophet's ﷺ guidance on law and meaning, faithfully transmitted his teachings, and later scholars compiled them into written collections."
   },
   {
-   "id": 297,
-   "title": "Worship God Alone",
+   "id": 303,
+   "title": "When Hidden Deeds Are Shown",
    "scholar": "Ibn Taymiyyah"
   },
   {
-   "id": 281,
-   "title": "Seeds and Streams of Deeds",
-   "scholar": "Ibn al-Qayyim"
+   "id": 346,
+   "title": "Easing a Believer's Hardship",
+   "scholar": "an-Nawawī"
   },
   {
-   "id": 385,
-   "title": "Witnesses to God's Word",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 549,
-   "title": "Patience and God's Help",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 507,
-   "title": "Finding the Prophet's Way",
+   "id": 428,
+   "title": "Stories That Soften the Heart",
    "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 416,
-   "title": "While You Still Can",
+   "id": 437,
+   "title": "Gaps in a Collection of Pious Lives",
    "scholar": "Ibn al-Jawzī"
   },
   {
-   "id": 512,
-   "title": "Mothers and the Companions",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 333,
-   "title": "Stages of the Seeker",
+   "id": 551,
+   "title": "The Bridge to Paradise",
    "scholar": "Ibn al-Qayyim"
+  },
+  {
+   "id": 522,
+   "title": "Trapped and Delivered",
+   "scholar": "al-Bukhārī"
+  },
+  {
+   "id": 345,
+   "title": "Brotherhood in Islam",
+   "scholar": "an-Nawawī"
+  },
+  {
+   "id": 536,
+   "title": "Generosity to the Poor",
+   "scholar": "al-Bukhārī"
   }
  ]
 }

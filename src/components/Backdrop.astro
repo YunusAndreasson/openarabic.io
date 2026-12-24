@@ -1,29 +1,19 @@
 ---
-// A city photograph behind a section, from edge to edge of the window and fading into the page, so it has no frame and no
-// cut edge. It is scenery, not information: empty alt. `tall` names the upright frame a narrow screen gets instead; with
-// `turns`, a phone on its side gets the wide frame back.
+// A photograph behind a section, from edge to edge of the window and fading into the page, so it has no frame and no cut
+// edge. It is scenery, not information: empty alt. Each has three files, made by scripts/photographs.mjs: the frame, the
+// same at twice the size for a dense screen, and `-tall`, a closer cut round the people for a phone held upright.
 interface Props {
   name: string;
-  tall?: string;
-  compact?: string;
-  turns?: boolean;
   eager?: boolean;
-  width?: number;
-  height?: number;
-  tallWidth?: number;
-  tallHeight?: number;
 }
-const { name, tall, compact, turns = false, eager = false, width = 1672, height = 941, tallWidth = 941, tallHeight = 1672 } = Astro.props;
-const narrow = '(max-width: 56.24rem)';
-const upright = turns ? narrow + ' and (orientation: portrait)' : narrow;
-const short = narrow + ' and (min-aspect-ratio: 4/7)';
+const { name, eager = false } = Astro.props;
+const upright = '(max-width: 56.24rem) and (orientation: portrait)';
+const wide = (type: string) => `/home/${name}.${type} 1600w, /home/${name}-large.${type} 3100w`;
 ---
 
 <picture class="backdrop">
-  {compact && <source type="image/avif" media={short} srcset={`/home/${compact}.avif`} width="960" height="540" />}
-  {compact && <source type="image/webp" media={short} srcset={`/home/${compact}.webp`} width="960" height="540" />}
-  {tall && <source type="image/avif" media={upright} srcset={`/home/${tall}.avif`} width={tallWidth} height={tallHeight} />}
-  {tall && <source type="image/webp" media={upright} srcset={`/home/${tall}.webp`} width={tallWidth} height={tallHeight} />}
-  <source type="image/avif" srcset={`/home/${name}.avif`} width={width} height={height} />
-  <img src={`/home/${name}.webp`} width={width} height={height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+  <source type="image/avif" media={upright} srcset={`/home/${name}-tall.avif`} />
+  <source type="image/webp" media={upright} srcset={`/home/${name}-tall.webp`} />
+  <source type="image/avif" srcset={wide('avif')} sizes="100vw" />
+  <img src={`/home/${name}.webp`} srcset={wide('webp')} sizes="100vw" width="1600" height="900" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
 </picture>
