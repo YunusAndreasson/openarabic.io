@@ -4,7 +4,7 @@
 .payoff > * { max-width: 72rem; margin-inline: auto; }
 .payoff-title { display: grid; }
 .payoff-title > span { grid-area: 1 / 1; align-self: center; }
-.demo-hint { margin-top: 10px; font-size: 1.0625rem; line-height: 1.45; text-wrap: balance; }
+.demo-hint { margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.45; text-wrap: balance; }
 
 /* The line stands on the page itself, like a title card. */
 .passage { margin-block: clamp(20px, 4svh, 36px); }
@@ -60,7 +60,7 @@
   /* The app's grab handle. */
   &::before { content: ''; position: absolute; inset: 8px 50% auto; width: 36px; height: 4px; translate: -50%; border-radius: 4px; background: color-mix(in oklch, var(--color-on-surface) 26%, transparent); }
 }
-.card-gloss { font-size: 1.5rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; & span { color: var(--part, inherit); } }
+.card-gloss { font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; & span { color: var(--part, inherit); } }
 .card-note { margin-top: 6px; color: var(--color-on-surface-quiet); text-wrap: pretty; }
 /* The word the section asks for. */
 .tick {

@@ -26,18 +26,18 @@ main img { color: transparent; }
 .quiet-arrow, .scholar > svg { transition: translate var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease); }
 
 /* ---------- The bar ----------
-   Clear over the first photograph, glass once the page moves. A headless Firefox screenshot shows no blur; the browser does. */
+   Clear over the first photograph, then the page's own black: a heading passing under it must not show through its words. */
 .bar {
   position: sticky; top: 0; z-index: 4; height: var(--bar); margin-bottom: calc(-1 * var(--bar));
-  &::before { content: ''; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--edge); background: color-mix(in oklch, var(--color-surface) 76%, transparent); backdrop-filter: blur(20px) saturate(1.7); }
+  &::before { content: ''; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--edge); background: var(--color-surface); }
 }
 @keyframes settle { from { opacity: 0; } }
 @supports (animation-timeline: scroll()) { .bar::before { animation: settle linear both; animation-timeline: scroll(root); animation-range: 8px 104px; } }
 .bar-inner { display: flex; align-items: center; gap: 16px; height: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1rem; font-weight: 500; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
 .bar-nav, .bar .bar-dev { display: none; }
 @media (width >= 56.25rem) { .bar-nav { display: block; } .bar .bar-dev { display: inline-flex; } }
-.bar-nav a, .bar-dev { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 10px; color: color-mix(in oklch, var(--color-on-surface) calc(78% + 22% * var(--here)), transparent); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease); }
+.bar-nav a, .bar-dev { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 10px; color: color-mix(in oklch, var(--color-on-surface) calc(78% + 22% * var(--here)), transparent); font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease); }
 .bar-nav a:hover, .bar-dev:hover { color: var(--color-on-surface); }
 /* One pill, behind the section being read or the link pointed at. It is anchored to whichever holds the name --nav: the
    scroll gives it to a link while its section crosses the middle of the window, and a pointer takes it over. */
@@ -88,7 +88,7 @@ main img { color: transparent; }
 /* On a layer of its own: Safari's engine paints a picture that moves with the scroll over plain text in front of it, and the
    whole first screen went dark. */
 .hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 56px; }
-.hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 550; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
+.hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
 .intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; & span { white-space: nowrap; } }
 .lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 .hero .stores { margin-top: clamp(16px, 3svh, 28px); }
@@ -112,15 +112,15 @@ main img { color: transparent; }
 .feature h2 { font-size: clamp(1.875rem, 3.7vw, 3.125rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
 :is(.sec-head h2, .payoff-title, .closing h2) { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
-.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; }
+.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
 .source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
 .feature-art { --dw: min(60vw, 16rem); display: flex; align-items: start; justify-content: center; padding-block: 12px 28px; }
 .notes { display: grid; margin: 0; padding: 0; list-style: none; & li { padding-block: 16px; border-top: 1px solid var(--edge); } }
 .caption {
-  & h3 { font-size: 1.125rem; font-weight: 550; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; }
-  & p { margin-top: 4px; color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+  & h3 { font-size: 1.125rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; text-wrap: balance; }
+  & p { margin-top: 4px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.5; text-wrap: balance; }
   /* A sentence that is all heading: its point in ink, the rest quiet. */
-  & h3:has(b) { color: var(--color-on-surface-quiet); font-weight: 450; & b { color: var(--color-on-surface); font-weight: 550; } }
+  & h3:has(b) { color: var(--color-on-surface-quiet); font-weight: 400; & b { color: var(--color-on-surface); font-weight: 500; } }
 }
 /* The colours the app gives these two parts, in the capture above the note. */
 .part-and { color: var(--color-grammar-conjunction); }
@@ -154,32 +154,31 @@ main img { color: transparent; }
     &::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge); border-radius: inherit; corner-shape: inherit; transition: border-color var(--duration-state) var(--ease); }
   }
   & img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: scale 0.7s var(--home-ease); }
-  & h3 { margin-top: 14px; font-size: 1rem; font-weight: 550; line-height: 1.3; letter-spacing: -0.012em; }
+  & h3 { margin-top: 14px; font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
   & h3 a { color: inherit; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color var(--duration-state) var(--ease); &::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--color-primary); outline-offset: 5px; } } }
   & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
   & .wall-summary { display: none; }
   @media (hover: hover) { &:hover { & img { scale: 1.035; } & picture::after { border-color: var(--edge-strong); } & h3 a { text-decoration-color: currentColor; } } }
 }
-.start-title { margin-top: clamp(48px, 8svh, 80px); font-size: 1.375rem; font-weight: 550; letter-spacing: -0.02em; scroll-margin-top: 24px; }
-/* Four texts in one surface, divided by hairlines. */
-.start-list { display: grid; gap: 1px; margin: 18px 0 0; padding: 0; overflow: clip; border: 1px solid var(--edge); border-radius: calc(var(--radius-card) * var(--smooth)); corner-shape: squircle; background: var(--edge); list-style: none; }
-.start-card { background: var(--color-surface); }
+.start-title { margin-top: clamp(56px, 9svh, 88px); font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.024em; scroll-margin-top: 24px; }
+/* Both lists under the pictures are an index, as the app sets its topics: a name, a quiet line, a hairline over each. */
+.start-list, .scholar-list { display: grid; column-gap: var(--gap); margin: 16px 0 0; padding: 0; list-style: none; }
+.start-card, .scholar { border-top: 1px solid var(--edge); transition: border-color var(--duration-state) var(--ease); @media (hover: hover) { &:hover { border-color: var(--color-primary-deep); } } }
 .start-card a {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; height: 100%; padding: 16px 18px; background: var(--color-surface-raised); color: var(--color-on-surface); text-decoration: none; transition: background-color var(--duration-state) var(--ease);
-  & svg { grid-area: 1 / 2 / span 2; color: var(--color-primary); transition: translate var(--duration-lift) var(--spring); }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; border-radius: var(--radius-card); }
-  @media (hover: hover) { &:hover { background: var(--color-surface-lifted); & svg { translate: 4px; } } }
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; height: 100%; padding-block: 16px; color: var(--color-on-surface); text-decoration: none;
+  & svg { grid-area: 1 / 2 / span 2; margin-right: 4px; color: var(--color-on-surface-quiet); transition: translate var(--duration-lift) var(--spring), color var(--duration-state) var(--ease); }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; }
+  @media (hover: hover) { &:hover svg { translate: 4px; color: var(--color-primary); } }
 }
-.start-card-title { font-size: 1.0625rem; font-weight: 550; line-height: 1.3; letter-spacing: -0.012em; }
+.start-card-title, .scholar h4 { font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
 .start-card-length { grid-column: 1; margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
-.scholar-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); margin: 18px 0 0; padding: 0; list-style: none; }
+.scholar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .scholar {
-  position: relative; padding-block: 16px 20px; border-top: 1px solid var(--color-outline); transition: border-color var(--duration-state) var(--ease);
-  & h4 { font-size: clamp(1.125rem, 1.9vw, 1.5rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.022em; }
+  position: relative; padding-block: 16px 20px;
   & h4 a { color: var(--color-on-surface); text-decoration: none; &::after { content: ''; position: absolute; inset: 0; } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; } } }
-  & p { margin-top: 6px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
-  & > svg { position: absolute; top: 21px; right: 4px; color: var(--color-primary); opacity: 0; translate: -8px; }
-  @media (hover: hover) { &:hover { border-color: var(--color-primary); & > svg { opacity: 1; translate: 0; } } }
+  & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
+  & > svg { position: absolute; top: 18px; right: 4px; color: var(--color-primary); opacity: 0; translate: -8px; }
+  @media (hover: hover) { &:hover > svg { opacity: 1; translate: 0; } }
   @media (width < 56.25rem) { & > svg { display: none; } }
 }
 
@@ -252,17 +251,17 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     --dw: clamp(13rem, min(24vw, (100svh - var(--bar) - 116px) * 0.45), 20rem); grid-area: 1 / 9 / auto / -1; align-self: center;
   }
   .intro { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); }
-  .lede { max-width: none; font-size: 1.0625rem; }
+  .lede { max-width: none; }
 
-  /* Read: the claim in the middle, the line and the tapped word side by side, the notes in a row under them. */
-  .read {
-    & > h2 { max-width: 15em; margin-inline: auto; text-align: center; }
-    & .shelf { --dw: clamp(14rem, min(25vw, (100svh - var(--bar) - 150px) * 0.45), 21rem); gap: clamp(32px, 5vw, 80px); padding: 24px 0 72px; }
+  /* Read: the claim and its notes on the page's left line, beside the line and the tapped word they explain. */
+  .feature.read {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap);
+    & > h2 { grid-area: 2 / 1 / auto / span 5; }
+    & > .notes { grid-area: 3 / 1 / auto / span 5; margin-top: 28px; }
+    & .shelf { --dw: clamp(11.5rem, min(18.5vw, (100svh - var(--bar) - 150px) * 0.45), 17rem); grid-area: 1 / 6 / -1 / -1; justify-content: flex-end; gap: clamp(20px, 2.4vw, 32px); margin-top: 0; padding: 24px 0 72px; }
   }
   .low { margin-top: clamp(40px, 6vw, 88px); }
   .notes li { padding-block: 20px; }
-  .notes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); & h3 { max-width: 20em; } }
-  .caption h3 { font-size: 1.1875rem; }
 
   .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--gap); padding-inline: 0; }
   /* The lead takes two columns and two rows, so its picture is shown at twice the size of the four beside it. */
@@ -273,8 +272,7 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & .wall-summary { display: block; max-width: 34em; margin-top: 10px; line-height: 1.5; text-wrap: pretty; }
   }
   .start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .start-card a { padding: 20px 24px; }
-  .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; }
 
   /* Remember and Listen: the photograph whole, then the phones rise over its dark right side and the words stand on its floor. */
   :is(.remember, .listen) {
@@ -289,7 +287,6 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   .overlap { --ow: min(23vw, 20rem); grid-column: 7 / -1; justify-content: flex-end; padding-block: 0; }
 
   /* Listen: the player under the circle, its phone beside both. */
-  .listen .notes li { border-top-color: var(--edge-strong); }
   .feature-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(11vw, 1fr) auto auto; column-gap: var(--gap); row-gap: 0; padding-top: 26.5vw;
     & > h2 { grid-area: 2 / 1 / 3 / span 7; }

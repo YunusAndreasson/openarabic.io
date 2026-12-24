@@ -10,7 +10,7 @@
   &[data-started] { --hush: 1; }
   & .source { margin-top: 16px; text-align: left; }
 }
-.player-english { color: var(--color-on-surface-quiet); font-size: 1.0625rem; line-height: 1.45; text-wrap: balance; }
+.player-english { color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.45; text-wrap: balance; }
 .player-line {
   margin-top: 6px; font-family: var(--type-arabic-line-family); font-size: clamp(1.75rem, 7.6vw, 2.125rem); line-height: 1.9; letter-spacing: 0; text-align: right; text-wrap: balance;
   /* While the line plays, a word waits in half ink and lights over an eighth of a second as it is spoken. */

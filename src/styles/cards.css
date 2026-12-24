@@ -33,7 +33,7 @@
   /* A dark picture keeps its edge against a dark page. */
   &::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge); border-radius: inherit; corner-shape: inherit; transition: border-color var(--duration-state) var(--ease); }
 }
-.content .card-title { margin-top: 12px; font-size: 1rem; font-weight: 550; line-height: 1.3; letter-spacing: -0.012em; text-wrap: balance; }
+.content .card-title { margin-top: 12px; font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; text-wrap: balance; }
 /* The whole card is its link, and the title is its name. */
 .card-title a {
   color: inherit; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color var(--duration-state) var(--ease);

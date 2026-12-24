@@ -168,12 +168,14 @@ Home page:
 | Role | Size and weight |
 |---|---|
 | The one headline, h1 | `clamp(2.625rem, 4.95vw, 4.125rem)` on laptops, 500, tracking -0.044em |
-| Feature heading, h2 (Read, Remember, Listen) | `clamp(1.875rem, 3.7vw, 3.125rem)`, 475 |
-| Section heading, h2 (the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 450; the close up to 3.5rem |
-| Caption title, h3 | 1.0625rem, 550 |
-| Caption, notes | 1rem and 0.9375rem, quiet |
+| Feature heading, h2 (Read, Remember, Listen) | `clamp(1.875rem, 3.7vw, 3.125rem)`, 500 |
+| Section heading, h2 (the library, the passage, the close) | `clamp(1.75rem, 3.1vw, 2.5rem)`, 500; the close up to 3.5rem |
+| Heading inside a section, h3 (the four passages, Scholars), and the lead card | 1.5rem, 500 |
+| Lead under a heading; a note's title; a name in a list | 1.125rem; 500 for a title or name, quiet for a lead |
+| A note's second line; a card's title (500) | 1rem |
+| Meta, sources, disclosures | 0.875rem, quiet |
 
-No English is larger than the h1, and nothing is set lighter than 400: display type at weight 300 read as a template. The sentence that says who the app is for is never smaller than body text on a phone, except on the shortest screens.
+Two weights, 400 and 500, as in the app since 2026-12-24: with no colour to lean on, size, ink and space carry the order, and a third weight blurs it. No English is larger than the h1, and nothing is set lighter than 400: display type at weight 300 read as a template. The sentence that says who the app is for is never smaller than body text on a phone, except on the shortest screens.
 
 **Files**
 
@@ -183,7 +185,7 @@ No English is larger than the h1, and nothing is set lighter than 400: display t
 
 ## Layout
 
-The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the four photographs (first screen, Remember, Listen, close), which run behind their sections from edge to edge of the window. On a laptop each is shown whole at the top of its section, and its own dark floor is the ground the words and phones stand on. On the first screen the man’s feet are the measure: he stands just above the headline at every size, because `--feet` and `--words-at` in `home.css` move the picture and not the words. On a phone the section opens on its photograph and the words follow underneath. The tappable line stands alone on the black page, as large as a title card, with no box round it; what the app adds comes under it, after it has been read. Each feature has a layout of its own, so no two sections repeat: Read is a centred claim over two phones side by side, with three notes in a row under them; Remember has its words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone under the circle of men. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
+The home page holds one container, 72rem between gutters, in `src/styles/home.css`: the bar, every section and the footer start on its left line, on 12 columns. Full-width surfaces are the four photographs (first screen, Remember, Listen, close), which run behind their sections from edge to edge of the window. On a laptop each is shown whole at the top of its section, and its own dark floor is the ground the words and phones stand on. On the first screen the man’s feet are the measure: he stands just above the headline at every size, because `--feet` and `--words-at` in `home.css` move the picture and not the words. On a phone the section opens on its photograph and the words follow underneath. The tappable line stands alone on the black page, as large as a title card, with no box round it; what the app adds comes under it, after it has been read. The passage is the page's one centred moment; every other section keeps its words on the left line and its phones on the right, since 2026-12-24, because headings that changed sides read as unplanned. What differs is the ground and the phones: Read has its claim and three notes beside two phones on plain black; Remember has its words on 5 columns and two overlapping phones on the right; Listen is a player tile and one phone under the circle of men. On a narrow screen Read's phones are a row to swipe, the tapped word first and centred, the line showing at the edge. In the library one excerpt is twice the size of the rest. Content pages hold one column of about 46rem, and their header and footer share its edges; `/download-app` is read on a laptop and takes the home page's 72rem. Arabic and English keep their own edges: Arabic right, English left, also inside a list chip. Every Arabic block ends on the column's right edge.
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 36px above the next, a grammar note sits under its word. Article cards run two to a row on a phone, three from 704px, and four on a list page on a laptop. A page to read is 46rem wide and a list to look through 64rem. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
@@ -204,7 +206,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **Coloured word.** Adjacent spans inside one `inline-block` word, changing only `color`. No padding, margin, weight or opacity on a segment. A mark-only segment merges into its base letter. iOS below 26.2 gets one colour, by the reader script. This has never been seen on a real iPhone.
 
-**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, clear over the first screen's photograph, where a short shade under it carries its words over lit books, and then on a blurred ground that is 76% solid. The section being read has a pill behind its link, moved by the scroll alone. Firefox does draw the blur; only its headless screenshots leave it out. Content pages carry the same mark, height and action on a line that scrolls away, with Library and Dictionary between them. A phone has room for Dictionary only, as a search icon that keeps its name for a screen reader; the footer holds the rest.
+**Site bar.** Home page only: the mark and name, links to the page's own sections (Read, Remember, Listen, Library) from 900px, and the one filled action, "Get the app". It stays at the top while the page scrolls, clear over the first screen's photograph, where a short shade under it carries its words over lit books, and then on the page's own black, solid since 2026-12-24: a heading passing under a see-through bar showed between its words. The section being read has a pill behind its link, moved by the scroll alone. Content pages carry the same mark, height and action on a line that scrolls away, with Library and Dictionary between them. A phone has room for Dictionary only, as a search icon that keeps its name for a screen reader; the footer holds the rest.
 
 **Device.** An app screen is a real capture, entire, in a phone drawn in CSS (`src/components/Device.astro`, `src/styles/device.css`): a bezel, a metal edge lit from above, side keys, a radius and a shadow, all four corners, at the capture's own shape. Nothing cuts a capture and nothing is drawn on one: no ring, arrow or label. A capture that includes its status bar gets the camera dot the capture cannot hold. Screens are large enough to read: about 300px wide on a laptop and 60% of the window on a phone. The words that explain a screen sit beside it, never over it.
 
@@ -212,7 +214,11 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **Cover.** An article's own picture opens its page from edge to edge behind the bar and fades out under the title, as in the app. It is 40% of the window's height at most, so the first Arabic line stays on the first screen. The title stands only on the faded part. The bar's words meet 4.5:1 on the brightest stored picture through a gradient that is gone before the picture's middle; measure again if the gradient or the crop changes.
 
-**Card.** The few boxed surfaces (the passage, the player, a start card, an excerpt) share `rounded.capture` or `rounded.card` and a 1px edge. An excerpt's image is shown whole in its own 3:2 shape.
+**Card.** The few boxed surfaces (the player, a word card, the offer) share `rounded.capture` or `rounded.card` and a 1px edge. An excerpt's image is shown whole in its own 3:2 shape.
+
+**Index.** Lists of names (the four passages, Scholars) have no box: a hairline over each row, the name, a quiet line under it, as the app sets its topics. A box is for something that acts as one object.
+
+**Offer.** The words and the badges are one group, centred beside the app screen from 40rem; on a phone the badges run under both. Its ground is plain `surface-raised`, with no sheen.
 
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
 

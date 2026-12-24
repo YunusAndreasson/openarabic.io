@@ -17,7 +17,7 @@
   position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; min-height: var(--top); margin-bottom: clamp(20px, 3.6svh, 32px);
   padding: 0 max(var(--space-gutter), calc((100% - var(--content-max)) / 2 + var(--space-gutter))); border-bottom: 1px solid var(--edge);
 }
-.top-name { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
+.top-name { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
 .top-nav {
   display: flex;
   & a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: var(--round-control); corner-shape: squircle; color: var(--quiet-over); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease), background-color var(--duration-state) var(--ease); }
@@ -65,10 +65,15 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- The one offer ---------- */
 .offer {
   padding: var(--space-block) var(--space-thought); border: 1px solid var(--edge); border-radius: calc(20px * var(--smooth)); corner-shape: squircle;
-  background: radial-gradient(120% 90% at 100% 0, var(--tint), transparent 60%), var(--color-surface-raised);
+  background: var(--color-surface-raised);
   & .stores { margin-top: var(--space-thought); }
   & .price { margin-top: var(--space-thought); font-weight: 500; }
-  &.has-screen .stores { clear: both; }
+  /* On a phone the badges need the whole width, under the screen. From 40rem the words and the badges are one group, centred
+     beside it: the outer rows take up the height the screen has over. */
+  @media (width < 40rem) { &.has-screen .stores { clear: both; } }
+  @media (width >= 40rem) {
+    &.has-screen { display: grid; grid-template: 1fr repeat(6, auto) 1fr / minmax(0, 1fr) auto; column-gap: var(--space-block); &::before { content: ''; grid-area: 1 / 1; } & > * { grid-column: 1; } & > h2 { grid-row: 2; } & > .offer-screen { grid-area: 1 / 2 / -1; margin: 0; } }
+  }
   @media (width >= 56.25rem) { padding-inline: var(--space-block); }
 }
 .content .offer .price + .quiet { margin-top: 2px; }

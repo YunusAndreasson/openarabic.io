@@ -21,14 +21,14 @@ const pixel = (day, name, sha256) => ({
 });
 
 export const CAPTURES = {
-  reader: pixel('2026-12-24-monochrome', 'reader', '40070ed645e6e6b9c14cd95223be2be7683dac5485f1f940e3e9fa40c1799200'),
-  word: pixel('2026-12-24-monochrome', 'word', '6fd21a87e43ed12252308e3c604153356b87c5622e866acbade5daaa9198ba46'),
-  line: pixel('2026-12-24-monochrome', 'line', '24aa5f2dc9304820b6eae8894ac2acb6ec63c2b6b1d35dfed6919e36be7795f5'),
-  card: pixel('2026-12-24-monochrome', 'card', 'f9a5fb48f0a00e26600fa462f93ecfba1eecc689e63ee0ff4560fcd1d6afbb41'),
-  explore: pixel('2026-12-24-monochrome', 'explore', '8a602348c777ac508bcf652ed50a15c9981952858d553284bed1249d5c0e3bf8'),
-  player: pixel('2026-12-24-monochrome', 'player', 'd580bf013b51a45aeb4886433e56993cde08d4326af738cbbcd4f781acbb1f52'),
-  practice: pixel('2026-12-24-monochrome', 'practice', 'a77ce3589527c4374616d08a35781523451c34ae2d9648ee4b34187c203e6919'),
-  speak: pixel('2026-12-24-monochrome', 'speak', 'b1ac371baffb62b4ebbf2420faaa813757beabfae282633be07473dad78c8e64'),
+  reader: pixel('2026-12-24-polish', 'reader', '962628323782cae42ee62a908861fa7666e0539754440a0d80c92597a478514d'),
+  word: pixel('2026-12-24-polish', 'word', 'd8fef6ae297a95659d58c50f693d034d95f8f7ca877701c6195c062e2ab4d1f0'),
+  line: pixel('2026-12-24-polish', 'line', '9f753fdd9f717e7fad60dbc79ae9b8669a28de6a4c06e9fe46a436887ba20a02'),
+  card: pixel('2026-12-24-polish', 'card', '96d77d83e00ebc213c9c62cb44731fc7eed348cff816648267a89afa969f90da'),
+  explore: pixel('2026-12-24-polish', 'explore', 'a6b6d8d67bac4ec8da35b2c11470e94d6ccf60e3fb5cc2dee8f80f8b1364d4f3'),
+  player: pixel('2026-12-24-polish', 'player', '2343e08877771d336a1f8921de9c7eb1e877c0bfc86302cafac534d1b32ae98f'),
+  practice: pixel('2026-12-24-polish', 'practice', 'd92137ca54ad4a9e3a80a95568f59d14be466d659d892dc46e00f38d71040117'),
+  speak: pixel('2026-12-24-polish', 'speak', 'c4129d394303757ee0ff7a2d315103f8c6b6b95e5c2134c9c98f66613b9b7e36'),
 };
 
 /** A capture's size after its crop. */
