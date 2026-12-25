@@ -44,7 +44,7 @@ Counts are as of 2026-10-31. Generate them from data at build time and show thei
 | Topic | Wording | Source |
 |---|---|---|
 | Authors | Name only those with published texts, from published articles: Ibn al-Jawzī, Ibn al-Qayyim, an-Nawawī, Ibn Taymiyyah, al-Bukhārī, adh-Dhahabī. Long vowels and emphatic letters are marked, as in the stored work titles | Audit §2 |
-| Library | "Excerpts from 22 classical works by six scholars"; 239 texts; 13,600+ dictionary entries | Audit §2, §4 |
+| Library | "Excerpts from 22 classical works by six scholars"; 239 texts; 9,300+ dictionary entries | Audit §2, §4; entries recounted 2026-12-25, when forms such as "his hand" joined "hand" |
 | Topics | Creed, fiqh, sīrah, ḥadīth, tafsīr | Audit §4 |
 | Difficulty | "Sorted by difficulty. Most texts are advanced; 48 are easier." | Audit §4 |
 | Reader, app | "English above every Arabic line." | Audit §3 row 5 |

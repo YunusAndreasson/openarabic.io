@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  The website for the OpenArabic app: 13,900 prerendered Astro pages on a Cloudflare Worker,<br>
+  The website for the OpenArabic app: 9,600 prerendered Astro pages on a Cloudflare Worker,<br>
   built from a saved snapshot of the app's texts and dictionary.
 </p>
 
@@ -41,7 +41,7 @@ dictionary on the web. It has no accounts, sign-up or admin.
   for its meaning, a grammar note and audio. Each word is a plain link to its
   dictionary page, so a text still reads with JavaScript off, and the script
   that adds the card is about 1 KB gzipped.
-- **Dictionary.** 13,600+ word pages with meanings, audio and example
+- **Dictionary.** 9,300+ word pages with meanings, audio and example
   sentences from the texts, at the same addresses as on the old site, so
   search results still land. Search runs in the Worker against an index
   bundled at build.
