@@ -20,6 +20,7 @@ const SAFE = /^[\w.~-]{1,100}$/;
 const APPLE_TOKEN = 30;
 
 const words = new Map(data.words.map(([id, letters, meaning]) => [id as number, { letters: letters as string, meaning: meaning as string }]));
+const movedWords = data.movedWords as Record<string, number>;
 const articles = data.articles as Record<string, string>;
 const authors = data.authors as Record<string, string>;
 const categories = data.categories as Record<string, string>;
@@ -198,8 +199,9 @@ export default {
       const id = trailingId(route[2]);
       if (id !== null) {
         if (route[1] === 'word') {
-          const word = words.get(id);
-          if (word) return redirect(308, wordPath({ id, meaning: word.meaning }));
+          const now = movedWords[id] ?? id;
+          const word = words.get(now);
+          if (word) return redirect(308, wordPath({ id: now, meaning: word.meaning }));
         } else if (route[1] === 'read') {
           if (articles[id]) return redirect(308, `/read/${articles[id]}`);
         } else {

@@ -17,6 +17,7 @@ import { doctor, fixture } from './ship-test/fixture.mjs';
 import { bucketOf, filed, wordSlug } from '../src/lib/words.mjs';
 import { aroundWord, groupEntries, lettersMatch } from '../src/lib/snapshot.mjs';
 import { dictionary } from '../src/lib/search.mjs';
+import { resolveMoved } from '../src/integrations/generated.mjs';
 
 let passed = 0;
 const failures = [];
@@ -307,6 +308,13 @@ check('Search: Arabic without its marks, with or without the article', ids('كت
 check('Search: alef, yāʾ and tāʾ marbūṭa as people type them', ids('ابراهيم') === '5' && ids('صلاه') === '4' && ids('علي') === '7');
 check('Search: only marks or spaces find nothing', ids('َ') === '' && ids(' ') === '');
 check('Search: a cut list knows how many there were', find('book', 2).hits.length === 2 && find('book', 2).total === 4);
+
+// ---- Word pages that are gone
+const movedTo = (moved) => JSON.stringify(resolveMoved(moved, new Set([1, 2])));
+check('A page that is gone goes to the word that took over', movedTo({ 9: 1 }) === '{"9":1}');
+check('It goes straight to the last one when its successor has gone too', movedTo({ 8: 9, 9: 2 }) === '{"8":2,"9":2}', movedTo({ 8: 9, 9: 2 }));
+check('It goes nowhere when no page is left, or in a circle', movedTo({ 8: 9, 6: 7, 7: 6 }) === '{}');
+check('A page that is back is not sent away', movedTo({ 1: 2 }) === '{}');
 
 fs.rmSync(TEMP, { recursive: true, force: true });
 for (const failure of failures) console.log(`FAIL ${failure}`);

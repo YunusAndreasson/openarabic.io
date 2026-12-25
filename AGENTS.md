@@ -19,6 +19,7 @@ pnpm, with exact pins. Don't copy the spike's `wrangler.jsonc`, `astro.config.mj
 | Prove the ship's guards still work, after changing `scripts/ship*` | `pnpm ship:test`, about a minute. `pnpm ship:test:unit` alone takes seconds |
 | Deploy, which goes live; undo it | `pnpm ship --production`; `pnpm ship:rollback` |
 | Generate tokens after changing `DESIGN.md` | `pnpm tokens` |
+| Redirect the word pages a data correction removes, before its publish | `node scripts/moved-words.mjs <published hash> <new hash>` |
 | Make the app screens after a recapture, from `src/lib/captures.mjs` | `node scripts/captures.mjs`; `--hash` prints each source's hash to record |
 | Make the home page's photographs after changing an original in `docs/imagery/library/` or its grade | `node scripts/photographs.mjs [name ...]` |
 | Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen\|firefox`; `node scripts/check-analytics.mjs <origin>` |
@@ -55,7 +56,7 @@ These say how to build what a task asks for. They aren't a to-do list: don't add
 | Request | Answer |
 |---|---|
 | Word, article, category, author, book, story and legal pages | Prerendered static file |
-| Bare-id or stale word URL, real 404, `/word/*/` | Worker: 308 or 404 |
+| Bare-id or stale word URL, a word page that has gone, real 404, `/word/*/` | Worker: 308 or 404. `docs/decisions/2026-12-25-moved-words.md` |
 | `/?category=N` | Worker: 301 to `/category/<name>`, keeping other params. Assets ignore the query and `_redirects` can't match it |
 | `/download-app?to=&from=` | Worker: counts the tap with no cookie and no script |
 | `/dictionary/search?q=` | Worker: fills the prerendered file from its bundled index. `docs/decisions/2026-11-01-dictionary-search.md` |

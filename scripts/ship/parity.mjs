@@ -28,8 +28,9 @@ export function expectations(root = ROOT) {
 
   // The frozen list writes the home page as an empty line.
   expect('/', 200);
-  // Frozen against the data of its day, so content can move on: a renamed word or article answers with its new URL, and a removed text with a 404. New pages come from the data below.
-  const words = new Map(data.words.map((row) => [row[0], row]));
+  // Frozen against the data of its day, so content can move on: a renamed word or article answers with its new URL, a word that joined another with that one's, and a removed text with a 404. New pages come from the data below.
+  const rows = new Map(data.words.map((row) => [row[0], row]));
+  const wordRow = (id) => rows.get(data.movedWords[id] ?? id);
   const byId = (route, current) => {
     if (!current) return expect(route, 404);
     return current === route ? expect(route, 200) : expect(route, 308, current);
@@ -43,7 +44,7 @@ export function expectations(root = ROOT) {
       const slug = data.articles[trailing(route)];
       byId(route, slug && `/read/${slug}`);
     } else if (route.startsWith('/word/')) {
-      const row = words.get(trailing(route));
+      const row = wordRow(trailing(route));
       byId(route, row && wordPath(row));
     } else if (route.startsWith('/author/')) {
       const id = trailing(route);
@@ -61,10 +62,13 @@ export function expectations(root = ROOT) {
     if (route === '/books/al-fawaid.pdf') continue;
     const match = route.match(/^\/(word|read)\/.*?(?:^|[/-])(\d+)$/);
     const id = match && Number(match[2]);
-    if (match?.[1] === 'word' && words.has(id)) expect(route, 308, wordPath(words.get(id)));
+    if (match?.[1] === 'word' && wordRow(id)) expect(route, 308, wordPath(wordRow(id)));
     else if (match?.[1] === 'read' && data.articles[id]) expect(route, 308, `/read/${data.articles[id]}`);
     else expect(route, 404);
   }
+
+  // Every page that has gone, also one newer than the frozen list.
+  for (const id of Object.keys(data.movedWords)) expect(`/word/gone-${id}`, 308, wordPath(wordRow(Number(id))));
 
   const word = data.words[0];
   const articleId = Object.keys(data.articles)[0];

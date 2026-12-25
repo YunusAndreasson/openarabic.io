@@ -4,6 +4,22 @@ import path from 'node:path';
 import { transformSync } from 'esbuild';
 import { indexSnapshot, loadSnapshot, snapshotFile } from '../lib/snapshot.mjs';
 import { articleSlug, AUDIO, authorSlug, CATEGORIES } from '../lib/words.mjs';
+import movedWords from '../data/moved-words.json' with { type: 'json' };
+
+/** Where each word page that is gone sends its visitors: straight to a page that exists, also when its first successor has gone too. */
+export function resolveMoved(moved, live) {
+  return Object.fromEntries(
+    Object.keys(moved).flatMap((id) => {
+      const passed = new Set();
+      let to = moved[id];
+      while (to && !live.has(to) && !passed.has(to)) {
+        passed.add(to);
+        to = moved[to];
+      }
+      return live.has(to) && !live.has(Number(id)) ? [[id, to]] : [];
+    }),
+  );
+}
 
 export function workerData(snapshot) {
   const site = indexSnapshot(snapshot);
@@ -12,6 +28,7 @@ export function workerData(snapshot) {
   return {
     // Most used first: the order the dictionary's search breaks a tie by.
     words: site.qualifying.toSorted((a, b) => site.usage(b) - site.usage(a) || a.id - b.id).map((root) => [root.id, root.letters, root.meaning]),
+    movedWords: resolveMoved(movedWords.moved, new Set(site.qualifying.map((root) => root.id))),
     articles: Object.fromEntries(site.published.map((article) => [article.id, articleSlug(article)])),
     authors: Object.fromEntries(withTexts.map((author) => [author.id, authorSlug(author)])),
     emptyAuthors: site.authors.filter((author) => !withTextIds.has(author.id)).map((author) => author.id),
@@ -36,7 +53,7 @@ export const generated = () => ({
       fs.mkdirSync(path.dirname(out), { recursive: true });
       const file = snapshotFile();
       // A throwaway dev copy has no snapshot: it only ever renders `/`, and every redirect answers 404.
-      const data = file ? workerData(loadSnapshot(file)) : { words: [], articles: {}, authors: {}, emptyAuthors: [], categories: {} };
+      const data = file ? workerData(loadSnapshot(file)) : { words: [], movedWords: {}, articles: {}, authors: {}, emptyAuthors: [], categories: {} };
       fs.writeFileSync(out, JSON.stringify(data));
       fs.writeFileSync(path.join(path.dirname(out), 'letters.json'), JSON.stringify(file ? indexSnapshot(loadSnapshot(file)).letters() : []));
       // The reader's one script: plain, external and deferred, minified here. Its page imports it by URL, so its name carries
