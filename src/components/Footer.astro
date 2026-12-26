@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import { MAKER } from '../lib/site.mjs';
 import { CATEGORIES, categoryPath } from '../lib/words.mjs';
 import scholars from '../data/footer-scholars.json';
 ---
@@ -38,7 +39,7 @@ import scholars from '../data/footer-scholars.json';
     </div>
     <div class="footer-legal">
       <p class="quiet credits">Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.</p>
-      <p class="quiet credits">Published by Jonas Yunus Andreasson.</p>
+      <p class="quiet credits">Published by <a href={MAKER.url} rel="author">Jonas Yunus Andreasson</a>.</p>
     </div>
   </div>
 </footer>

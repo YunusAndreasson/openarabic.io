@@ -16,6 +16,20 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 };
 
+// Prevent navigation at the window, after the document listener can see the click.
+async function storeChoices(driver) {
+  return driver.ev(`(() => {
+    const cancel = e => e.preventDefault();
+    window.addEventListener('click', cancel);
+    try {
+      for (const selector of ['a[href="/download-app"]', 'a[href*="to=android"] img', 'a[href*="to=ios"] img']) {
+        document.querySelector(selector).click();
+      }
+      return (window.dataLayer || []).filter(args => args[0] === 'event' && args[1] === 'store_link_click').map(args => args[2]);
+    } finally { window.removeEventListener('click', cancel); }
+  })()`);
+}
+
 async function run(name, driver) {
   for (const route of PAGES) {
     await driver.goto(ORIGIN + route);
@@ -31,6 +45,11 @@ async function run(name, driver) {
   await driver.goto(`${ORIGIN}/privacy`);
   await driver.wait(300);
   check(`${name}: and on the next page`, driver.google().length > 0);
+  await driver.goto(ORIGIN + '/');
+  await driver.wait(500);
+  const stores = await storeChoices(driver);
+  check(`${name}: consented badge clicks carry only the store, picker excluded`,
+    JSON.stringify(stores) === '[{"store":"android"},{"store":"ios"}]', JSON.stringify(stores));
   await driver.ev(`document.cookie = "_ga=GA1.1.1; path=/"`);
   await driver.goto(`${ORIGIN}/analytics-choice`);
   await driver.wait(300);
@@ -42,7 +61,19 @@ async function run(name, driver) {
   driver.reset();
   await driver.goto(`${ORIGIN}/`);
   await driver.wait(300);
+  check(`${name}: refused store choices are not queued`, (await storeChoices(driver)).length === 0);
   check(`${name}: nothing to Google after refusing`, driver.google().length === 0);
+  await driver.goto(`${ORIGIN}/analytics-choice`);
+  const allow = "document.querySelector('[data-choice=granted]').click()";
+  const refuse = "document.querySelector('[data-choice=denied]').click()";
+  await driver.ev(`(${allow}, ${refuse})`);
+  await driver.wait(500);
+  check(`${name}: immediate refusal cancels pending opt-in`, driver.google().length === 0);
+  await driver.ev(allow);
+  await driver.wait(500);
+  await driver.ev(`(${refuse}, ${allow})`);
+  const resumed = await driver.ev(`window['ga-disable-G-00Q1GM3YQP'] === false && window.dataLayer.some(command => command[0] === 'config')`);
+  check(`${name}: re-enabling resumes without a duplicate loader`, resumed && driver.google().length === 1);
 }
 
 const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });

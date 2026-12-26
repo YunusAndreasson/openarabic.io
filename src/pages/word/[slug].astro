@@ -28,13 +28,11 @@ const path = wordPath(root);
 const ar = audioUrl(root.audio_url);
 const en = audioUrl(root.audio_url_en);
 const [first, ...rest] = examples;
-const description = name
-  ? [
-      `${shown} in Arabic is ${name.marked}. Copy the name, with or without vowel marks, and see its letters.`,
-      ar && 'Hear the Arabic word read aloud by an AI voice.',
-      first && (rest.length ? 'See examples from classical texts.' : 'See an example from a classical text.'),
-    ].filter(Boolean).join(' ')
-  : `${root.letters} means "${root.meaning}" in Arabic. Hear it read aloud and see it in sentences from classical texts, with grammar notes.`;
+const description = [
+  name ? `${shown} in Arabic is ${name.marked}. Copy the name, with or without vowel marks, and see its letters.` : `${root.letters} means "${root.meaning}" in Arabic.`,
+  ar && 'Hear the Arabic word read aloud by an AI voice.',
+  first && (rest.length ? 'See examples from classical texts.' : 'See an example from a classical text.'),
+].filter(Boolean).join(' ');
 const jsonLd = [
   { '@type': 'DefinedTerm', name: root.letters, ...(name && { alternateName: name.spellings }), description: `${root.letters}: ${root.meaning}`, termCode: String(root.id), inLanguage: 'ar', url: absolute(path), inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'OpenArabic Dictionary', url: absolute('/dictionary') } },
   breadcrumbs(['Dictionary', '/dictionary'], [`${root.letters} (${root.meaning})`, path]),

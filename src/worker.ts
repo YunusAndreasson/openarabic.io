@@ -58,19 +58,36 @@ const tagOf = (params: URLSearchParams, key: string) => {
   return value && SAFE.test(value) ? value : 'none';
 };
 
+function storeTags(params: URLSearchParams): URLSearchParams {
+  const tags = new URLSearchParams();
+  for (const key of UTM_KEYS) {
+    const value = params.get(key);
+    if (value && SAFE.test(value)) tags.set(key, value);
+  }
+  return tags;
+}
+
+/** Desktop and unidentified in-app browsers choose a badge. Keep only the same campaign tags as the phone redirect. */
+async function downloadPage(url: URL, page: Response): Promise<Response> {
+  const tags = storeTags(url.searchParams);
+  if (!tags.size || page.status !== 200 || !page.body) return finish(page);
+  const suffix = escapeAttribute('&' + tags.toString());
+  const body = (await page.text()).replace(/href="(\/download-app\?to=(?:ios|android)&(?:amp;)?from=download)"/g, (_, href) => `href="${href}${suffix}"`);
+  const headers = new Headers(page.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Last-Modified']) headers.delete(name);
+  headers.set('Cache-Control', 'private, no-store');
+  return finish(new Response(body, { headers }));
+}
+
 /** The plan's Apple and Play tokens: surface only, never a word or slug. Marketer links keep their tags. */
 function storeUrl(store: 'ios' | 'android', from: string | null, params: URLSearchParams): string {
   const surface = surfaceOf(from);
   if (store === 'android') {
     const url = new URL(PLAY_STORE);
-    const tags = new URLSearchParams();
-    for (const key of UTM_KEYS) {
-      const value = params.get(key);
-      if (value && SAFE.test(value)) tags.set(key, value);
-    }
+    const tags = storeTags(params);
     if (surface && !tags.has('utm_source')) {
       tags.set('utm_source', 'web');
-      tags.set('utm_campaign', surface);
+      if (!tags.has('utm_campaign')) tags.set('utm_campaign', surface);
     }
     const referrer = tags.toString();
     if (referrer) url.searchParams.set('referrer', referrer);
@@ -190,7 +207,7 @@ export default {
     if (pathname === '/download-app') {
       const response = downloadRoute(request, url, env);
       if (response) return response;
-      return finish(await env.ASSETS.fetch(new URL('/download-app', request.url)));
+      return downloadPage(url, await env.ASSETS.fetch(new URL('/download-app', request.url)));
     }
     if (pathname === '/dictionary/search') return searchPage(url, await env.ASSETS.fetch(new URL('/dictionary/search', request.url)));
 

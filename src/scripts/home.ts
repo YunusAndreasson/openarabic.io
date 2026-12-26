@@ -99,3 +99,19 @@ for (const card of document.querySelectorAll<HTMLElement>('.word-card')) {
     head.addEventListener('pointercancel', release, done);
   });
 }
+
+// Keep the public Search campaign on this page's store links only. No cookie,
+// storage, click ID, search term or identifier follows the visitor to a store.
+const landing = new URLSearchParams(location.search);
+const campaign = landing.get('utm_campaign');
+if (landing.get('utm_source') === 'google' && landing.get('utm_medium') === 'cpc'
+  && campaign && /^gs-open-arabic-[a-z]{2}-[0-9]{2}$/.test(campaign)) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/download-app"]')) {
+    if (link.pathname !== '/download-app') continue;
+    const target = new URL(link.href);
+    target.searchParams.set('utm_source', 'google');
+    target.searchParams.set('utm_medium', 'cpc');
+    target.searchParams.set('utm_campaign', campaign);
+    link.href = target.href;
+  }
+}

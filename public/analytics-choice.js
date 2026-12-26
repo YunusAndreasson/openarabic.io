@@ -6,7 +6,13 @@
   var TEXT = { granted: 'You allowed Google Analytics, so it is on.', denied: 'You refused, so Google Analytics is off.' };
   var NONE = 'You have not made a choice, so Google Analytics is off.';
   var thisVisit = null;
-  function read() { try { return localStorage.getItem(KEY) || thisVisit; } catch (e) { return thisVisit; } }
+  function read() { try { return thisVisit || localStorage.getItem(KEY); } catch (e) { return thisVisit; } }
+  window.oaAnalyticsAllowed = function () { return read() === 'granted'; };
+  addEventListener('storage', function (event) {
+    if (event.key !== KEY && event.key !== null) return;
+    thisVisit = null;
+    show();
+  });
   function show() {
     var choice = read();
     status.textContent = TEXT[choice] || NONE;
@@ -14,9 +20,10 @@
   }
   function save(choice) {
     thisVisit = choice;
-    try { localStorage.setItem(KEY, choice); } catch (e) {}
+    try { localStorage.setItem(KEY, choice); thisVisit = null; } catch (e) {}
     if (choice === 'denied') { if (window.oaStopAnalytics) window.oaStopAnalytics(); }
-    else if (!window.oaStopAnalytics) { var s = document.createElement('script'); s.src = '/ga.js'; document.head.appendChild(s); }
+    else if (window.oaStartAnalytics) window.oaStartAnalytics();
+    else { var s = document.createElement('script'); s.src = '/ga.js'; document.head.appendChild(s); }
     show();
   }
   panel.hidden = false;

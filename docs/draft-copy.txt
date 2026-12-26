@@ -544,6 +544,15 @@ Position in the line
 11 lines
 12 lines
 
+# Draft search descriptions, 2026-12-26. Match the available audio and examples.
+Download OpenArabic for iPhone or Android. Read classical Arabic with English above each line and save words to practise later.
+{} means "{}" in Arabic.
+{} means "{}" in Arabic. See an example from a classical text.
+{} means "{}" in Arabic. See examples from classical texts.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice. See an example from a classical text.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice. See examples from classical texts.
+
 # Draft 2026-12-26: name pages, the main entry for a shared English word, and passages from Al-Fawāʾid.
 {} in Arabic — {} to copy, with audio | OpenArabic
 {} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters.
