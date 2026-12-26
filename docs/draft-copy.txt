@@ -543,3 +543,31 @@ Position in the line
 7 lines
 11 lines
 12 lines
+
+# Draft 2026-12-26: name pages, the main entry for a shared English word, and passages from Al-Fawāʾid.
+{} in Arabic — {} to copy, with audio | OpenArabic
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters.
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters. Hear the Arabic word read aloud by an AI voice. See an example from a classical text.
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters. Hear the Arabic word read aloud by an AI voice. See examples from classical texts.
+See the main entry for “{}”
+Other Arabic words for “{}”
+Copy the name in Arabic
+With vowel marks
+Without vowel marks
+Click a name, or press and hold it, to select it. Then copy.
+How the name is spelled
+In Latin letters: {}. Say it roughly as {}.
+In Latin letters: {}. Say it roughly as {}. English spellings: {}.
+Anas ibn Mālik was a Companion who served the Prophet and narrated many ḥadīths.
+The third sūrah of the Qurʾān is called Āl ʿImrān, the family of ʿImrān.
+Mūsā is the Arabic name of the prophet Moses. The last letter looks like a yāʾ without dots and is read as a long ā.
+Zayd ibn Ḥārithah is the Companion mentioned by name in the Qurʾān, in 33:37.
+Asmāʾ bint Abī Bakr was a Companion and a daughter of Abū Bakr. The name ends in a hamza, which English spellings usually leave out.
+Ḥassān ibn Thābit was a Companion and a poet. Ḥasan is a different name, with a single s and short vowels, but it is often spelled Hassan in English too.
+Hārūn is the Arabic name of the prophet Aaron, the brother of Mūsā.
+The year is a tree
+Complaining about God to people
+Five ways of abandoning the Qurʾān
+The English is machine-translated. Words in square brackets are not in the Arabic.
+Download Al-Fawaid (الفوائد) by Ibn al-Qayyim al-Jawziyya as a free PDF, with the Arabic and English side by side, and read three passages here.
+Al-Fawāʾid by Ibn al-Qayyim, a free PDF in Arabic and English

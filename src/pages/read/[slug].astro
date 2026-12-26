@@ -61,5 +61,6 @@ const jsonLd = [
   <WordSheet />
   <Offer from="read" id="after" screen="read" />
   {more.length > 0 && <section><h2>More from <span data-stored>{shownName(author.name)}</span></h2><ArticleList articles={more} /></section>}
+  {author.id === 102 && <p class="lead book-link"><a href="/books/al-fawaid">Al-Fawāʾid by Ibn al-Qayyim, a free PDF in Arabic and English</a></p>}
   <script is:inline src={readerScript} defer></script>
 </Content>

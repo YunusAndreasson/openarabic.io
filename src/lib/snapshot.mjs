@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { articlePath, authorPath, bucketOf, BUCKETS, filed, wordPath } from './words.mjs';
 import flaggedTexts from '../data/flagged-texts.json' with { type: 'json' };
+import mainWords from '../data/main-words.json' with { type: 'json' };
 
 const flagged = new Set(flaggedTexts.articles);
 
@@ -79,6 +80,9 @@ export function indexSnapshot(snapshot) {
   for (const list of sentencesByArticle.values()) list.sort(byPosition);
   const qualifying = roots.filter((root) => wordsByRoot.has(root.id) && hasEntry(root));
   const usage = (root) => wordsByRoot.get(root.id)?.length ?? 0;
+  // Entries that share an English word, "the hypocrite" with "hypocrite", under the one that leads.
+  const sharing = Map.groupBy(qualifying, (root) => filed(root.meaning));
+  const mainFor = new Map(mainWords.main.flatMap((id) => (sharing.get(filed(rootById.get(id)?.meaning ?? '')) ?? []).map((root) => [root.id, rootById.get(id)])));
   const inPublished = (word) => publishedIds.has(sentenceById.get(word.sentence_id)?.article_id);
   const articlesBy = (authorId) => published.filter((article) => article.author_id === authorId);
   const articlesIn = (categoryId) => published.filter((article) => article.category_id === categoryId);
@@ -94,6 +98,23 @@ export function indexSnapshot(snapshot) {
     qualifying,
     wordPaths: new Set(qualifying.map(wordPath)),
     usage,
+    /** The entry that leads for this one's English word: itself on that page, null outside the trial. */
+    mainWord: (root) => mainFor.get(root.id) ?? null,
+    /** On the leading page: the other Arabic words for it, the most used first, each spelling once and only with an example to show. */
+    otherWords(root, limit = 6) {
+      if (mainFor.get(root.id)?.id !== root.id) return [];
+      const seen = new Set([lettersOf(root.letters)]);
+      const others = [];
+      for (const other of sharing.get(filed(root.meaning)).toSorted((a, b) => usage(b) - usage(a) || a.id - b.id)) {
+        if (seen.has(lettersOf(other.letters))) continue;
+        const [example] = this.wordEntry(other).examples;
+        if (!example) continue;
+        seen.add(lettersOf(other.letters));
+        others.push({ root: other, example });
+        if (others.length === limit) break;
+      }
+      return others;
+    },
     /** Words with examples only in unpublished texts keep their URL, with no example or source link: the plan's page map. */
     wordEntry(root) {
       const rows = (wordsByRoot.get(root.id) ?? []).filter(inPublished).slice(0, 24);

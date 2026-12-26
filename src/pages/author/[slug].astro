@@ -23,6 +23,7 @@ const jsonLd = [
   <h1 data-stored>{shownName(author.name)}</h1>
   <p class="lead">Excerpts from <span data-stored>{works.join(', ')}</span>.</p>
   <p class="lead">{difficultyLine(articles)}</p>
+  {author.id === 102 && <p class="lead"><a href="/books/al-fawaid">Al-Fawāʾid by Ibn al-Qayyim, a free PDF in Arabic and English</a></p>}
   <ArticleList main articles={articles} />
   <Offer from="read" screen="read" />
 </Content>

@@ -28,3 +28,18 @@
 /* Far below the first screen: laid out when it is near. */
 .later { content-visibility: auto; contain-intrinsic-size: auto 60rem; }
 @media print { .later { content-visibility: visible; } .word-en-tail { color: CanvasText; } .example { break-inside: avoid; &.first { border: 0; padding: 0; background: none; } }  }
+
+/* A name to copy: one click or a long press takes the whole of it, with no script. */
+.name {
+  & dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-thought); margin: 0; }
+  & dl > div { padding: 12px 16px; border: 1px solid var(--edge); border-radius: var(--round-card); corner-shape: squircle; }
+  & dt { color: var(--color-on-surface-quiet); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }
+  & .copy { margin: 0; font-size: var(--type-arabic-reading-size); line-height: var(--type-arabic-reading-line-height); text-align: right; -webkit-user-select: all; user-select: all; }
+  & h2:not(:first-child) { margin-top: var(--space-block); }
+}
+.letters {
+  display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; gap: var(--space-word) var(--space-thought); margin: 0 0 var(--space-thought); padding: 0; list-style: none;
+  & li { display: grid; justify-items: center; font-size: var(--type-small-size); color: var(--color-on-surface-quiet); }
+  & [lang="ar"] { color: var(--color-on-surface); font-size: var(--type-arabic-reading-size); line-height: var(--type-arabic-reading-line-height); }
+}
+.content .others h3 { margin-top: var(--space-block); font-size: var(--type-arabic-reading-size); line-height: var(--type-arabic-reading-line-height); text-align: right; }
