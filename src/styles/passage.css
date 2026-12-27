@@ -21,15 +21,14 @@
 
   /* The sign that a word can be pressed. */
   &::after { content: ''; position: absolute; inset: auto 0.07em 0; height: 2px; border-radius: 2px; background: var(--color-primary-deep); transition: background-color var(--duration-state) var(--ease), inset var(--duration-state) var(--ease); }
-  & span { transition: color var(--duration-lift) var(--ease); }
+  /* The colours the app gives its parts, the same as their English in the card. */
+  & span { color: var(--part, inherit); }
   @media (hover: hover) { &:hover { background: var(--tint); &::after { background: var(--color-primary); } } }
   &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   &:active { background: var(--tint-strong); }
-  /* Open: its parts take the colours the app gives them, the same as their English in the card. */
   &:has(+ :popover-open) {
     background: var(--tint);
     &::after { background: var(--color-primary); }
-    & span { color: var(--part, inherit); }
   }
 }
 /* The rest of the line steps back while one word is explained. */

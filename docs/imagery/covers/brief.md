@@ -18,6 +18,7 @@
 3. An old man with a book in a crane cab: "very strange". A class among dead machines: "looks to weird and makes you wounder too much what that is". A reader under radio dishes: "too ai obvious".
 4. Everyday places, still with books: "we are showing a book when we talk abotu using the app!"
 5. A father and son on the floor by a window: "not relasitic at all and looks too dirty and not very inpisring". The courtyard took its place.
+6. The first `ring`, after it was live: "it looks like he is resting his back against somehting but he is not". His back was behind his hips with nothing under it. Only the man was made again. **Check every seated figure with a plumb line:** the middle of the chest falls between seat and feet, or the back presses into something you can see.
 
 ## How it was made
 
@@ -29,7 +30,7 @@
 
 > A new picture in the world of the attached reference. A wall of an old dam, seen square on, with one colossal round sluice opening, thirty metres across, its rusted steel ring studded with bolts. In the bottom curve of the ring, small and whole, a bearded man in a white cap and long charcoal coat sits with his legs stretched along the curve, reading. Low sun comes from the left and lands on him and the lower ring; behind him the dry pipe runs back into shade. The ring's centre is 34% in from the left, and his seat is 70% down the frame. Below him only plain concrete in shade. The right third is only the plain stained wall.
 
-> He sits sideways in the curve, back against the concrete, both knees drawn up, boots planted. The book leans open against his thighs, so its weight is on his legs. One hand spreads over the top edge to keep it open, the other arm is loosely round his shins. Chin down, neck bent. We see him in profile, the book nearly edge-on.
+> He sits cross-legged on the lowest point of the curve, turned three quarters towards the left. Both shins lie on the concrete. His trunk leans clearly FORWARD from the hips over his legs, upper back softly rounded, head bent. Both forearms rest their full weight on his thighs; the open book lies in the hollow of his lap between them, one hand flat on a page, the other under the far cover.
 
 **ferry**, an edit of an earlier frame with a book:
 

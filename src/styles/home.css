@@ -87,7 +87,7 @@ main img { color: transparent; }
 }
 /* On a layer of its own: Safari's engine paints a picture that moves with the scroll over plain text in front of it, and the
    whole first screen went dark. */
-.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 56px; }
+.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 8px; }
 .hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
 .intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; & span { white-space: nowrap; } }
 .lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
@@ -101,7 +101,10 @@ main img { color: transparent; }
 }
 .badge { border-radius: 8px; transition: opacity var(--duration-state) var(--ease), scale var(--duration-state) var(--spring); &:active { scale: 0.97; } }
 .hero-art {
-  --dw: min(65vw, 17rem); position: relative; isolation: isolate; display: flex; justify-content: center; align-items: flex-start;
+  position: relative; isolation: isolate; justify-content: center; align-items: flex-start;
+  /* The phone stands beside the words. Under them it would fill the window before the line to try. */
+  @media (width < 56.25rem) { display: none; }
+  @media (width >= 56.25rem) { display: flex; }
 }
 
 /* ---------- Shared by the features ---------- */

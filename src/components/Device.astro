@@ -12,13 +12,16 @@ interface Props {
   decorative?: boolean;
   /** The widest the device is shown, in CSS px, so the browser picks the smaller file where it is enough. */
   sizes?: string;
+  /** Shown on a laptop only. A phone doesn't fetch it either. */
+  laptop?: boolean;
 }
-const { screen, class: className, eager = false, decorative = false, sizes = '(min-width: 56.25rem) 280px, 62vw' } = Astro.props;
+const { screen, class: className, eager = false, decorative = false, laptop = false, sizes = '(min-width: 56.25rem) 280px, 62vw' } = Astro.props;
 const capture = screens[screen];
 ---
 
 <div class:list={['device', capture.height === 2400 && 'whole', className]} style={`--ratio:${capture.ratio.toFixed(5)}`}>
   <picture>
+    {laptop && <source media="(width < 56.25rem)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />}
     <source type="image/avif" srcset={`${capture.small.avif} ${capture.small.width}w, ${capture.avif} ${capture.width}w`} sizes={sizes} />
     <img src={capture.webp} srcset={`${capture.small.webp} ${capture.small.width}w, ${capture.webp} ${capture.width}w`} sizes={sizes} width={capture.width} height={capture.height} alt={decorative ? '' : capture.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </picture>

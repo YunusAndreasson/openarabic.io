@@ -25,6 +25,10 @@ colors:                                        # neutral by choice; the grammar 
   grammar-future: "oklch(0.755 0.068 298)"
   grammar-article: "oklch(0.761 0.091 42)"
   grammar-accent: "oklch(0.84 0.065 351)"       # accent (indigo.dark), the classifier's mark colour
+  part-conjunction: "oklch(0.65 0.1 242)"       # the home page's line: the app's grammar colours since 2026-12-25
+  part-particle: "oklch(0.79 0.1 297)"
+  part-subject: "oklch(0.825 0.095 189)"
+  part-pronoun: "oklch(0.67 0.105 142)"
 typography:
   title: {fontFamily: "Inter", fontSize: 1.3125rem, fontWeight: 500, lineHeight: "1.25"}
   beat: {fontFamily: "Inter", fontSize: 1.5rem, fontWeight: 400, lineHeight: "1.25"}
@@ -111,7 +115,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **Home sequence.** Show the app in use, then offer the interactive line from Ibn al-Jawzī immediately. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
+- **Home sequence.** On a laptop, show the app in use beside the headline. Then offer the interactive line from Ibn al-Jawzī immediately, in the app's grammar colours. A phone gets no app screen on the first screen since 2026-12-27: it filled the window and stood between the reader and the line. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -191,7 +195,7 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 ## Components
 
-**Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 2px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close. While a word is open, its parts and the parts of its meaning take the app's grammar colours and the rest of the passage dims. On a phone the card is a sheet at the bottom of the window, as in the app, which can be pulled down by its head; a sheet that would cover its own word opens above it. From 900px it is a 27rem card centred under the word, or over it where there is no room. It is placed with `anchor()` insets, not `position-area` or `anchor-center`: Firefox 159 puts both a window's width away when the parent reads right to left.
+**Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 2px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close. The word's parts always wear the app's grammar colours, since 2026-12-27, because the colours are what the app is for; the parts of its meaning wear the same ones in the card. While a word is open the rest of the passage dims. On a phone the card is a sheet at the bottom of the window, as in the app, which can be pulled down by its head; a sheet that would cover its own word opens above it. From 900px it is a 27rem card centred under the word, or over it where there is no room. It is placed with `anchor()` insets, not `position-area` or `anchor-center`: Firefox 159 puts both a window's width away when the parent reads right to left.
 
 **Reader text.** From `docs/decisions/2026-10-31-spike-accessibility.md`.
 

@@ -22,6 +22,10 @@
   --color-grammar-future: oklch(0.755 0.068 298);
   --color-grammar-article: oklch(0.761 0.091 42);
   --color-grammar-accent: oklch(0.84 0.065 351);
+  --color-part-conjunction: oklch(0.65 0.1 242);
+  --color-part-particle: oklch(0.79 0.1 297);
+  --color-part-subject: oklch(0.825 0.095 189);
+  --color-part-pronoun: oklch(0.67 0.105 142);
   --font-arabic: "Amiri Subset", "Amiri Fallback", "Noto Naskh Arabic", serif;
   --font-latin: "Inter Site", "Inter Fallback", system-ui, sans-serif;
   --type-title-family: var(--font-latin);

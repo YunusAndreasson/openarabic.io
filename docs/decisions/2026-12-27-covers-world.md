@@ -15,3 +15,9 @@ The owner asked for the quality of the app's new article covers on the home page
 - **Four texts the owner had seen on the wall were exchanged:** 288, 307, 357 and 559 are in `src/data/flagged-texts.json`, which are never featured. 337, 409, 515 and 308 took their places.
 - **App screens are unchanged.** The preview had mock-ups of two screens with new covers. Only real captures ship, so those of 24 December stay until a recapture.
 - **No copy changed.** The nine texts bring their stored titles and one stored summary.
+
+## Changed the same day, after the owner saw it live
+
+- **The man in `ring` sits cross-legged and leans over his book.** The first pose leaned on empty space.
+- **The line from Ibn al-Jawzī always shows its grammar colours**, not only while a word is open: "that is the main feature of the app". The roles and hues are the app's own since 25 December.
+- **Phones get no app screen on the first screen.** It filled the window before the line that can be tapped. Laptops keep it.
