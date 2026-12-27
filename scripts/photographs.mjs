@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Makes the home page's photographs from their originals, so the set is graded, cut and encoded the same way.
 // usage: node scripts/photographs.mjs [--draft] [name ...]   (no name makes them all; a draft is quick and rough)
-// Reads docs/imagery/library/<name>.webp. Writes public/home/<name>.{avif,webp} for a laptop, <name>-large.* for a dense
+// Reads docs/imagery/covers/<name>.webp. Writes public/home/<name>.{avif,webp} for a laptop, <name>-large.* for a dense
 // screen, <name>-tall.* for a phone, and the one tile of grain laid over them all.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { themeColorHex } from '../src/styles/tokens.generated.ts';
 
-const FROM = 'docs/imagery/library';
+const FROM = 'docs/imagery/covers';
 const OUT = 'public/home';
 // The page's own ground. Every picture's black is brought to it, so no edge shows where a picture ends.
 const GROUND = [1, 3, 5].map((at) => Number.parseInt(themeColorHex.slice(at, at + 2), 16) / 255);
@@ -20,10 +20,10 @@ const TALL = 1000;
 // light: exposure. toe: how fast the shade falls to the ground. colour: 1 keeps the original's. glow: light spilling round a highlight, as in film.
 // tall: the phone's cut, as [left, top, width, height] in shares of the original.
 const PHOTOGRAPHS = {
-  wall: { light: 1.08, toe: 1.32, colour: 1.02, glow: 0.5, tall: [0.03, 0.13, 0.52, 0.87] },
-  well: { light: 1, toe: 1.36, colour: 0.92, glow: 0.4, tall: [0.06, 0.1, 0.56, 0.9] },
-  circle: { light: 1.02, toe: 1.35, colour: 0.92, glow: 0.4, tall: [0.06, 0.02, 0.56, 0.86] },
-  door: { light: 0.95, toe: 1.3, colour: 0.94, glow: 0.35, tall: [0.42, 0.04, 0.56, 0.96] },
+  ring: { light: 1, toe: 1.16, colour: 0.95, glow: 0.2, tall: [0.06, 0.08, 0.54, 0.9] },
+  ferry: { light: 1.2, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.52, 0.8] },
+  quay: { light: 1.05, toe: 1.1, colour: 0.9, glow: 0.15, tall: [0.48, 0.04, 0.52, 0.96] },
+  court: { light: 1.05, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.5, 0.8] },
 };
 const ENCODE = { avif: { quality: 62, effort: 4, chromaSubsampling: '4:4:4' }, webp: { quality: 80, effort: 5, smartSubsample: true } };
 // A phone shows its cut at about a third of its size, and the first one is what a slow line waits for.

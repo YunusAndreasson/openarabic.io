@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://openarabic.io">
-    <img src="public/og.jpg" alt="OpenArabic's social card: the name and the line &quot;Read the classics in Arabic.&quot; beside a photograph of a man reading at a lamp-lit table by a tall window, with a wet city street outside at night." width="760">
+    <img src="public/og.jpg" alt="OpenArabic's social card: the name and the line &quot;Read the classics of Islam in Arabic.&quot; under a photograph of a man reading a book in the mouth of a huge concrete pipe." width="760">
   </a>
 </p>
 

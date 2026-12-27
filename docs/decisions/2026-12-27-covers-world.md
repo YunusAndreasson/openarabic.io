@@ -1,0 +1,17 @@
+# The covers' world, 2026-12-27
+
+The owner asked for the quality of the app's new article covers on the home page, and accepted this set after six rounds.
+
+| Part | Now |
+|---|---|
+| Photographs | `ring`, `ferry`, `court` and `quay` replace the library story. `docs/imagery/covers/brief.md` |
+| Library wall | Nine texts whose new covers belong with the photographs |
+| `/download-app` | The concrete beside the first picture, behind the three phones |
+| Sharing image | The first picture with the headline |
+
+## Decisions
+
+- **The app is shown in use on a phone** wherever the page talks about it. Only the first screen keeps the book.
+- **Four texts the owner had seen on the wall were exchanged:** 288, 307, 357 and 559 are in `src/data/flagged-texts.json`, which are never featured. 337, 409, 515 and 308 took their places.
+- **App screens are unchanged.** The preview had mock-ups of two screens with new covers. Only real captures ship, so those of 24 December stay until a recapture.
+- **No copy changed.** The nine texts bring their stored titles and one stored summary.
