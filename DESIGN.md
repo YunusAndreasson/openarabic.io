@@ -105,6 +105,10 @@ components:
   part-future: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-future}"}
   part-article: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-article}"}
   part-accent: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-accent}"}
+  line-conjunction: {backgroundColor: "{colors.surface}", textColor: "{colors.part-conjunction}"}
+  line-particle: {backgroundColor: "{colors.surface}", textColor: "{colors.part-particle}"}
+  line-subject: {backgroundColor: "{colors.surface}", textColor: "{colors.part-subject}"}
+  line-pronoun: {backgroundColor: "{colors.surface}", textColor: "{colors.part-pronoun}"}
 ---
 
 # OpenArabic design system
