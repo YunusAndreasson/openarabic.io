@@ -120,7 +120,11 @@ function downloadRoute(request: Request, url: URL, env: Env): Response | null {
   const to = url.searchParams.get('to');
   const from = url.searchParams.get('from');
   if (to === 'ios' || to === 'android') {
-    count(request, env, ['tap', to, surfaceOf(from) ?? 'none']);
+    const params = url.searchParams;
+    const campaign = params.get('utm_campaign') ?? '';
+    const search = params.get('utm_source') === 'google' && params.get('utm_medium') === 'cpc'
+      && /^gs-open-arabic-[a-z]{2}-[0-9]{2}$/.test(campaign);
+    count(request, env, ['tap', to, surfaceOf(from) ?? 'none', ...(search ? ['google', campaign] : [])]);
     return redirect(302, storeUrl(to, from, url.searchParams), { 'Cache-Control': 'no-store' });
   }
   const agent = request.headers.get('user-agent') ?? '';

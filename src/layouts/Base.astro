@@ -93,8 +93,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <link rel="icon" href="/mark-64.png" type="image/png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline type="application/ld+json" set:html={ld}></script>
-    {/* D7: the one check, at most 0.25 KB. Nothing else loads until a visitor has opted in at /analytics-choice. */}
-    <script is:inline>try{if(localStorage.getItem("oa-analytics-consent")=="granted"){var s=document.createElement("script");s.src="/ga.js";document.head.append(s)}}catch(e){}</script>
+    {/* D7: the one check, at most 0.25 KB. Google loads only after opt-in. The local link helper runs only for campaign URLs. */}
+    <script is:inline>function oaLoad(n){var s=document.createElement("script");s.src="/"+n+".js";document.head.append(s)}if(/[?&](via|utm_campaign)=gs-open-arabic-/.test(location.search))oaLoad("campaign");try{if(localStorage.getItem("oa-analytics-consent")=="granted")oaLoad("ga")}catch(e){}</script>
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
   </head>
