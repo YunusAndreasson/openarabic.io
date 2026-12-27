@@ -21,12 +21,12 @@ const pixel = (day, name, sha256) => ({
 });
 
 export const CAPTURES = {
-  reader: pixel('2026-12-24-polish', 'reader', '962628323782cae42ee62a908861fa7666e0539754440a0d80c92597a478514d'),
-  word: pixel('2026-12-24-polish', 'word', 'd8fef6ae297a95659d58c50f693d034d95f8f7ca877701c6195c062e2ab4d1f0'),
-  line: pixel('2026-12-24-polish', 'line', '9f753fdd9f717e7fad60dbc79ae9b8669a28de6a4c06e9fe46a436887ba20a02'),
-  card: pixel('2026-12-24-polish', 'card', '96d77d83e00ebc213c9c62cb44731fc7eed348cff816648267a89afa969f90da'),
+  reader: pixel('2026-12-27-covers', 'reader', '722113557e869ab96a0c6b8df41fd565d31600f19321c28f5967c2b000f82676'),
+  word: pixel('2026-12-27-covers', 'word', '3331b4631c88bac2aed242123e2fdcdbecd7e2c001b0ac55de0e3a40f9580d15'),
+  line: pixel('2026-12-27-covers', 'line', '16ba037723b6a9357bc06669532f0bae49f420029b328a3beb969d1acd493654'),
+  card: pixel('2026-12-27-covers', 'card', '03e08a5dfb49a1d7ff250f18c58abb7c370ff4e773750bb2810835d1e3fe0e8f'),
   explore: pixel('2026-12-24-polish', 'explore', 'a6b6d8d67bac4ec8da35b2c11470e94d6ccf60e3fb5cc2dee8f80f8b1364d4f3'),
-  player: pixel('2026-12-24-polish', 'player', '2343e08877771d336a1f8921de9c7eb1e877c0bfc86302cafac534d1b32ae98f'),
+  player: pixel('2026-12-27-covers', 'player', 'b0ffb57fb0bd5f4cc085b633bf67146941818d6dd971b66be14d332a0935da2e'),
   practice: pixel('2026-12-24-polish', 'practice', 'd92137ca54ad4a9e3a80a95568f59d14be466d659d892dc46e00f38d71040117'),
   speak: pixel('2026-12-24-polish', 'speak', 'c4129d394303757ee0ff7a2d315103f8c6b6b95e5c2134c9c98f66613b9b7e36'),
 };
