@@ -139,8 +139,9 @@ async function check(driver, width, height) {
   await ev(`Promise.all([...document.querySelectorAll('.device img')].map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); })).then(() => true)`);
   assert(await ev(`[...document.querySelectorAll('.device img')].every(img => {
     const r = img.getBoundingClientRect();
+    if (img.closest('.hero-art') && innerWidth < 900) return r.width === 0;
     return img.naturalWidth > 0 && getComputedStyle(img).objectFit !== 'cover' && Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) < 0.01;
-  })`), 'every app screen is whole, at its own shape');
+  })`), 'every app screen is whole, at its own shape, and the first one is for laptops only');
   assert.equal(await ev(`document.querySelectorAll('.device > :not(picture)').length`), 0, 'nothing drawn on an app screen');
   // A landscape runs from edge to edge of the window and fades into the page: never a picture in a box.
   assert(await ev(`[...document.querySelectorAll('.backdrop')].length === 4 && [...document.querySelectorAll('.backdrop')].every(b => {
