@@ -76,3 +76,9 @@ Round one asked for believable photographs and got them, but as close portraits 
 ## The hold, 2026-12-28
 
 The owner: "the way the man hold the papers book would be more realistic". The book floated before his knees with a page standing up and one hand missing. Twenty attempts, two poses. Chosen: a thick hardback open in his lap, the near forearm along the thigh with the hand at the spine, the far hand's fingertips showing behind the cover. Only the forearms, hands and book were laid into the original; the cloth, head and light are the old picture's.
+
+## The hold again, the same day
+
+The owner on the version above: "the guy is holding the book wrong looks completely fake". They were right: the open V faced the camera, so the lines ran sideways to his eyes. A reader's book opens to his left and right. From his side one sees only the outside of the near cover, a slim rectangle leaning away from him, the spine on the far edge and the pages turned to his face.
+
+What worked: measure first. The book's place was worked out from his eye (30 cm to the page) and his lap, drawn over the photograph as a flat guide, and given to the model beside it, with the wrong shape named and forbidden. Twenty attempts, all with the right turn. Chosen for the grip: four fingers across the cover, the thumb over the page.

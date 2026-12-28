@@ -12,8 +12,10 @@ if (line.words.map((word) => word.arabic).join(' ') !== line.arabic) throw new E
 // Keep both languages verbatim, splitting each at the same clause boundary.
 const indexed = line.words.map((word, index) => ({ word, index }));
 const split = line.clause;
-const english = line.english.split(/, (?!.*, )/).map((clause, index) => (index ? clause : `${clause},`));
-if (!split || split >= indexed.length || english.length !== 2) throw new Error('Check the clause boundaries in hero-line.json.');
+// The translation in pieces, each with the word it says, so the open word's own English lights in the sentence.
+const pieces = line.english_words;
+const english = [pieces.slice(0, line.english_clause), pieces.slice(line.english_clause)];
+if (!split || split >= indexed.length || pieces.map((piece) => piece.text).join(' ') !== line.english) throw new Error('Check the clause boundaries in hero-line.json.');
 const groups = [indexed.slice(0, split), indexed.slice(split)];
 
 // The parts are the app classifier's. They must rebuild the stored word and its stored English, or both show in one colour.
@@ -35,7 +37,7 @@ if (line.words[open]?.segments.length !== 3) throw new Error('hero-line.json: op
     {
       groups.map((group, groupIndex) => (
         <div class="clause">
-          <p class="clause-english" lang="en" data-stored>{english[groupIndex]}</p>
+          <p class="clause-english" lang="en" data-stored>{english[groupIndex].map((piece, i) => <>{i > 0 && ' '}<span class={`e${piece.word}`}>{piece.text}</span></>)}</p>
           <div class="line" lang="ar" dir="rtl">
             {group.map(({ word, index }, position) => (
               <>
@@ -47,6 +49,7 @@ if (line.words[open]?.segments.length !== 3) throw new Error('hero-line.json: op
         </div>
       ))
     }
+    <p class="source">{line.scholar}, {line.work}</p>
   </fieldset>
   <div class="taken-apart">
     {

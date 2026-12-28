@@ -80,7 +80,7 @@ main img { color: transparent; }
   /* The bar's words stand on this while the bar is clear. */
   &::before { content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--bar) * 2.4); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 84%, transparent) 10%, color-mix(in oklch, var(--color-surface) 60%, transparent) 40%, color-mix(in oklch, var(--color-surface) 18%, transparent) 74%, transparent); }
   /* --sky is the photograph left free above the headline. */
-  --sky: calc(var(--bar) + clamp(64px, 100svh - 42.75rem, 270px));
+  --sky: calc(var(--bar) + clamp(64px, 100svh - 44rem, 270px));
   & .backdrop { bottom: auto; height: calc(var(--sky) + 96px); mask-image: linear-gradient(to bottom, var(--color-on-primary) 44%, color-mix(in oklch, var(--color-on-primary) 42%, transparent) 72%, transparent 98%); }
   & .backdrop img { object-position: var(--hero-tall, 50% 40%); }
 }
@@ -231,7 +231,7 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & h1 { font-size: clamp(2.625rem, 4.95vw, 4.5rem); }
   }
   .hero-inner { align-content: end; min-height: min(100svh, 90rem); padding-block: calc(var(--bar) + 24px) 28px; }
-  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(0px, 1.4svh, 16px); }
+  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(0px, 1.4svh, 16px); & .fine { display: none; } }
 
   /* Read: the claim and its notes on the page's left line, beside the line and the tapped word they explain. */
   .feature.read {

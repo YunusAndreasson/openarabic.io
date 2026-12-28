@@ -2,8 +2,12 @@
    TappableLine.astro. It works without a script; src/scripts/home.ts adds the threads and the sound. */
 .passage { position: relative; display: grid; gap: clamp(4px, 1.4svh, 14px); }
 .text { display: grid; gap: clamp(8px, 1.8svh, 18px); margin: 0; padding: 0; border: 0; }
-.cue { padding: 0; margin-bottom: clamp(10px, 2svh, 20px); font-size: 1.125rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; }
-.clause-english { color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.35; }
+.cue { padding: 0; margin-bottom: clamp(20px, 3.6svh, 32px); font-size: 1.125rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; }
+/* The sentence's English. The open word's own part of it is lit, so the two languages are seen to be one line. */
+.clause-english { color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.012em; & span { transition: color 0.2s var(--ease); } }
+.passage:has(#w0:checked) .e0, .passage:has(#w1:checked) .e1, .passage:has(#w2:checked) .e2, .passage:has(#w3:checked) .e3,
+.passage:has(#w4:checked) .e4, .passage:has(#w5:checked) .e5, .passage:has(#w6:checked) .e6 { color: var(--color-on-surface); }
+.text .source { display: none; margin: 0; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
 
 /* The line. Its words run from edge to edge of the column, so it shares the page's left and right lines. */
 .line { display: flex; justify-content: space-between; margin-inline: -0.12em; font-family: var(--type-arabic-line-family); font-size: clamp(1.75rem, 8.8vw, 2.5rem); line-height: 1.8; letter-spacing: 0; }
@@ -52,15 +56,17 @@
 /* Where the whole line fits in one row, the pressed word is not shown again: it opens under itself, in the line. */
 @media (width >= 56.25rem) {
   .passage { gap: 0; }
-  .cue { width: 100%; margin-bottom: clamp(8px, 1.8svh, 16px); padding-inline: 0.5rem; font-size: 1.25rem; text-align: left; }
+  /* The instruction belongs to the headline. The space under it is what makes the quotation one thing. */
+  .cue { width: 100%; margin-bottom: clamp(24px, 6.4svh, 72px); padding-inline: 0.5rem; font-size: 1.25rem; text-align: left; }
   /* One row of English from the left, one of Arabic from the right. The clauses step aside so their words share a row. */
-  .text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; direction: rtl; margin-inline: -0.5rem; }
-  .cue, .clause-english { direction: ltr; }
+  .text { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0; direction: rtl; margin-inline: -0.5rem; }
+  .cue, .clause-english, .text .source { direction: ltr; }
+  .text .source { display: block; order: 0; margin-right: 0.5rem; }
   .clause, .line { display: contents; }
   .text::before { content: ''; order: 1; flex: 1 0 0; }
-  .clause-english { order: 3; margin-left: 0.5rem; font-size: 1.125rem; }
+  .clause-english { order: 3; margin-left: 0.5rem; font-size: clamp(1.125rem, 1.8vw, 1.625rem); font-weight: 500; letter-spacing: -0.018em; }
   .clause + .clause .clause-english { order: 2; margin-left: 0.25em; }
-  .text::after { content: ''; order: 4; flex: 0 0 100%; height: clamp(4px, 1.2svh, 12px); }
+  .text::after { content: ''; order: 4; flex: 0 0 100%; height: 0; }
   .w { order: 5; padding-inline: 0.5rem; font-family: var(--type-arabic-line-family); font-size: clamp(2.625rem, min(5vw, 11svh), 4.75rem); }
 
   .taken-apart { display: block; height: calc(clamp(36px, 7svh, 64px) + 3rem); }

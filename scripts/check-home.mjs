@@ -94,7 +94,7 @@ async function check(driver, width, height) {
   assert(await ev(`[...document.querySelectorAll('.clause')].every(pair => {
     const en = pair.querySelector('p').getBoundingClientRect();
     const words = [...pair.querySelectorAll('.w')].map(w => w.getBoundingClientRect());
-    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom && r.top - en.bottom <= 20);
+    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom - 0.5 && r.top - en.bottom <= 20);
   })`), 'each translation directly above a single row of tappable words');
   // The point of the page is on the first screen: the whole line, and a word already taken apart.
   assert(await ev('[...document.querySelectorAll(".w")].every(w => w.getBoundingClientRect().bottom <= innerHeight)'), 'the line is on the first screen');

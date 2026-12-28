@@ -6,6 +6,45 @@
  "english": "For indeed, when you speak a word, it owns you and you do not own it.",
  "clause": 4,
  "open": 4,
+ "english_words": [
+  {
+   "text": "For indeed,",
+   "word": 0
+  },
+  {
+   "text": "when",
+   "word": 1
+  },
+  {
+   "text": "you speak",
+   "word": 2
+  },
+  {
+   "text": "a word,",
+   "word": 3
+  },
+  {
+   "text": "it owns you",
+   "word": 4
+  },
+  {
+   "text": "and",
+   "word": 5
+  },
+  {
+   "text": "you",
+   "word": 6
+  },
+  {
+   "text": "do not",
+   "word": 5
+  },
+  {
+   "text": "own it.",
+   "word": 6
+  }
+ ],
+ "english_clause": 4,
  "words": [
   {
    "arabic": "فَإِنَّكَ",
