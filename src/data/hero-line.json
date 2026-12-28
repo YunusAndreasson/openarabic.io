@@ -1,140 +1,82 @@
 {
- "source": "Sentence 4996 as stored in Supabase, snapshot 69c2de90 of 2026-12-28: arabic, english and each word's English byte for byte. Chosen because six of its seven words have parts that join to their English, in six colours. Segments are the output of the app's analyser of 2026-12-28 (utils/arabicGrammar, getArabicRuns and getEnglishRuns). Word audio is each word row's stored track, copied unchanged. The speaker is named two lines earlier in the same text (sentence 4994).",
- "scholar": "Al-Shāfiʿī",
- "work": "quoted by an-Nawawī",
- "arabic": "فَإِنَّكَ إِذَا تَكَلَّمْتَ بِالْكَلِمَةِ مَلَكَتْكَ وَلَمْ تَمْلِكْهَا",
- "english": "For indeed, when you speak a word, it owns you and you do not own it.",
+ "source": "Sentence 6938 as stored in Supabase, snapshot 69c2de90 of 2026-12-28: arabic, english and each word's English byte for byte. Chosen because all eight of its words have parts that join to their English, 13 pairs in six colours, the most of any line with no word left plain. Segments are the output of the app's analyser of 2026-12-28 (utils/arabicGrammar, getArabicRuns and getEnglishRuns). Word audio is each word row's stored track, copied unchanged.",
+ "scholar": "Ibn Taymiyyah",
+ "work": "al-ʿUbūdiyya",
+ "arabic": "وَهَذَا الْعَبْدُ يَسْأَلُ رَبَّهُ وَيَتَضَرَّعُ إِلَيْهِ وَيَتَوَكَّلُ عَلَيْهِ",
+ "english": "And this servant asks his Lord, and begs Him, and relies on Him.",
  "clause": 4,
- "open": 4,
+ "open": 0,
  "english_words": [
   {
-   "text": "For indeed,",
+   "text": "And this",
    "word": 0
   },
   {
-   "text": "when",
+   "text": "servant",
    "word": 1
   },
   {
-   "text": "you speak",
+   "text": "asks",
    "word": 2
   },
   {
-   "text": "a word,",
+   "text": "his Lord,",
    "word": 3
   },
   {
-   "text": "it owns you",
+   "text": "and begs",
    "word": 4
   },
   {
-   "text": "and",
+   "text": "Him,",
    "word": 5
   },
   {
-   "text": "you",
+   "text": "and relies",
    "word": 6
   },
   {
-   "text": "do not",
-   "word": 5
-  },
-  {
-   "text": "own it.",
-   "word": 6
+   "text": "on Him.",
+   "word": 7
   }
  ],
  "english_clause": 4,
  "words": [
   {
-   "arabic": "فَإِنَّكَ",
-   "english": "for indeed you",
+   "arabic": "وَهَذَا",
+   "english": "and this",
    "segments": [
     {
-     "text": "فَ",
+     "text": "وَ",
      "color": "part-conjunction"
     },
     {
-     "text": "إِنَّ",
+     "text": "هَذَا",
      "color": "part-particle"
-    },
-    {
-     "text": "كَ",
-     "color": "part-pronoun"
     }
    ],
    "english_segments": [
     {
-     "text": "for",
+     "text": "and",
      "color": "part-conjunction"
     },
     {
-     "text": "indeed",
+     "text": "this",
      "color": "part-particle"
-    },
-    {
-     "text": "you",
-     "color": "part-pronoun"
     }
    ],
-   "audio": "word-45646.mp3"
+   "audio": "word-58103.mp3"
   },
   {
-   "arabic": "إِذَا",
-   "english": "when",
+   "arabic": "الْعَبْدُ",
+   "english": "the servant",
    "segments": [
-    {
-     "text": "إِذَا",
-     "color": null
-    }
-   ],
-   "english_segments": [
-    {
-     "text": "when",
-     "color": null
-    }
-   ],
-   "audio": "word-45647.mp3"
-  },
-  {
-   "arabic": "تَكَلَّمْتَ",
-   "english": "you speak",
-   "segments": [
-    {
-     "text": "تَكَلَّمْ",
-     "color": null
-    },
-    {
-     "text": "تَ",
-     "color": "part-subject"
-    }
-   ],
-   "english_segments": [
-    {
-     "text": "you",
-     "color": "part-subject"
-    },
-    {
-     "text": "speak",
-     "color": null
-    }
-   ],
-   "audio": "word-45648.mp3"
-  },
-  {
-   "arabic": "بِالْكَلِمَةِ",
-   "english": "the word",
-   "segments": [
-    {
-     "text": "بِ",
-     "color": null
-    },
     {
      "text": "الْ",
      "color": "part-article"
     },
     {
-     "text": "كَلِمَةِ",
+     "text": "عَبْدُ",
      "color": null
     }
    ],
@@ -144,56 +86,77 @@
      "color": "part-article"
     },
     {
-     "text": "word",
+     "text": "servant",
      "color": null
     }
    ],
-   "audio": "word-45649.mp3"
+   "audio": "word-58104.mp3"
   },
   {
-   "arabic": "مَلَكَتْكَ",
-   "english": "it owns you",
+   "arabic": "يَسْأَلُ",
+   "english": "he asks",
    "segments": [
     {
-     "text": "مَلَكَ",
-     "color": null
-    },
-    {
-     "text": "تْ",
+     "text": "يَ",
      "color": "part-subject"
     },
     {
-     "text": "كَ",
+     "text": "سْأَلُ",
+     "color": null
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "he",
+     "color": "part-subject"
+    },
+    {
+     "text": "asks",
+     "color": null
+    }
+   ],
+   "audio": "word-58105.mp3"
+  },
+  {
+   "arabic": "رَبَّهُ",
+   "english": "his Lord",
+   "segments": [
+    {
+     "text": "رَبَّ",
+     "color": null
+    },
+    {
+     "text": "هُ",
      "color": "part-pronoun"
     }
    ],
    "english_segments": [
     {
-     "text": "it",
-     "color": "part-subject"
-    },
-    {
-     "text": "owns",
-     "color": null
-    },
-    {
-     "text": "you",
+     "text": "his",
      "color": "part-pronoun"
+    },
+    {
+     "text": "Lord",
+     "color": null
     }
    ],
-   "audio": "word-45650.mp3"
+   "audio": "word-58106.mp3"
   },
   {
-   "arabic": "وَلَمْ",
-   "english": "and not",
+   "arabic": "وَيَتَضَرَّعُ",
+   "english": "and he begs",
    "segments": [
     {
      "text": "وَ",
      "color": "part-conjunction"
     },
     {
-     "text": "لَمْ",
-     "color": "part-negation"
+     "text": "يَ",
+     "color": "part-subject"
+    },
+    {
+     "text": "تَضَرَّعُ",
+     "color": null
     }
    ],
    "english_segments": [
@@ -202,44 +165,98 @@
      "color": "part-conjunction"
     },
     {
-     "text": "not",
-     "color": "part-negation"
-    }
-   ],
-   "audio": "word-45651.mp3"
-  },
-  {
-   "arabic": "تَمْلِكْهَا",
-   "english": "you own it",
-   "segments": [
-    {
-     "text": "تَ",
+     "text": "he",
      "color": "part-subject"
     },
     {
-     "text": "مْلِكْ",
+     "text": "begs",
      "color": null
+    }
+   ],
+   "audio": "word-58107.mp3"
+  },
+  {
+   "arabic": "إِلَيْهِ",
+   "english": "to Him",
+   "segments": [
+    {
+     "text": "إِلَيْ",
+     "color": "part-preposition"
     },
     {
-     "text": "هَا",
+     "text": "هِ",
      "color": "part-pronoun"
     }
    ],
    "english_segments": [
     {
-     "text": "you",
-     "color": "part-subject"
+     "text": "to",
+     "color": "part-preposition"
     },
     {
-     "text": "own",
-     "color": null
-    },
-    {
-     "text": "it",
+     "text": "Him",
      "color": "part-pronoun"
     }
    ],
-   "audio": "word-45652.mp3"
+   "audio": "word-58108.mp3"
+  },
+  {
+   "arabic": "وَيَتَوَكَّلُ",
+   "english": "and he relies",
+   "segments": [
+    {
+     "text": "وَ",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "يَ",
+     "color": "part-subject"
+    },
+    {
+     "text": "تَوَكَّلُ",
+     "color": null
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "and",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "he",
+     "color": "part-subject"
+    },
+    {
+     "text": "relies",
+     "color": null
+    }
+   ],
+   "audio": "word-58109.mp3"
+  },
+  {
+   "arabic": "عَلَيْهِ",
+   "english": "on Him",
+   "segments": [
+    {
+     "text": "عَلَيْ",
+     "color": "part-preposition"
+    },
+    {
+     "text": "هِ",
+     "color": "part-pronoun"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "on",
+     "color": "part-preposition"
+    },
+    {
+     "text": "Him",
+     "color": "part-pronoun"
+    }
+   ],
+   "audio": "word-58110.mp3"
   }
  ]
 }

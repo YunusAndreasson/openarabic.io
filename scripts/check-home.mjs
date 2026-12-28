@@ -94,8 +94,14 @@ async function check(driver, width, height) {
   assert(await ev(`[...document.querySelectorAll('.clause')].every(pair => {
     const en = pair.querySelector('p').getBoundingClientRect();
     const words = [...pair.querySelectorAll('.w')].map(w => w.getBoundingClientRect());
-    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom - 0.5 && r.top - en.bottom <= 20);
+    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom - 0.5 && r.top - en.bottom <= 36);
   })`), 'each translation directly above a single row of tappable words');
+  // The marks stand high over the letters, so the air is measured from the open word's pane, which is set round them.
+  assert(await ev(`(() => {
+    const w = document.querySelector('.w:has(:checked)'), pane = getComputedStyle(w, '::before');
+    const en = w.closest('.clause').querySelector('p').getBoundingClientRect();
+    return w.getBoundingClientRect().top + parseFloat(pane.top) - en.bottom >= 3;
+  })()`), 'the open word stands clear of the translation');
   // The point of the page is on the first screen: the whole line, and a word already taken apart.
   assert(await ev('[...document.querySelectorAll(".w")].every(w => w.getBoundingClientRect().bottom <= innerHeight)'), 'the line is on the first screen');
   if (height >= 600) assert(await ev(`document.querySelector(".joined:has(.threads):nth-child(${line.open + 1}) .joined-english").getBoundingClientRect().bottom <= innerHeight`), 'the open word and its English are on the first screen');

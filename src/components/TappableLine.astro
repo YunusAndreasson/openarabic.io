@@ -26,9 +26,11 @@ interface Part {
 const parts = (list: Part[], stored: string, between: string) => (list.map((part) => part.text).join(between) === stored ? list : [{ text: stored, color: null }]);
 const paint = (part: Part) => (part.color ? `--part:var(--color-${part.color})` : undefined);
 
-// The word that is open when the page arrives: "it owns you", three parts and the heart of the line.
+// The word that is open when the page arrives: the first, where the reading starts.
 const { open } = line;
-if (line.words[open]?.segments.length !== 3) throw new Error('hero-line.json: open on a word with three parts.');
+if ((line.words[open]?.segments.length ?? 0) < 2) throw new Error('hero-line.json: open on a word that comes apart.');
+// Which side of its row a word stands on. Its English keeps to the page's edge there, and its sound goes on the inner side.
+const side = (index: number) => [index === 0 && 'first', index === indexed.length - 1 && 'last', (index === 0 || index === split) && 'row-first', (index === split - 1 || index === indexed.length - 1) && 'row-last'];
 ---
 
 <div class="passage">
@@ -54,7 +56,7 @@ if (line.words[open]?.segments.length !== 3) throw new Error('hero-line.json: op
   <div class="taken-apart">
     {
       indexed.map(({ word, index }) => (
-        <div class="joined" id={`p${index}`} style={`position-anchor:--w${index}`}>
+        <div class:list={['joined', side(index)]} id={`p${index}`} style={`position-anchor:--w${index}`}>
           <p class="joined-arabic" lang="ar" dir="rtl">{parts(word.segments, word.arabic, '').map((part) => <span style={paint(part)}>{part.text}</span>)}</p>
           <div class="joined-said">
             <p class="joined-english" data-stored>{parts(word.english_segments, word.english, ' ').map((part, i) => <>{i > 0 && ' '}<span style={paint(part)}>{part.text}</span></>)}</p>
