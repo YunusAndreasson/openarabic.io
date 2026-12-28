@@ -158,7 +158,8 @@ async function searchPage(url: URL, page: Response): Promise<Response> {
 async function audioFile(request: Request, env: Env): Promise<Response> {
   const asset = await env.ASSETS.fetch(request);
   const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/);
-  if (asset.status !== 200 || !range) {
+  // HTTP defines ranges for GET only: a HEAD has no bytes to cut, and gets the whole file's headers.
+  if (asset.status !== 200 || !range || request.method !== 'GET') {
     const whole = new Response(asset.body, asset);
     whole.headers.set('Accept-Ranges', 'bytes');
     return finish(whole);
@@ -172,7 +173,7 @@ async function audioFile(request: Request, env: Env): Promise<Response> {
   headers.set('Accept-Ranges', 'bytes');
   headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
   headers.set('Content-Length', String(end - start + 1));
-  return finish(new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers }));
+  return finish(new Response(bytes.slice(start, end + 1), { status: 206, headers }));
 }
 
 export default {

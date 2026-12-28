@@ -356,10 +356,10 @@ await build({
 });
 const { default: worker } = await import(pathToFileURL(workerFile).href);
 const TRACK = Uint8Array.from({ length: 200 }, (_, index) => index);
-async function asked(route, headers = {}) {
+async function asked(route, headers = {}, method = 'GET') {
   const counted = [];
-  const env = { COUNTS: { writeDataPoint: (point) => counted.push(point.blobs.join(' ')) }, ASSETS: { fetch: async () => new Response(TRACK) } };
-  const response = await worker.fetch(new Request(`https://openarabic.io${route}`, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64)', ...headers } }), env, {});
+  const env = { COUNTS: { writeDataPoint: (point) => counted.push(point.blobs.join(' ')) }, ASSETS: { fetch: async (request) => new Response(request.method === 'HEAD' ? null : TRACK) } };
+  const response = await worker.fetch(new Request(`https://openarabic.io${route}`, { method, headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64)', ...headers } }), env, {});
   return { response, counted: counted.join() };
 }
 const same = (name, got, wanted) => check(name, JSON.stringify(got) === JSON.stringify(wanted), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`);
@@ -387,6 +387,7 @@ same('Audio answers a byte range with exactly those bytes, and refuses one past 
   const { response } = await asked('/_astro/track.mp3', { range });
   return [range, response.status, response.headers.get('content-range'), new Uint8Array(await response.arrayBuffer()).join()];
 })), RANGES);
+same('A HEAD for audio ignores the range', (await asked('/_astro/track.mp3', { range: 'bytes=0-1' }, 'HEAD')).response.status, 200);
 
 // ---- Rules for the source itself
 const { dependencies, devDependencies } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
