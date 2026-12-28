@@ -23,7 +23,7 @@ h2, h3, h4 { margin: 0; }
 [hidden] { display: none !important; }
 /* A photo's description shows only if it fails to load, not as faint text while it arrives. */
 main img { color: transparent; }
-.quiet-arrow, .scholar > svg { transition: translate var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease); }
+.scholar > svg { transition: translate var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease); }
 
 /* ---------- The bar ----------
    Clear over the first photograph, then the page's own black: a heading passing under it must not show through its words. */

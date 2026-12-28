@@ -12,8 +12,7 @@ Copyright (c) 2026 Yūnus Andréasson, except where a third party is named.
   Some article images come from third parties, and none may be reused from
   this repository. [docs/provenance.md](docs/provenance.md) says where each
   photograph came from.
-- **App screens**, captured from the OpenArabic app: the `screens/` folder,
-  `ios-*` and `02-word-card.*` in `src/assets/story/`,
+- **App screens**, captured from the OpenArabic app: `src/assets/story/screens/`
   and `docs/specimens/app-captures/`.
 - **Texts, translations, notes and audio:** `src/data/`,
   `public/books/al-fawaid.pdf`, `vendor/word-enrichment.ts` and every `.mp3`
@@ -22,7 +21,7 @@ Copyright (c) 2026 Yūnus Andréasson, except where a third party is named.
   OpenArabic are what is reserved. The Al-Fawāʾid PDF is free to share under
   the site's [terms](https://openarabic.io/terms).
 - **The OpenArabic name, its ring mark and the social card:**
-  `public/oa-logo.png`, `public/mark-64.png`, `src/assets/story/mark-dark-64.png`,
+  `public/oa-logo.png`, `public/mark-64.png`,
   `docs/specimens/shared/mark-dark-64.png`, `src/components/Logo.astro` and
   `public/og.jpg`.
 
