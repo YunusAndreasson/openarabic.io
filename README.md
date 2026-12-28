@@ -24,7 +24,7 @@
 
 <br>
 
-<img src=".github/readme/reader.jpg" alt="The reader on a laptop: Ibn al-Qayyim's lines from Madārij al-Sālikīn, each Arabic line with its English under it and the parts of each word in colour. The card for وَفَسَادُ is open under the word: &quot;and distortion&quot;, a grammar note, Play and Full entry.">
+<img src=".github/readme/reader.jpg" alt="The reader on a laptop: Ibn al-Qayyim's lines from Madārij al-Sālikīn, each Arabic line with its English under it and the parts of each word in colour. The card for وَفَسَادُ is open under the word: &quot;and distortion&quot;, a grammar note, a sound button and Full entry.">
 
 OpenArabic is a free app for people who finished an Arabic course and still
 can't read a book: excerpts from 22 classical works by six scholars, with
@@ -42,12 +42,12 @@ dictionary on the web. It has no accounts, sign-up or admin.
   dictionary page, so a text still reads with JavaScript off, and the script
   that adds the card is about 1 KB gzipped.
 - **Dictionary.** 9,300+ word pages with meanings, audio and example
-  sentences from the texts, at the same addresses as on the old site, so
-  search results still land. Search runs in the Worker against an index
-  bundled at build.
-- **Try it.** Near the end of the home page is a line from Ibn al-Jawzī: tap
-  the words you don't know, then hide the English and read it. The app has no
-  Arabic-only reader, so that moment belongs to the page.
+  sentences from the texts. When a word is renamed or joins another, its old
+  address redirects, so search results still land. Search runs in the Worker
+  against an index bundled at build.
+- **Try it.** Right under the home page's opening is a line from Ibn al-Jawzī:
+  tap the words you don't know, then hide the English and read it. The app has
+  no Arabic-only reader, so that moment belongs to the page.
 - **Word colour.** Colour shows how multi-part words are built: the article,
   a joined preposition or conjunction, a possessive ending. The parts come from
   the app's own classifier, so the web and the app agree.
@@ -62,10 +62,10 @@ dictionary on the web. It has no accounts, sign-up or admin.
 
 <table>
   <tr>
-    <td width="25%"><img src=".github/readme/app-chapter.jpg" alt="The home page on a phone, in its Read chapter: &quot;One tap gives you the meaning, a grammar note and audio.&quot; over a real capture of the app's card for كِتَاب, book, with its root k-t-b and Add to practice."></td>
-    <td width="25%"><img src=".github/readme/try-it.jpg" alt="Near the end of the home page, on a phone: &quot;Try it. Tap a word you don't know.&quot; over a line from Ibn al-Jawzī, with the card for لَمْ open: &quot;did not&quot;, a grammar note and audio."></td>
-    <td width="25%"><img src=".github/readme/reader-phone.jpg" alt="Returning to God on a phone, with the card for التَّوْفِيقِ open as a bottom sheet: &quot;of success&quot;, a grammar note, Play and Full entry."></td>
-    <td width="25%"><img src=".github/readme/word-page.jpg" alt="The dictionary page for كتاب, book, on a phone: Arabic and English audio and an example sentence from a classical text."></td>
+    <td width="25%"><img src=".github/readme/app-chapter.jpg" alt="The home page on a phone: &quot;Look up a word without losing your place.&quot; over a real capture of the app's card for وَالْفَرَجُ, &quot;and the relief&quot;, with its three parts in colour and Add to practice."></td>
+    <td width="25%"><img src=".github/readme/try-it.jpg" alt="The home page on a phone: &quot;Which word means a book? Tap any word to check.&quot; over a line from Ibn al-Jawzī, with the card for كِتَابًا open: &quot;a book&quot;, a tick, a grammar note and a sound button."></td>
+    <td width="25%"><img src=".github/readme/reader-phone.jpg" alt="Returning to God on a phone, with the card for التَّوْفِيقِ open as a bottom sheet: &quot;of success&quot;, a grammar note, a sound button and Full entry."></td>
+    <td width="25%"><img src=".github/readme/word-page.jpg" alt="The dictionary page for كِتَابٌ, book, on a phone: Arabic and English audio and an example sentence from a classical text."></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Read</b>, the app on the page</sub></td>
@@ -119,7 +119,7 @@ the rules that keep a deploy from touching anything but this site's Worker.
 - [Playwright](https://playwright.dev) for the lab budgets and the reader's
   checks
 - [design.md](https://github.com/google-labs-code/design.md) to lint
-  DESIGN.md and generate its tokens
+  DESIGN.md
 
 ## License
 
