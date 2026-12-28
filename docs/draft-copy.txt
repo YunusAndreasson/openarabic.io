@@ -586,7 +586,7 @@ Al-Fawāʾid by Ibn al-Qayyim, a free PDF in Arabic and English
 The app’s sheet for the word السَّلِيمُ, the sound: its parts in colour, an audio button, Add to practice, a grammar note and its root.
 The app’s sheet for the word وَالْفَرَجُ: and the relief, its parts in colour, an audio button, Add to practice and a grammar note.
 
-First screen's line, 2026-12-28, as stored (sentence 4996)
-For indeed, when you speak a word, it owns you and you do not own it.
-for indeed you / when / you speak / the word / it owns you / and not / you own it
-Al-Shāfiʿī, quoted by an-Nawawī
+# First screen's line, 2026-12-28, as stored (sentence 6938)
+And this servant asks his Lord, and begs Him, and relies on Him.
+and this / the servant / he asks / his Lord / and he begs / to Him / and he relies / on Him
+Ibn Taymiyyah, al-ʿUbūdiyya
