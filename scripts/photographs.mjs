@@ -20,6 +20,7 @@ const TALL = 1000;
 // light: exposure. toe: how fast the shade falls to the ground. colour: 1 keeps the original's. glow: light spilling round a highlight, as in film.
 // tall: the phone's cut, as [left, top, width, height] in shares of the original.
 const PHOTOGRAPHS = {
+  curtain: { light: 1, toe: 1.12, colour: 0.95, glow: 0.15, tall: [0.535, 0, 0.465, 0.86] },
   ring: { light: 1, toe: 1.16, colour: 0.95, glow: 0.2, tall: [0.06, 0.08, 0.54, 0.9] },
   ferry: { light: 1.2, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.52, 0.8] },
   quay: { light: 1.05, toe: 1.1, colour: 0.9, glow: 0.15, tall: [0.48, 0.04, 0.52, 0.96] },

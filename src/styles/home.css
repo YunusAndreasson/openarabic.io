@@ -73,47 +73,32 @@ main img { color: transparent; }
   @media (resolution >= 2dppx) { --grain: 128px; }
 }
 
-/* ---------- The first screen ---------- */
+/* ---------- The first screen ----------
+   A photograph, one headline, and the line itself with one word taken apart: what the app does, before a word about it. */
 .hero {
-  /* Only sideways: the phone's shadow falls on into the next section. */
   position: relative; isolation: isolate; overflow-x: clip;
   /* The bar's words stand on this while the bar is clear. */
   &::before { content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--bar) * 2.4); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 84%, transparent) 10%, color-mix(in oklch, var(--color-surface) 60%, transparent) 40%, color-mix(in oklch, var(--color-surface) 18%, transparent) 74%, transparent); }
-  /* The reader stands on the words: his feet are 70% down the picture, which is moved up until they are just above the headline. */
-  --words-at: calc(var(--bar) + clamp(110px, min(56vw, 100svh - 29rem), 290px));
-  --height: calc(var(--bar) + clamp(185px, min(91vw, 46svh), 460px));
-  & .backdrop { --shade: linear-gradient(to bottom, transparent 70%, color-mix(in oklch, var(--color-surface) 58%, transparent) 75%, color-mix(in oklch, var(--color-surface) 78%, transparent) 84%); top: min(0px, var(--words-at) - 14px - 0.7 * var(--height)); bottom: auto; height: var(--height); mask-image: linear-gradient(to bottom, var(--color-on-primary) 70%, transparent 99%); }
-  & .backdrop img { object-position: 50% 100%; }
+  /* --sky is the photograph left free above the headline. */
+  --sky: calc(var(--bar) + clamp(64px, 100svh - 41.5rem, 270px));
+  & .backdrop { bottom: auto; height: calc(var(--sky) + 96px); mask-image: linear-gradient(to bottom, var(--color-on-primary) 44%, color-mix(in oklch, var(--color-on-primary) 42%, transparent) 72%, transparent 98%); }
+  & .backdrop img { object-position: var(--hero-tall, 50% 40%); }
 }
 /* On a layer of its own: Safari's engine paints a picture that moves with the scroll over plain text in front of it, and the
    whole first screen went dark. */
-.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 8px; }
+.hero-inner { position: relative; z-index: 1; display: grid; gap: clamp(14px, 2.6svh, 28px); padding-block: var(--sky) 8px; }
 .hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
-.intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; & span { white-space: nowrap; } }
-.lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
-.hero .stores { margin-top: clamp(16px, 3svh, 28px); }
+.hero-foot { display: grid; gap: 14px; }
+.fine { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.45; }
 .offer-note { margin-top: 12px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
-.hero-try {
-  margin-top: 4px;
-  & a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; border-radius: 6px; font-size: 1rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease); }
-  & svg { transition: translate var(--duration-lift) var(--spring); }
-  @media (hover: hover) { & a:hover { color: var(--color-primary-hover); & svg { translate: 0 4px; } } }
-}
 .badge { border-radius: 8px; transition: opacity var(--duration-state) var(--ease), scale var(--duration-state) var(--spring); &:active { scale: 0.97; } }
-.hero-art {
-  position: relative; isolation: isolate; justify-content: center; align-items: flex-start;
-  /* The phone stands beside the words. Under them it would fill the window before the line to try. */
-  @media (width < 56.25rem) { display: none; }
-  @media (width >= 56.25rem) { display: flex; }
-}
-
 /* ---------- Shared by the features ---------- */
 /* One radius and one edge for the few surfaces that are boxes: the player, a card, the start list. */
 .tile { position: relative; border: 1px solid var(--edge); border-radius: calc(var(--radius-capture) * var(--smooth)); corner-shape: squircle; background: var(--color-surface-raised); }
 .feature, .library { padding-top: var(--section); }
 .feature-grid, .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .feature h2 { font-size: clamp(1.875rem, 3.7vw, 3.125rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
-:is(.sec-head h2, .payoff-title, .closing h2) { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+:is(.sec-head h2, .closing h2) { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
 .sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
 .source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
@@ -215,15 +200,8 @@ main img { color: transparent; }
 .qr { display: block; width: 84px; height: 84px; background: var(--color-on-surface); shape-rendering: crispEdges; & path { fill: none; stroke: var(--color-surface); stroke-width: 1; } }
 footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding-inline: var(--gutter); }
 
-/* ---------- Between a phone and a laptop ---------- */
-@media (width < 56.25rem) and (aspect-ratio >= 4/7) {
-  /* A shallower banner: the reader and the floor in front of him. */
-  .hero { --words-at: calc(var(--bar) + min(43vw, 34svh, 18rem)); --height: calc(var(--bar) + min(63vw, 38svh, 26rem)); & .backdrop img { object-position: 50% 80%; } }
-}
-
 /* A phone on its side: the wide frame, with the closing words on its dark wall. */
 @media (width < 56.25rem) and (orientation: landscape) {
-  .hero .backdrop { mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent); & img { object-position: 50% 74%; } }
   :is(.remember, .listen) { padding-top: 50vw; & .backdrop { height: 56.25vw; } }
   .closing {
     & .backdrop { height: 100%; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 84%, transparent); }
@@ -237,29 +215,26 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
 @media (width >= 56.25rem) {
   .footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gap); & .footer-brand { margin-top: -6px; } }
 
-  /* A photograph is shown whole, at the window's own width. In the first one the reader stands on the words: --words is the
-     room they take at the foot of the window, and the picture is moved up until his feet are just above it. */
+  /* The photograph whole, at the window's own width: the reader on its right, the headline on its quiet left, and the line on
+     the page's black where it ends. */
   .hero {
-    --words: 26.5rem; --feet: min(41.9vw, 100svh - var(--words));
     & .backdrop {
-      top: calc(var(--feet) - 41.9vw); height: 56.25vw; mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent);
-      /* The sun stops at his feet, so the headline never stands on lit floor. */
-      --shade: linear-gradient(to bottom, transparent 74.6%, color-mix(in oklch, var(--color-surface) 56%, transparent) calc(74.6% + 26px), color-mix(in oklch, var(--color-surface) 70%, transparent) 79%, color-mix(in oklch, var(--color-surface) 80%, transparent) 86%);
+      /* The line takes the same room at the foot of any window, so the picture fades by the distance from there: --line is where the first words stand. */
+      --line: 28.5rem; height: 100%; mask-image: linear-gradient(to bottom, var(--color-on-primary) calc(100% - var(--line) - 8rem), color-mix(in oklch, var(--color-on-primary) 24%, transparent) calc(100% - var(--line)), transparent calc(100% - 9rem));
+      @media (width >= 100rem) { --line: 33rem; }
+      --shade: linear-gradient(to right, color-mix(in oklch, var(--color-surface) 62%, transparent), transparent 52%);
     }
+    /* A tall window cuts the wall, not the reader. */
+    & .backdrop img { object-position: 84% 40%; }
     & h1 { font-size: clamp(2.625rem, 4.95vw, 4.5rem); }
   }
-  .hero-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; min-height: calc(var(--feet) + var(--words)); padding-block: calc(var(--bar) + 24px) 36px; }
-  .hero-words { grid-column: 1 / span 8; display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; & > * { grid-column: 1 / -1; } & .stores { grid-column: 1; } & .hero-try { grid-area: 4 / 2; margin-top: clamp(16px, 3svh, 28px); } }
-  .hero-art {
-    --dw: clamp(13rem, min(24vw, (100svh - var(--bar) - 116px) * 0.45), 20rem); grid-area: 1 / 9 / auto / -1; align-self: center;
-  }
-  .intro { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); }
-  .lede { max-width: none; }
+  .hero-inner { align-content: end; min-height: min(100svh, 90rem); padding-block: calc(var(--bar) + 24px) 28px; }
+  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 8px; & .fine { text-align: right; } }
 
   /* Read: the claim and its notes on the page's left line, beside the line and the tapped word they explain. */
   .feature.read {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap);
-    & > h2 { grid-area: 2 / 1 / auto / span 5; }
+    & > header { grid-area: 2 / 1 / auto / span 5; }
     & > .notes { grid-area: 3 / 1 / auto / span 5; margin-top: 28px; }
     & .shelf { --dw: clamp(11.5rem, min(18.5vw, (100svh - var(--bar) - 150px) * 0.45), 17rem); grid-area: 1 / 6 / -1 / -1; justify-content: flex-end; gap: clamp(20px, 2.4vw, 32px); margin-top: 0; padding: 24px 0 72px; }
   }
@@ -310,27 +285,19 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
 /* ---------- Very short phones ----------
    Tighten the first screen so the whole offer still fits. */
 @media (width < 56.25rem) and (height <= 600px) {
-  .hero {
-    --words-at: calc(var(--bar) + min(33vw, 8rem)); --height: calc(var(--bar) + 160px);
-    & .backdrop img { @media (orientation: landscape) { object-position: 50% 76%; } }
-    & .stores { margin-top: 12px; }
-  }
-  .hero-inner { gap: 20px; padding-block: var(--words-at) 20px; }
-  .intro { margin-top: 10px; font-size: 1rem; }
-  .lede { font-size: 0.9375rem; }
   .badge img { height: 44px; &[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; } }
+  .hero-inner { gap: 12px; }
+  .hero .backdrop { mask-image: linear-gradient(to bottom, var(--color-on-primary) 30%, color-mix(in oklch, var(--color-on-primary) 30%, transparent) 62%, transparent 98%); }
   .offer-note { margin-top: 8px; font-size: 0.8125rem; }
-  .hero-try { margin-top: 0; }
 }
 
 /* ---------- Motion ----------
    Tied to the scroll, so it moves as fast as the reader does and stands wherever they stop. The page is whole without it. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes arrive { from { opacity: 0; translate: 0 20px; filter: blur(6px); } }
-  .hero h1 span, .hero-words > :not(h1), .hero-art { animation: arrive 0.8s var(--home-ease) calc(var(--step, 0) * 70ms) backwards; }
+  .hero h1 span, .hero-inner > :not(h1) { animation: arrive 0.8s var(--home-ease) calc(var(--step, 0) * 70ms) backwards; }
   .hero h1 span:nth-child(2) { --step: 1; }
-  .hero-words > :not(h1) { --step: 2; }
-  .hero-art { --step: 3; animation-duration: 1.1s; }
+  .hero-inner > :not(h1) { --step: 2; }
 
   @supports (animation-timeline: view()) {
     @keyframes rise { from { opacity: 0; translate: 0 36px; } }

@@ -1,15 +1,69 @@
-// The page reads whole without this file. It gives the two players their own controls and lets a word's sheet be dragged
-// away. Everything else that moves is CSS: src/styles/home.css.
+// The page reads whole without this file. It draws the threads between a word's parts and their English, and gives the
+// recordings their own controls. Everything else that moves is CSS: src/styles/home.css.
+
+// A thread from each part of a word to its English. Where the parts stand depends on the font and the window, so they are
+// measured, and again when either changes. The first of the Arabic is on the right and of the English on the left, so
+// threads cross: that is the point.
+const joined = [...document.querySelectorAll<HTMLElement>('.joined')].map((word) => {
+  const [arabic, english] = ['.joined-arabic', '.joined-english'].map((side) => word.querySelector<HTMLElement>(side)!);
+  const spans = [...english.querySelectorAll('span')];
+  const threads = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  threads.classList.add('threads');
+  threads.ariaHidden = 'true';
+  // Parts pair by their colour, which is how the app pairs them. Those with none are the stem, and pair with each other.
+  let from = 0;
+  const pairs = [...arabic.querySelectorAll('span')].map((part, step) => {
+    const start = from;
+    from += part.textContent.length;
+    const color = part.style.getPropertyValue('--part');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('pathLength', '1');
+    path.style.cssText = `--step:${step};${color && `--part:${color}`}`;
+    return { start, end: from, path, to: spans.find((span) => span.style.getPropertyValue('--part') === color) };
+  });
+  threads.append(...pairs.flatMap(({ path, to }) => (to ? [path] : [])));
+  word.append(threads);
+  return { word, arabic, english, pairs };
+});
 
 // iOS below 26.2 breaks a word's joins at a coloured part, so there a word keeps one colour. The reader does the same.
 if (!CSS.supports('field-sizing: content')) {
-  for (const word of document.querySelectorAll('.w')) word.textContent = word.textContent;
+  for (const word of document.querySelectorAll<HTMLElement>('.joined-arabic')) word.textContent = word.textContent;
+  for (const word of document.querySelectorAll('.w')) word.replaceChildren(word.querySelector('input')!, word.textContent);
 }
+
+/** Where the letters from `start` to `end` stand, whether or not the word is still in parts. */
+function letters(word: HTMLElement, start: number, end: number) {
+  const range = document.createRange();
+  const texts = document.createTreeWalker(word, NodeFilter.SHOW_TEXT);
+  for (let at = 0, node = texts.nextNode(); node; at += node.textContent!.length, node = texts.nextNode()) {
+    const length = node.textContent!.length;
+    if (start >= at && start < at + length) range.setStart(node, start - at);
+    if (end > at && end <= at + length) range.setEnd(node, end - at);
+  }
+  return range.getBoundingClientRect();
+}
+function thread() {
+  for (const { word, arabic, english, pairs } of joined) {
+    const box = word.getBoundingClientRect();
+    // Under the lowest mark, and over the tallest letter.
+    const top = arabic.getBoundingClientRect().bottom - box.top - 2;
+    const bottom = english.getBoundingClientRect().top - box.top - 4;
+    for (const { start, end, path, to } of pairs) {
+      if (!to) continue;
+      const [a, b] = [letters(arabic, start, end), to.getBoundingClientRect()].map((r) => r.left + r.width / 2 - box.left);
+      const middle = (top + bottom) / 2;
+      path.setAttribute('d', `M${a} ${top}C${a} ${middle} ${b} ${middle} ${b} ${bottom}`);
+    }
+  }
+}
+new ResizeObserver(thread).observe(document.querySelector('.taken-apart')!);
+document.fonts.ready.then(thread);
 
 // A button names its recording in the markup, `commandfor` and `command="--toggle"`. Where a browser can't do that, the
 // native controls stay.
 if ('commandForElement' in HTMLButtonElement.prototype) {
-  const recordings = document.querySelectorAll<HTMLAudioElement>('.word-card audio, .player audio');
+  const recordings = document.querySelectorAll<HTMLAudioElement>('.joined audio, .player audio');
   for (const audio of recordings) {
     const button = document.querySelector<HTMLButtonElement>(`[commandfor="${audio.id}"]`)!;
     const play = button.ariaLabel;
@@ -73,29 +127,7 @@ if ('commandForElement' in HTMLButtonElement.prototype) {
   draw();
 }
 
-// On a phone a word opens in a sheet, as in the app, and a sheet can be pulled down. Tapping outside, Close and Escape are
-// the browser's own.
-for (const card of document.querySelectorAll<HTMLElement>('.word-card')) {
-  card.addEventListener('toggle', () => {
-    if (!card.matches(':popover-open')) card.querySelector('audio')!.pause();
-  });
-  const head = card.querySelector<HTMLElement>('.card-head')!;
-  head.addEventListener('pointerdown', (down) => {
-    if (down.pointerType !== 'touch' || !matchMedia('(width < 56.25rem)').matches || (down.target as Element).closest('button')) return;
-    head.setPointerCapture(down.pointerId);
-    const pulled = (event: PointerEvent) => Math.max(0, event.clientY - down.clientY);
-    const done = new AbortController();
-    head.addEventListener('pointermove', (move) => {
-      card.style.transition = 'none';
-      card.style.translate = `0 ${pulled(move)}px`;
-    }, done);
-    const release = (up: PointerEvent) => {
-      done.abort();
-      card.style.transition = card.style.translate = '';
-      const speed = pulled(up) / Math.max(1, up.timeStamp - down.timeStamp);
-      if (up.type === 'pointerup' && (pulled(up) > card.offsetHeight / 3 || speed > 0.5)) card.hidePopover();
-    };
-    head.addEventListener('pointerup', release, done);
-    head.addEventListener('pointercancel', release, done);
-  });
-}
+// Another word: the last one stops speaking.
+document.querySelector('.text')!.addEventListener('change', () => {
+  for (const audio of document.querySelectorAll<HTMLAudioElement>('.joined audio')) audio.pause();
+});

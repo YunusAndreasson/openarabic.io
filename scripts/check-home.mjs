@@ -85,40 +85,41 @@ async function check(driver, width, height) {
   // A scroll effect takes its place a frame after the scroll, so give it that frame first.
   const rest = (selector) => sleep(200).then(() => waitFor(`(() => {
     const running = (el) => el.getAnimations({ subtree: true }).some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity);
-    return !running(document.querySelector('${selector}')) && !running(document.querySelector('.hero-words'));
+    return !running(document.querySelector('${selector}')) && !running(document.querySelector('.hero-inner'));
   })()`));
-  await ev('document.querySelector(".hero-try a").scrollIntoView({block:"nearest",behavior:"instant"})');
-  await rest('.hero-try a');
-  await tap('.hero-try a');
-  // The passage lands under the sticky bar, not behind it.
-  await waitFor('location.hash === "#payoff" && Math.abs(document.querySelector("#payoff").getBoundingClientRect().top - document.querySelector(".bar").getBoundingClientRect().bottom) < 1.5');
-  await rest('#payoff');
+  await rest('.hero-inner');
   assert(await ev('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'horizontal overflow');
   assert.equal(await ev('[...document.querySelectorAll(".w")].map(w => w.textContent).join(" ")'), line.arabic);
-  assert.equal(await ev('[...document.querySelectorAll(".payoff-english")].map(p => p.textContent).join(" ")'), line.english);
+  assert.equal(await ev('[...document.querySelectorAll(".clause-english")].map(p => p.textContent).join(" ")'), line.english);
   assert(await ev(`[...document.querySelectorAll('.clause')].every(pair => {
     const en = pair.querySelector('p').getBoundingClientRect();
     const words = [...pair.querySelectorAll('.w')].map(w => w.getBoundingClientRect());
-    return en.top >= document.querySelector('.bar').getBoundingClientRect().bottom && words.every(r => r.width >= 44 && r.height >= 44 && r.top >= en.bottom && r.top - en.bottom <= 6);
+    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom && r.top - en.bottom <= 6);
   })`), 'each translation directly above a single row of tappable words');
-  assert(await ev('document.querySelector("#lift").getBoundingClientRect().bottom <= innerHeight'), 'toggle visible');
-  const positions = '[...document.querySelectorAll(".w, #lift")].map(w => w.getBoundingClientRect().toJSON())';
+  // The point of the page is on the first screen: the whole line, and a word already taken apart.
+  assert(await ev('[...document.querySelectorAll(".w")].every(w => w.getBoundingClientRect().bottom <= innerHeight)'), 'the line is on the first screen');
+  if (height >= 600) assert(await ev('document.querySelector(".joined:has(.threads):nth-child(6) .joined-english").getBoundingClientRect().bottom <= innerHeight'), 'the open word and its English are on the first screen');
+  const shown = '[...document.querySelectorAll(".joined")].filter(j => getComputedStyle(j).visibility === "visible").map(j => j.id).join()';
+  assert.equal(await ev(shown), `p${line.words.findIndex((word) => word.segments.length === 3)}`, 'one word is open on arrival');
+  const positions = '[...document.querySelectorAll(".w, .hero-foot")].map(w => w.getBoundingClientRect().toJSON())';
   const before = await ev(positions);
-  for (const hidden of [true, false]) {
-    await tap('#lift');
-    await waitFor(`[...document.querySelectorAll('.payoff-english')].every(p => getComputedStyle(p).visibility === '${hidden ? 'hidden' : 'visible'}')`);
-    await rest('.passage'); // The pressed control springs back.
-    assert.deepEqual(await ev(positions), before, 'translation toggle moved the passage');
-    if (!hidden) continue;
-    for (const [i, word] of line.words.entries()) {
-      const selector = `[popovertarget="w${i}"].w`;
-      await tap(selector);
-      await waitFor(`document.querySelector('#w${i}').matches(':popover-open')`);
-      assert.equal(await ev(`document.querySelector('#w${i} .card-gloss').textContent`), word.english);
-      await rest(`#w${i}`);
-      await tap(`#w${i} .close`);
-      await waitFor(`!document.querySelector(':popover-open') && document.activeElement.matches('${selector}')`);
-    }
+  for (const [i, word] of line.words.entries()) {
+    await tap(`.w:has(#w${i})`);
+    await waitFor(`${shown} === 'p${i}'`);
+    assert.equal(await ev(`document.querySelector('#p${i} .joined-arabic').textContent`), word.arabic);
+    assert.equal(await ev(`document.querySelector('#p${i} .joined-english').textContent`), word.english);
+    // Every part has its thread, from under its own letters to over the English of the same colour.
+    assert(await ev(`(() => {
+      const word = document.querySelector('#p${i}'), box = word.getBoundingClientRect();
+      const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2 - box.left; };
+      const color = (el) => el.style.getPropertyValue('--part');
+      const paths = [...word.querySelectorAll('.threads path')], arabic = [...word.querySelectorAll('.joined-arabic span')], english = [...word.querySelectorAll('.joined-english span')];
+      return paths.length === ${word.segments.length} && paths.every((path, n) => {
+        const length = path.getTotalLength(), from = path.getPointAtLength(0), to = path.getPointAtLength(length);
+        return Math.abs(from.x - middle(arabic[n])) < 1.5 && Math.abs(to.x - middle(english.find(e => color(e) === color(path)))) < 1.5 && to.y > from.y + 12;
+      });
+    })()`), `the threads of ${word.arabic}`);
+    assert.deepEqual(await ev(positions), before, 'a press moved the line');
   }
   // The recording: the button plays it, the words light with it, and the slider moves it.
   await ev('document.querySelector(".player").scrollIntoView({block:"center",behavior:"instant"})');
@@ -139,9 +140,8 @@ async function check(driver, width, height) {
   await ev(`Promise.all([...document.querySelectorAll('.device img')].map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); })).then(() => true)`);
   assert(await ev(`[...document.querySelectorAll('.device img')].every(img => {
     const r = img.getBoundingClientRect();
-    if (img.closest('.hero-art') && innerWidth < 900) return r.width === 0;
     return img.naturalWidth > 0 && getComputedStyle(img).objectFit !== 'cover' && Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) < 0.01;
-  })`), 'every app screen is whole, at its own shape, and the first one is for laptops only');
+  })`), 'every app screen is whole, at its own shape');
   assert.equal(await ev(`document.querySelectorAll('.device > :not(picture)').length`), 0, 'nothing drawn on an app screen');
   // A landscape runs from edge to edge of the window and fades into the page: never a picture in a box.
   assert(await ev(`[...document.querySelectorAll('.backdrop')].length === 4 && [...document.querySelectorAll('.backdrop')].every(b => {
@@ -151,7 +151,7 @@ async function check(driver, width, height) {
 
   // Follow the page with real input. A stationary screenshot misses what disappears between stops
   // or never comes back after a quick swipe.
-  await ev('document.querySelector("#payoff").scrollIntoView({behavior:"instant"})');
+  await ev('document.querySelector("#read").scrollIntoView({behavior:"instant"})');
   await sleep(300); // A swipe sent in the same frame as that jump is dropped.
   const seen = new Set();
   for (let i = 0; i < 60; i++) {
@@ -192,7 +192,7 @@ for (const name of process.argv[3] ? [process.argv[3]] : ['zen', 'chromium']) {
   try {
     for (const [width, height] of sizes) {
       await check(driver, width, height);
-      console.log(`PASS ${name} ${width}×${height} passage, toggle, word cards and app demos`);
+      console.log(`PASS ${name} ${width}×${height} line, threads and app demos`);
     }
   } finally {
     await driver.quit();

@@ -121,7 +121,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **Home sequence.** On a laptop, show the app in use beside the headline. Then offer the interactive line from Ibn al-Jawzī immediately, in the app's grammar colours. A phone gets no app screen on the first screen since 2026-12-27: it filled the window and stood between the reader and the line. Read shows a line and the same line after a tap. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
+- **Home sequence.** Show, don't tell, since 2026-12-28: the first screen is one photograph, the headline, and the line from Ibn al-Jawzī with one word already taken apart, each coloured part joined by a thread to its English. Any word can be tapped in its place. The one offer stands under it, and nothing is explained before it. Read shows a line and the same line after a tap in the app. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -213,7 +213,9 @@ Everything works with no script and with reduced motion, and the static state is
 
 ## Components
 
-**Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 2px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close. The word's parts always wear the app's grammar colours, since 2026-12-27, because the colours are what the app is for; the parts of its meaning wear the same ones in the card. While a word is open the rest of the passage dims. On a phone the card is a sheet at the bottom of the window, as in the app, which can be pulled down by its head; a sheet that would cover its own word opens above it. From 900px it is a 27rem card centred under the word, or over it where there is no room. It is placed with `anchor()` insets, not `position-area` or `anchor-center`: Firefox 159 puts both a window's width away when the parent reads right to left.
+**Word on the home page.** A `<label>` round a radio button and one Arabic word, so one word is always open, nothing pops up over the line, and no script is needed. Its 2px `primary-deep` underline means "this can be tapped"; the open word has a tint and a white underline. The parts wear the app's grammar colours, because the colours are what the app is for.
+
+**Word taken apart.** The open word stands large beside the line on a laptop and under it on a phone, with its English below. A thread in the part's own colour runs from each Arabic part to its English, drawn in as the word opens. Arabic starts on the right and English on the left, so the threads cross; never reorder the English to straighten them. The script measures where the parts stand and draws the threads. Without it the colours carry the same thing. All nine words share one place, so a press moves nothing. No grammar note here: the app has it.
 
 **Reader text.** From `docs/decisions/2026-10-31-spike-accessibility.md`.
 
@@ -242,11 +244,13 @@ Everything works with no script and with reduced motion, and the static state is
 
 **Offer.** The words and the badges are one group, centred beside the app screen from 40rem; on a phone the badges run under both. Its ground is plain `surface-raised`, with no sheen.
 
-**Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its three apart: `home` on the first screen, `try` at the payoff, `close` at the close.
+**Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its two apart: `home` on the first screen, under the line, and `close` at the close. `try` was the old payoff section's, until 2026-12-28.
 
-**The tap section.** Introduce the subject with "Ibn al-Jawzī on finding a new book" and ask "Which word means “a book”? Tap any word to check." The control is "Hide translation", then "Show translation", and it removes only the English. It is outlined, centred and closest to the line, above the attribution. The heading turns to "Read the line again in Arabic."
+**The tap section.** The line on the first screen. Its one instruction is "Tap any word to see what it means." Attribution and the machine-translation and AI-voice disclosure stand beside the store links, quiet. The control that takes the English away is only in the reader since 2026-12-28: "Hide translation", then "Show translation".
 
 **Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, time and a scrubber drawn from the recording's loudness; with no script the native control stays. Each word of the line lights as it is spoken, from the times in `src/data/line-track.json`, which `scripts/line-track.mjs` ties to that one recording. One voice plays at a time, and an arrow key moves half a second. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press. On content pages the browser's own control stands in a pill, its ground blended away and its lines kept, so it plays with no script; a single word's has its language as its label and no clock.
+
+**The first photograph's fade.** On a laptop it is set from the foot of the window, where the line always takes the same room, not from the picture's height, so the quiet English keeps 4.5:1 in a low window and on a large screen alike. Measure both when the picture or the type changes.
 
 **Attribution.** "Ibn al-Jawzī, Ṣayd al-Khāṭir", quiet, wherever the line appears.
 
@@ -272,10 +276,11 @@ Article, word, dictionary, category, author and book pages open on their content
 
 ## Imagery
 
-The home page shows four people in one world, the world of the app's own article covers: big, worn structures of concrete and steel, and an ordinary life of faith among them. A man reads in the mouth of an old pipe (first screen), another practises on a ferry (Remember), a third listens in a mosque courtyard (Listen), and the last reads by the sea (close). The owner settled this on 2026-12-27. `docs/imagery/covers/brief.md` holds the direction, the prompts and what was refused.
+The home page shows four people in one world, the world of the app's own article covers: big, worn structures of concrete and steel, and an ordinary life of faith among them. A man reads behind a linen curtain, seen only as his shadow (first screen), another practises on a ferry (Remember), a third listens in a mosque courtyard (Listen), and the last reads by the sea (close). The owner settled this on 2026-12-27, and chose the curtain over the pipe, which felt "too AI generated", on 2026-12-28. `docs/imagery/covers/brief.md` and `docs/imagery/hero-genuine/brief.md` hold the direction, the prompts and what was refused.
 
 - **Where the page talks about the app, the person uses the app, on a phone.** Only the first screen shows a book.
 - **Understood at once.** The place may be large, but a visitor must not have to wonder what it is or what the person is doing. Spectacle belongs to the first screen alone.
+- **One formal idea, carried through.** Three or four large shapes hold at the size of a stamp, and the reader is found in them a second later. Step back: a close, brooding face reads as generated. A perfect circle, an even texture and equal sharpness everywhere do too.
 - **Clean, airy and dignified.** A stained room and a staged embrace were refused as dirty and uninspiring.
 - **A hand holds a thing by its weight.** The arm rests on something, the fingers wrap unevenly, the eyes meet the page or the glass. Count the fingers. The screen faces the reader, never us.
 - **One light,** natural, from one side. No lamps for effect, no beams of dust.

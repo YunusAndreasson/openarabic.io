@@ -13,7 +13,8 @@ interface Env {
 
 // Only `pnpm ship --production` turns this off.
 const PREVIEW = !__OA_PRODUCTION__;
-// The home page counts its first screen (home), the payoff (try) and the close apart, so the payoff's taps show.
+// The home page counts its first screen (home) and the close apart. `try` was its payoff section, until 2026-12-28: pages
+// still open or cached send it.
 const SURFACES = new Set(['home', 'try', 'close', 'word', 'read', 'book', 'qr', 'download']);
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|bingpreview|whatsapp|telegram/i;
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
