@@ -72,3 +72,7 @@ Round one asked for believable photographs and got them, but as close portraits 
 > 3. Look at each twice: once shrunk to 160 pixels wide (does the arrangement hold?), once at full size as a hostile editor (hands, finger count, weight, anatomy, light direction, fake writing, repeated or melted objects, "rendered" smoothness, "stock picture").
 > 4. Take the strongest and make it again three times as e.png, f.png and g.png, each time curing its worst fault with a more particular prompt. You may pass the chosen frame back to the tool as reference for composition, but ask for a new photograph and not a retouch.
 > 5. Write notes.md: the exact prompt behind every file, one honest line on each one's weakness, and your ranking. No other files.
+
+## The hold, 2026-12-28
+
+The owner: "the way the man hold the papers book would be more realistic". The book floated before his knees with a page standing up and one hand missing. Twenty attempts, two poses. Chosen: a thick hardback open in his lap, the near forearm along the thigh with the hand at the spine, the far hand's fingertips showing behind the cover. Only the forearms, hands and book were laid into the original; the cloth, head and light are the old picture's.

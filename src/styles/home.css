@@ -80,7 +80,7 @@ main img { color: transparent; }
   /* The bar's words stand on this while the bar is clear. */
   &::before { content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--bar) * 2.4); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 84%, transparent) 10%, color-mix(in oklch, var(--color-surface) 60%, transparent) 40%, color-mix(in oklch, var(--color-surface) 18%, transparent) 74%, transparent); }
   /* --sky is the photograph left free above the headline. */
-  --sky: calc(var(--bar) + clamp(64px, 100svh - 41.5rem, 270px));
+  --sky: calc(var(--bar) + clamp(64px, 100svh - 42.75rem, 270px));
   & .backdrop { bottom: auto; height: calc(var(--sky) + 96px); mask-image: linear-gradient(to bottom, var(--color-on-primary) 44%, color-mix(in oklch, var(--color-on-primary) 42%, transparent) 72%, transparent 98%); }
   & .backdrop img { object-position: var(--hero-tall, 50% 40%); }
 }
@@ -88,7 +88,7 @@ main img { color: transparent; }
    whole first screen went dark. */
 .hero-inner { position: relative; z-index: 1; display: grid; gap: clamp(14px, 2.6svh, 28px); padding-block: var(--sky) 8px; }
 .hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
-.hero-foot { display: grid; gap: 14px; }
+.hero-foot { display: grid; gap: 14px; margin-top: 8px; }
 .fine { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.45; }
 .offer-note { margin-top: 12px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
 .badge { border-radius: 8px; transition: opacity var(--duration-state) var(--ease), scale var(--duration-state) var(--spring); &:active { scale: 0.97; } }
@@ -220,8 +220,10 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
   .hero {
     & .backdrop {
       /* The line takes the same room at the foot of any window, so the picture fades by the distance from there: --line is where the first words stand. */
-      --line: 28.5rem; height: 100%; mask-image: linear-gradient(to bottom, var(--color-on-primary) calc(100% - var(--line) - 8rem), color-mix(in oklch, var(--color-on-primary) 24%, transparent) calc(100% - var(--line)), transparent calc(100% - 9rem));
-      @media (width >= 100rem) { --line: 33rem; }
+      --line: 25rem; height: 100%; mask-image: linear-gradient(to bottom, var(--color-on-primary) calc(100% - var(--line) - 8rem), color-mix(in oklch, var(--color-on-primary) 24%, transparent) calc(100% - var(--line)), transparent calc(100% - 9rem));
+      @media (width >= 100rem) { --line: 27rem; }
+      /* In a tall window the curtain reaches behind the headline, so the fade starts above it. */
+      @media (aspect-ratio < 1.15) { --line: 34rem; }
       --shade: linear-gradient(to right, color-mix(in oklch, var(--color-surface) 62%, transparent), transparent 52%);
     }
     /* A tall window cuts the wall, not the reader. */
@@ -229,7 +231,7 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & h1 { font-size: clamp(2.625rem, 4.95vw, 4.5rem); }
   }
   .hero-inner { align-content: end; min-height: min(100svh, 90rem); padding-block: calc(var(--bar) + 24px) 28px; }
-  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 8px; & .fine { text-align: right; } }
+  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(0px, 1.4svh, 16px); }
 
   /* Read: the claim and its notes on the page's left line, beside the line and the tapped word they explain. */
   .feature.read {

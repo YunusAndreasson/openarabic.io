@@ -33,7 +33,7 @@ The reason is sadaqah jariyah, and the site may say so. The owner approves the e
 - **Sign-off:** the owner's decision is "all input is valid so no need for sign off". There is no reviewer step, and a featured text doesn't wait for one.
 - **Attribution:** name the scholar and the work for every featured text, and show the Arabic exactly as stored. Never normalise or alter vocalised text.
 - **Limits of what we checked:** Arabic fidelity to source editions wasn't checked, so never claim it. Say "excerpts", not "complete works".
-- **Disclosure:** where audio and translation are described, say the audio uses AI voices and the English is machine-translated. Don't say translations are reviewed unless that has been verified.
+- **Disclosure:** where audio and translation are described, say the audio uses AI voices and the English is machine-translated. The home page leaves it out (the owner, 2026-12-28). Don't say translations are reviewed unless that has been verified.
 
 ## Claims ledger
 

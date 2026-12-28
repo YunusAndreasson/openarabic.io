@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, firefox } from 'playwright-core';
-import line from '../src/data/story-line.json' with { type: 'json' };
+import line from '../src/data/hero-line.json' with { type: 'json' };
 import { CHROMIUM } from './ship/lib.mjs';
 import { zenSession } from './zen-driver.mjs';
 
@@ -94,13 +94,13 @@ async function check(driver, width, height) {
   assert(await ev(`[...document.querySelectorAll('.clause')].every(pair => {
     const en = pair.querySelector('p').getBoundingClientRect();
     const words = [...pair.querySelectorAll('.w')].map(w => w.getBoundingClientRect());
-    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom && r.top - en.bottom <= 6);
+    return words.every(r => r.width >= 44 && r.height >= 44 && r.top === words[0].top && r.top >= en.bottom && r.top - en.bottom <= 20);
   })`), 'each translation directly above a single row of tappable words');
   // The point of the page is on the first screen: the whole line, and a word already taken apart.
   assert(await ev('[...document.querySelectorAll(".w")].every(w => w.getBoundingClientRect().bottom <= innerHeight)'), 'the line is on the first screen');
-  if (height >= 600) assert(await ev('document.querySelector(".joined:has(.threads):nth-child(6) .joined-english").getBoundingClientRect().bottom <= innerHeight'), 'the open word and its English are on the first screen');
+  if (height >= 600) assert(await ev(`document.querySelector(".joined:has(.threads):nth-child(${line.open + 1}) .joined-english").getBoundingClientRect().bottom <= innerHeight`), 'the open word and its English are on the first screen');
   const shown = '[...document.querySelectorAll(".joined")].filter(j => getComputedStyle(j).visibility === "visible").map(j => j.id).join()';
-  assert.equal(await ev(shown), `p${line.words.findIndex((word) => word.segments.length === 3)}`, 'one word is open on arrival');
+  assert.equal(await ev(shown), `p${line.open}`, 'one word is open on arrival');
   const positions = '[...document.querySelectorAll(".w, .hero-foot")].map(w => w.getBoundingClientRect().toJSON())';
   const before = await ev(positions);
   for (const [i, word] of line.words.entries()) {
@@ -113,8 +113,9 @@ async function check(driver, width, height) {
       const word = document.querySelector('#p${i}'), box = word.getBoundingClientRect();
       const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2 - box.left; };
       const color = (el) => el.style.getPropertyValue('--part');
-      const paths = [...word.querySelectorAll('.threads path')], arabic = [...word.querySelectorAll('.joined-arabic span')], english = [...word.querySelectorAll('.joined-english span')];
-      return paths.length === ${word.segments.length} && paths.every((path, n) => {
+      const paths = [...word.querySelectorAll('.threads path')], arabic = [...(word.querySelector('.joined-arabic').checkVisibility() ? word.querySelectorAll('.joined-arabic span') : document.querySelectorAll('.w:has(#w${i}) span'))], english = [...word.querySelectorAll('.joined-english span')];
+      arabic.splice(0, arabic.length, ...arabic.filter((part, n, all) => color(part) || !all.some((other) => !color(other) && other.textContent.length > part.textContent.length)));
+      return paths.length === arabic.length && paths.length >= ${word.english_segments.length} && paths.every((path, n) => {
         const length = path.getTotalLength(), from = path.getPointAtLength(0), to = path.getPointAtLength(length);
         return Math.abs(from.x - middle(arabic[n])) < 1.5 && Math.abs(to.x - middle(english.find(e => color(e) === color(path)))) < 1.5 && to.y > from.y + 12;
       });

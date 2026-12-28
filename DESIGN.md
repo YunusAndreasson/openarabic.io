@@ -29,6 +29,8 @@ colors:                                        # neutral by choice; the grammar 
   part-particle: "oklch(0.79 0.1 297)"
   part-subject: "oklch(0.825 0.095 189)"
   part-pronoun: "oklch(0.67 0.105 142)"
+  part-negation: "oklch(0.64 0.085 22)"
+  part-article: "oklch(0.761 0.091 40)"
 typography:
   title: {fontFamily: "Inter", fontSize: 1.3125rem, fontWeight: 500, lineHeight: "1.25"}
   beat: {fontFamily: "Inter", fontSize: 1.5rem, fontWeight: 400, lineHeight: "1.25"}
@@ -111,6 +113,8 @@ components:
   line-particle: {backgroundColor: "{colors.surface}", textColor: "{colors.part-particle}"}
   line-subject: {backgroundColor: "{colors.surface}", textColor: "{colors.part-subject}"}
   line-pronoun: {backgroundColor: "{colors.surface}", textColor: "{colors.part-pronoun}"}
+  line-negation: {backgroundColor: "{colors.surface}", textColor: "{colors.part-negation}"}
+  line-article: {backgroundColor: "{colors.surface}", textColor: "{colors.part-article}"}
 ---
 
 # OpenArabic design system
@@ -121,7 +125,7 @@ Rules for what exists: the home page approved by the owner on 2026-11-01 and the
 
 - **The bar:** qamar360.com for a promo that shows the app at first sight, and mercury.com for structure and restraint: one container and one left line from the bar to the footer, one large headline, photographs and screens as tiles on a grid, a hairline and a heading opening each section. It must read as a promo for the app at first sight.
 - **The reader is in a rush.** Say the important thing big, show a real picture or screen, and cut the rest. One short claim per stop.
-- **Home sequence.** Show, don't tell, since 2026-12-28: the first screen is one photograph, the headline, and the line from Ibn al-Jawzī with one word already taken apart, each coloured part joined by a thread to its English. Any word can be tapped in its place. The one offer stands under it, and nothing is explained before it. Read shows a line and the same line after a tap in the app. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
+- **Home sequence.** Show, don't tell, since 2026-12-28: the first screen is one photograph, the headline, and a line from al-Shāfiʿī with one word already taken apart, each coloured part joined by a thread to its English. Any word can be tapped in its place. The one offer stands under it, and nothing is explained before it. Read shows a line and the same line after a tap in the app. The library follows at once: excerpts with their images, easier texts, then the scholars with their works. Remember and Listen come after it, then a closing invitation to get the app. Feature headings describe what a reader can do. The supporting copy uses the claims ledger. The bar keeps the short names. No app screen appears twice.
 - **Never against translation.** The moment of reading without the English belongs to the page, never to the app, so "In the app, the English stays above the line." follows it directly.
 
 ## Colors
@@ -139,7 +143,7 @@ The page is dark at every size: no light theme and no toggle. Set `color-scheme:
 | Signifier | `primary-deep` | Word underline. Non-text only |
 | Hairline | `outline` | Edges, never the only sign of anything |
 
-- With no hue to say "you can act here", shape says it: a link in running text is underlined, a control is filled white or outlined, a word that can be tapped has its underline, a row has its arrow. Navigation lists (footer, meta rows, breadcrumbs) are quiet ink with an underline on hover.
+- With no hue to say "you can act here", shape says it: a link in running text is underlined, a control is filled white or outlined, a word that can be tapped has its underline, except in the home page's line, where one word is always open and the instruction stands over it, a row has its arrow. Navigation lists (footer, meta rows, breadcrumbs) are quiet ink with an underline on hover.
 - White at full strength is spent on headings, Arabic and the one filled action. If everything is bright, nothing is.
 - A text's level is a quiet outlined tag, never a hue.
 - Grammar hues appear only on Arabic word parts and the English they match. Parts come from the classifier in `vendor/classifier`, never by hand.
@@ -213,9 +217,9 @@ Everything works with no script and with reduced motion, and the static state is
 
 ## Components
 
-**Word on the home page.** A `<label>` round a radio button and one Arabic word, so one word is always open, nothing pops up over the line, and no script is needed. Its 2px `primary-deep` underline means "this can be tapped"; the open word has a tint and a white underline. The parts wear the app's grammar colours, because the colours are what the app is for.
+**Word on the home page.** A `<label>` round a radio button and one Arabic word, so one word is always open, nothing pops up over the line, and no script is needed. No underline: the open word's tint and the instruction over the line say that the words can be tapped (the owner, 2026-12-28). A word gets a lighter tint under the pointer. The parts wear the app's grammar colours, because the colours are what the app is for.
 
-**Word taken apart.** The open word stands large beside the line on a laptop and under it on a phone, with its English below. A thread in the part's own colour runs from each Arabic part to its English, drawn in as the word opens. Arabic starts on the right and English on the left, so the threads cross; never reorder the English to straighten them. The script measures where the parts stand and draws the threads. Without it the colours carry the same thing. All nine words share one place, so a press moves nothing. No grammar note here: the app has it.
+**Word taken apart.** On a laptop the line is one row across the page and the open word's English hangs straight under it, so nothing is shown twice. On a phone, where the line takes two rows, the open word is shown again, large, under them. The sound stands beside the English. A thread in the part's own colour runs from each Arabic part to its English, drawn in as the word opens. Arabic starts on the right and English on the left, so the threads cross; never reorder the English to straighten them. The script measures where the parts stand and draws the threads. Without it the colours carry the same thing. All the words share one place, so a press moves nothing. No grammar note here: the app has it.
 
 **Reader text.** From `docs/decisions/2026-10-31-spike-accessibility.md`.
 
@@ -246,13 +250,15 @@ Everything works with no script and with reduced motion, and the static state is
 
 **Store links.** The official badges, unmodified, Apple first, both always, linking to `/download-app?to=<store>&from=<surface>`, where the surface is never a word or slug. The home page counts its two apart: `home` on the first screen, under the line, and `close` at the close. `try` was the old payoff section's, until 2026-12-28.
 
-**The tap section.** The line on the first screen. Its one instruction is "Tap any word to see what it means." Attribution and the machine-translation and AI-voice disclosure stand beside the store links, quiet. The control that takes the English away is only in the reader since 2026-12-28: "Hide translation", then "Show translation".
+**The tap section.** The line on the first screen. Its one instruction is "Tap any word to see what it means." The attribution stands beside the store links, quiet. The first screen has no machine-translation or AI-voice line (the owner, 2026-12-28). The control that takes the English away is only in the reader since 2026-12-28: "Hide translation", then "Show translation".
 
 **Audio.** A native `<audio controls>`. On the home page the script swaps it for the tile's own play button, time and a scrubber drawn from the recording's loudness; with no script the native control stays. Each word of the line lights as it is spoken, from the times in `src/data/line-track.json`, which `scripts/line-track.mjs` ties to that one recording. One voice plays at a time, and an arrow key moves half a second. On the site's own files use `preload="metadata"`, so the length shows. The Worker answers Range for them, because iPhone Safari needs it and static assets don't give it. On the app's Supabase bucket use `preload="none"`, so nothing moves until a press. On content pages the browser's own control stands in a pill, its ground blended away and its lines kept, so it plays with no script; a single word's has its language as its label and no clock.
 
 **The first photograph's fade.** On a laptop it is set from the foot of the window, where the line always takes the same room, not from the picture's height, so the quiet English keeps 4.5:1 in a low window and on a large screen alike. Measure both when the picture or the type changes.
 
-**Attribution.** "Ibn al-Jawzī, Ṣayd al-Khāṭir", quiet, wherever the line appears.
+**Attribution.** Quiet, wherever a line appears. First screen: "Al-Shāfiʿī, quoted by an-Nawawī". Listen: "Ibn al-Jawzī, Ṣayd al-Khāṭir".
+
+**The first screen's line.** Chosen for its parts: six of its seven words come apart, in six colours, and it is a whole thought. It is `src/data/hero-line.json`; Listen keeps the line whose recording is timed to its words, `story-line.json`.
 
 **Footer.** On every page, after a hairline: the mark with the name, then four labelled columns, Topics, Scholars, Library and Legal. Legal holds Privacy, Terms, Contact, Account deletion, Analytics choice. That last page is the only consent UI anywhere: GA4 is off until someone switches it on there. Then "Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC."
 
@@ -271,7 +277,7 @@ Article, word, dictionary, category, author and book pages open on their content
 - A list of more than 8 texts can be kept to one level, with radio buttons and no script.
 - The App Store rating appears only on `/download-app`, with no count, and renders nothing if the lookup fails.
 - Say "excerpts", not "complete works". Be honest that most texts are harder.
-- Disclose once per page, near first use: machine-translated English and AI voices.
+- Disclose once per page, near first use: machine-translated English and AI voices. Not on the home page (the owner, 2026-12-28); the reader and the word pages keep it.
 - The PDF page may say "side by side", "411 pages · 18 MB" and free to share. Nowhere else may.
 
 ## Imagery

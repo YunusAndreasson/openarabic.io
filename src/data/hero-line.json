@@ -1,0 +1,206 @@
+{
+ "source": "Sentence 4996 as stored in Supabase, snapshot 69c2de90 of 2026-12-28: arabic, english and each word's English byte for byte. Chosen because six of its seven words have parts that join to their English, in six colours. Segments are the output of the app's analyser of 2026-12-28 (utils/arabicGrammar, getArabicRuns and getEnglishRuns). Word audio is each word row's stored track, copied unchanged. The speaker is named two lines earlier in the same text (sentence 4994).",
+ "scholar": "Al-Shāfiʿī",
+ "work": "quoted by an-Nawawī",
+ "arabic": "فَإِنَّكَ إِذَا تَكَلَّمْتَ بِالْكَلِمَةِ مَلَكَتْكَ وَلَمْ تَمْلِكْهَا",
+ "english": "For indeed, when you speak a word, it owns you and you do not own it.",
+ "clause": 4,
+ "open": 4,
+ "words": [
+  {
+   "arabic": "فَإِنَّكَ",
+   "english": "for indeed you",
+   "segments": [
+    {
+     "text": "فَ",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "إِنَّ",
+     "color": "part-particle"
+    },
+    {
+     "text": "كَ",
+     "color": "part-pronoun"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "for",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "indeed",
+     "color": "part-particle"
+    },
+    {
+     "text": "you",
+     "color": "part-pronoun"
+    }
+   ],
+   "audio": "word-45646.mp3"
+  },
+  {
+   "arabic": "إِذَا",
+   "english": "when",
+   "segments": [
+    {
+     "text": "إِذَا",
+     "color": null
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "when",
+     "color": null
+    }
+   ],
+   "audio": "word-45647.mp3"
+  },
+  {
+   "arabic": "تَكَلَّمْتَ",
+   "english": "you speak",
+   "segments": [
+    {
+     "text": "تَكَلَّمْ",
+     "color": null
+    },
+    {
+     "text": "تَ",
+     "color": "part-subject"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "you",
+     "color": "part-subject"
+    },
+    {
+     "text": "speak",
+     "color": null
+    }
+   ],
+   "audio": "word-45648.mp3"
+  },
+  {
+   "arabic": "بِالْكَلِمَةِ",
+   "english": "the word",
+   "segments": [
+    {
+     "text": "بِ",
+     "color": null
+    },
+    {
+     "text": "الْ",
+     "color": "part-article"
+    },
+    {
+     "text": "كَلِمَةِ",
+     "color": null
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "the",
+     "color": "part-article"
+    },
+    {
+     "text": "word",
+     "color": null
+    }
+   ],
+   "audio": "word-45649.mp3"
+  },
+  {
+   "arabic": "مَلَكَتْكَ",
+   "english": "it owns you",
+   "segments": [
+    {
+     "text": "مَلَكَ",
+     "color": null
+    },
+    {
+     "text": "تْ",
+     "color": "part-subject"
+    },
+    {
+     "text": "كَ",
+     "color": "part-pronoun"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "it",
+     "color": "part-subject"
+    },
+    {
+     "text": "owns",
+     "color": null
+    },
+    {
+     "text": "you",
+     "color": "part-pronoun"
+    }
+   ],
+   "audio": "word-45650.mp3"
+  },
+  {
+   "arabic": "وَلَمْ",
+   "english": "and not",
+   "segments": [
+    {
+     "text": "وَ",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "لَمْ",
+     "color": "part-negation"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "and",
+     "color": "part-conjunction"
+    },
+    {
+     "text": "not",
+     "color": "part-negation"
+    }
+   ],
+   "audio": "word-45651.mp3"
+  },
+  {
+   "arabic": "تَمْلِكْهَا",
+   "english": "you own it",
+   "segments": [
+    {
+     "text": "تَ",
+     "color": "part-subject"
+    },
+    {
+     "text": "مْلِكْ",
+     "color": null
+    },
+    {
+     "text": "هَا",
+     "color": "part-pronoun"
+    }
+   ],
+   "english_segments": [
+    {
+     "text": "you",
+     "color": "part-subject"
+    },
+    {
+     "text": "own",
+     "color": null
+    },
+    {
+     "text": "it",
+     "color": "part-pronoun"
+    }
+   ],
+   "audio": "word-45652.mp3"
+  }
+ ]
+}

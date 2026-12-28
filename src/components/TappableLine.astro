@@ -4,16 +4,16 @@
 // are drawn by src/scripts/home.ts; without it the colours carry the same thing. Styles in passage.css.
 import '../styles/controls.css';
 import Icon from './Icon.astro';
-import line from '../data/story-line.json';
+import line from '../data/hero-line.json';
 
 const tracks = import.meta.glob<string>('../assets/story/words/*.mp3', { query: '?url', import: 'default', eager: true });
 // The words are the stored sentence split on its own spaces. If they ever differ, stop rather than show altered text.
-if (line.words.map((word) => word.arabic).join(' ') !== line.arabic) throw new Error('story-line.json: the words do not rebuild the stored sentence.');
+if (line.words.map((word) => word.arabic).join(' ') !== line.arabic) throw new Error('hero-line.json: the words do not rebuild the stored sentence.');
 // Keep both languages verbatim, splitting each at the same clause boundary.
 const indexed = line.words.map((word, index) => ({ word, index }));
-const split = indexed.findIndex(({ word }) => word.arabic === 'أَرَهُ') + 1;
-const english = line.english.split(/(?<=,) /);
-if (!split || split === indexed.length || english.length !== 2) throw new Error('Check the clause boundaries in story-line.json.');
+const split = line.clause;
+const english = line.english.split(/, (?!.*, )/).map((clause, index) => (index ? clause : `${clause},`));
+if (!split || split >= indexed.length || english.length !== 2) throw new Error('Check the clause boundaries in hero-line.json.');
 const groups = [indexed.slice(0, split), indexed.slice(split)];
 
 // The parts are the app classifier's. They must rebuild the stored word and its stored English, or both show in one colour.
@@ -24,9 +24,9 @@ interface Part {
 const parts = (list: Part[], stored: string, between: string) => (list.map((part) => part.text).join(between) === stored ? list : [{ text: stored, color: null }]);
 const paint = (part: Part) => (part.color ? `--part:var(--color-${part.color})` : undefined);
 
-// The word that is open when the page arrives: three parts in one word, the most the line has.
-const open = line.words.findIndex((word) => word.segments.length === 3);
-if (open < 0) throw new Error('story-line.json: no word has three parts to open with.');
+// The word that is open when the page arrives: "it owns you", three parts and the heart of the line.
+const { open } = line;
+if (line.words[open]?.segments.length !== 3) throw new Error('hero-line.json: open on a word with three parts.');
 ---
 
 <div class="passage">
@@ -40,7 +40,7 @@ if (open < 0) throw new Error('story-line.json: no word has three parts to open 
             {group.map(({ word, index }, position) => (
               <>
                 {position > 0 && ' '}
-                <label class="w"><input type="radio" name="word" id={`w${index}`} checked={index === open} />{parts(word.segments, word.arabic, '').map((part) => <span style={paint(part)}>{part.text}</span>)}</label>
+                <label class="w" style={`anchor-name:--w${index}`}><input type="radio" name="word" id={`w${index}`} checked={index === open} />{parts(word.segments, word.arabic, '').map((part) => <span style={paint(part)}>{part.text}</span>)}</label>
               </>
             ))}
           </div>
@@ -51,12 +51,14 @@ if (open < 0) throw new Error('story-line.json: no word has three parts to open 
   <div class="taken-apart">
     {
       indexed.map(({ word, index }) => (
-        <div class="joined" id={`p${index}`}>
+        <div class="joined" id={`p${index}`} style={`position-anchor:--w${index}`}>
           <p class="joined-arabic" lang="ar" dir="rtl">{parts(word.segments, word.arabic, '').map((part) => <span style={paint(part)}>{part.text}</span>)}</p>
-          <p class="joined-english" data-stored>{parts(word.english_segments, word.english, ' ').map((part, i) => <>{i > 0 && ' '}<span style={paint(part)}>{part.text}</span></>)}</p>
-          <button class="round say" type="button" command="--toggle" commandfor={`w${index}-audio`} aria-label="Play the word" hidden>
-            <Icon name="speaker" />
-          </button>
+          <div class="joined-said">
+            <p class="joined-english" data-stored>{parts(word.english_segments, word.english, ' ').map((part, i) => <>{i > 0 && ' '}<span style={paint(part)}>{part.text}</span></>)}</p>
+            <button class="round say" type="button" command="--toggle" commandfor={`w${index}-audio`} aria-label="Play the word" hidden>
+              <Icon name="speaker" />
+            </button>
+          </div>
           <audio id={`w${index}-audio`} controls preload="none" src={tracks[`../assets/story/words/${word.audio}`]} aria-label="This word read aloud in Arabic"></audio>
         </div>
       ))

@@ -1,22 +1,20 @@
 /* The first screen's line: words to press, and the pressed word taken apart, each part joined to its English. Markup in
    TappableLine.astro. It works without a script; src/scripts/home.ts adds the threads and the sound. */
-.passage { display: grid; gap: clamp(8px, 2svh, 20px); }
-.text { display: grid; gap: clamp(6px, 1.6svh, 16px); margin: 0; padding: 0; border: 0; }
-.cue { padding: 0; margin-bottom: clamp(8px, 1.8svh, 18px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; }
-.clause-english { color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.35; text-align: right; text-wrap: balance; }
+.passage { position: relative; display: grid; gap: clamp(4px, 1.4svh, 14px); }
+.text { display: grid; gap: clamp(8px, 1.8svh, 18px); margin: 0; padding: 0; border: 0; }
+.cue { padding: 0; margin-bottom: clamp(10px, 2svh, 20px); font-size: 1.125rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; }
+.clause-english { color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.35; }
 
-/* The line */
-.line { font-family: var(--type-arabic-line-family); font-size: clamp(1.75rem, 8.6vw, 2.25rem); line-height: 1.8; letter-spacing: 0; }
+/* The line. Its words run from edge to edge of the column, so it shares the page's left and right lines. */
+.line { display: flex; justify-content: space-between; margin-inline: -0.12em; font-family: var(--type-arabic-line-family); font-size: clamp(1.75rem, 8.8vw, 2.5rem); line-height: 1.8; letter-spacing: 0; }
 .w {
-  position: relative; display: inline-block; min-width: 44px; min-height: 44px; padding: 0 0.07em 0.1em; border-radius: 0.2em; line-height: 1.7; text-align: center;
+  position: relative; display: block; min-width: 44px; min-height: 44px; padding: 0 0.12em 0.06em; border-radius: calc(0.16em * var(--smooth)); corner-shape: squircle; line-height: 1.7; text-align: center; white-space: nowrap;
   cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-state) var(--ease);
-  /* The sign that a word can be pressed. */
-  &::after { content: ''; position: absolute; inset: auto 0.07em 0; height: 2px; border-radius: 2px; background: var(--color-primary-deep); transition: background-color var(--duration-state) var(--ease); }
   & input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   /* The colours the app gives its parts, the same as their English. */
   & span { color: var(--part, inherit); }
   @media (hover: hover) { &:hover { background: var(--tint); } }
-  &:has(:checked) { background: var(--tint-strong); &::after { background: var(--color-primary); } }
+  &:has(:checked) { background: var(--tint-strong); }
   &:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 
@@ -27,16 +25,18 @@
   transition: opacity 0.2s var(--ease), visibility 0.2s;
   & span { color: var(--part, inherit); }
   & audio { width: min(100%, 20rem); height: 48px; margin-top: 12px; }
-  & .say { position: absolute; inset: 0 0 auto auto; }
 }
 .passage:has(#w0:checked) #p0, .passage:has(#w1:checked) #p1, .passage:has(#w2:checked) #p2,
 .passage:has(#w3:checked) #p3, .passage:has(#w4:checked) #p4, .passage:has(#w5:checked) #p5,
 .passage:has(#w6:checked) #p6, .passage:has(#w7:checked) #p7, .passage:has(#w8:checked) #p8 { visibility: visible; opacity: 1; }
-.joined-arabic { font-family: var(--type-arabic-line-family); font-size: clamp(3.25rem, min(17vw, 9svh), 5.5rem); line-height: 1.5; padding-bottom: 0.2em; }
+.joined-arabic { font-family: var(--type-arabic-line-family); font-size: clamp(3.25rem, min(17vw, 9svh), 5.5rem); line-height: 1.5; padding-bottom: 0.32em; }
+.joined-said { position: relative; margin-top: clamp(24px, 5svh, 48px); }
 .joined-english {
-  margin-top: clamp(24px, 5svh, 48px); font-size: clamp(1.5rem, 6.6vw, 2.25rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap;
+  font-size: clamp(1.5rem, 6.6vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap;
   & span + span { margin-left: 0.55em; }
 }
+/* Its sound, beside what it means. It hangs outside, so the English stays centred under its word. */
+.say { position: absolute; left: calc(100% + 16px); top: 50%; translate: 0 -50%; }
 /* The threads, drawn from each part to its English when its word is pressed. */
 .threads {
   position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
@@ -47,16 +47,33 @@
 .passage:has(#w6:checked) #p6 path, .passage:has(#w7:checked) #p7 path, .passage:has(#w8:checked) #p8 path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s calc(0.08s + var(--step, 0) * 0.12s) var(--ease); }
 
 @keyframes speak { 50% { opacity: 0.2; } }
-:has(> audio:playing) > .say { .wave-near { animation: speak 0.9s infinite; } .wave-far { animation: speak 0.9s 0.18s infinite; } }
+:has(> audio:playing) .say { .wave-near { animation: speak 0.9s infinite; } .wave-far { animation: speak 0.9s 0.18s infinite; } }
 
+/* Where the whole line fits in one row, the pressed word is not shown again: it opens under itself, in the line. */
 @media (width >= 56.25rem) {
-  /* The line on the right, where Arabic starts; the word it is taken from, on the left. */
-  .passage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: end; }
-  .text { order: 2; }
-  .cue { width: 100%; text-align: right; font-size: 1.25rem; }
-  .clause-english { font-size: 1.125rem; }
-  .line { font-size: clamp(2.5rem, min(4.3vw, 8svh), 4rem); line-height: 1.75; text-align: right; }
-  .joined { grid-template-columns: max-content 1fr; justify-items: start; column-gap: 28px; & > * { grid-column: 1 / -1; } & .joined-arabic { grid-area: 1 / 1; } & .say { position: static; grid-area: 1 / 2; align-self: center; } }
-  .joined-arabic { font-size: clamp(4.5rem, min(8vw, 15svh), 8rem); line-height: 1.5; }
-  .joined-english { margin-top: clamp(36px, 8svh, 80px); font-size: clamp(1.75rem, min(3vw, 5svh), 2.75rem); }
+  .passage { gap: 0; }
+  .cue { width: 100%; margin-bottom: clamp(8px, 1.8svh, 16px); padding-inline: 0.5rem; font-size: 1.25rem; text-align: left; }
+  /* One row of English from the left, one of Arabic from the right. The clauses step aside so their words share a row. */
+  .text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; direction: rtl; margin-inline: -0.5rem; }
+  .cue, .clause-english { direction: ltr; }
+  .clause, .line { display: contents; }
+  .text::before { content: ''; order: 1; flex: 1 0 0; }
+  .clause-english { order: 3; margin-left: 0.5rem; font-size: 1.125rem; }
+  .clause + .clause .clause-english { order: 2; margin-left: 0.25em; }
+  .text::after { content: ''; order: 4; flex: 0 0 100%; height: clamp(4px, 1.2svh, 12px); }
+  .w { order: 5; padding-inline: 0.5rem; font-family: var(--type-arabic-line-family); font-size: clamp(2.625rem, min(5vw, 11svh), 4.75rem); }
+
+  .taken-apart { display: block; height: calc(clamp(36px, 7svh, 64px) + 3rem); }
+  .joined { position: absolute; top: 100%; left: 50%; width: max-content; margin-top: calc(-1 * (clamp(36px, 7svh, 64px) + 3rem)); translate: -50% 0; }
+  .joined-arabic { display: none; }
+  .joined-said { margin-top: clamp(36px, 7svh, 64px); }
+  .joined-english { font-size: clamp(1.5rem, 2.3vw, 2.125rem); line-height: 3rem; }
+  /* The first word stands at the edge of the page, so its sound goes on the other side. */
+  .joined:first-child .say { left: auto; right: calc(100% + 16px); }
+  /* Under its own word. Not `anchor-center`: Firefox 159 misplaces it. */
+  @supports (left: anchor(center)) {
+    .joined { left: anchor(center); }
+    /* The first word's English ends where the word ends, so it stays inside the page. */
+    .joined:first-child { left: auto; right: calc(anchor(right) + 0.5rem); translate: 0 0; }
+  }
 }

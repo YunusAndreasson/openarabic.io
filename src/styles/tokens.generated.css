@@ -26,6 +26,8 @@
   --color-part-particle: oklch(0.79 0.1 297);
   --color-part-subject: oklch(0.825 0.095 189);
   --color-part-pronoun: oklch(0.67 0.105 142);
+  --color-part-negation: oklch(0.64 0.085 22);
+  --color-part-article: oklch(0.761 0.091 40);
   --font-arabic: "Amiri Subset", "Amiri Fallback", "Noto Naskh Arabic", serif;
   --font-latin: "Inter Site", "Inter Fallback", system-ui, sans-serif;
   --type-title-family: var(--font-latin);

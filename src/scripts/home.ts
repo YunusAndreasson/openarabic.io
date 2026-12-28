@@ -11,19 +11,24 @@ const joined = [...document.querySelectorAll<HTMLElement>('.joined')].map((word)
   threads.classList.add('threads');
   threads.ariaHidden = 'true';
   // Parts pair by their colour, which is how the app pairs them. Those with none are the stem, and pair with each other.
+  // A shorter uncoloured part, a preposition English leaves out, has no English and so no thread.
   let from = 0;
-  const pairs = [...arabic.querySelectorAll('span')].map((part, step) => {
+  const parts = [...arabic.querySelectorAll('span')];
+  const bare = parts.filter((part) => !part.style.getPropertyValue('--part')).sort((a, b) => b.textContent.length - a.textContent.length);
+  const pairs = parts.map((part, step) => {
     const start = from;
     from += part.textContent.length;
     const color = part.style.getPropertyValue('--part');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('pathLength', '1');
     path.style.cssText = `--step:${step};${color && `--part:${color}`}`;
-    return { start, end: from, path, to: spans.find((span) => span.style.getPropertyValue('--part') === color) };
+    return { start, end: from, path, to: bare.indexOf(part) > 0 ? undefined : spans.find((span) => span.style.getPropertyValue('--part') === color) };
   });
   threads.append(...pairs.flatMap(({ path, to }) => (to ? [path] : [])));
   word.append(threads);
-  return { word, arabic, english, pairs };
+  // In a wide window the word isn't shown again: its threads leave the line itself.
+  const inLine = document.querySelector<HTMLElement>(`.w:has(#${word.id.replace('p', 'w')})`)!;
+  return { word, arabic, inLine, english, pairs };
 });
 
 // iOS below 26.2 breaks a word's joins at a coloured part, so there a word keeps one colour. The reader does the same.
@@ -44,20 +49,21 @@ function letters(word: HTMLElement, start: number, end: number) {
   return range.getBoundingClientRect();
 }
 function thread() {
-  for (const { word, arabic, english, pairs } of joined) {
+  for (const { word, arabic, inLine, english, pairs } of joined) {
+    const source = arabic.checkVisibility() ? arabic : inLine;
     const box = word.getBoundingClientRect();
     // Under the lowest mark, and over the tallest letter.
-    const top = arabic.getBoundingClientRect().bottom - box.top - 2;
+    const top = source.getBoundingClientRect().bottom - box.top + (source === inLine ? 6 : -2);
     const bottom = english.getBoundingClientRect().top - box.top - 4;
     for (const { start, end, path, to } of pairs) {
       if (!to) continue;
-      const [a, b] = [letters(arabic, start, end), to.getBoundingClientRect()].map((r) => r.left + r.width / 2 - box.left);
+      const [a, b] = [letters(source, start, end), to.getBoundingClientRect()].map((r) => r.left + r.width / 2 - box.left);
       const middle = (top + bottom) / 2;
       path.setAttribute('d', `M${a} ${top}C${a} ${middle} ${b} ${middle} ${b} ${bottom}`);
     }
   }
 }
-new ResizeObserver(thread).observe(document.querySelector('.taken-apart')!);
+new ResizeObserver(thread).observe(document.querySelector('.passage')!);
 document.fonts.ready.then(thread);
 
 // A button names its recording in the markup, `commandfor` and `command="--toggle"`. Where a browser can't do that, the

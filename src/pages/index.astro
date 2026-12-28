@@ -8,7 +8,7 @@ import TappableLine from '../components/TappableLine.astro';
 import LinePlayer from '../components/LinePlayer.astro';
 import StoreQr from '../components/StoreQr.astro';
 import StoreLinks from '../components/StoreLinks.astro';
-import line from '../data/story-line.json';
+import line from '../data/hero-line.json';
 import scholarData from '../data/scholars.json';
 import footerScholars from '../data/footer-scholars.json';
 import startPath from '../data/start-path.json';
@@ -36,10 +36,7 @@ const scholars = scholarData.scholars.map((scholar) => {
         <TappableLine />
         <div class="hero-foot">
           <StoreLinks />
-          <div class="fine">
-            <p>{line.scholar}, {line.work}</p>
-            <p>The English is machine-translated. The audio uses AI voices.</p>
-          </div>
+          <p class="fine">{line.scholar}, {line.work}</p>
         </div>
       </div>
     </section>
