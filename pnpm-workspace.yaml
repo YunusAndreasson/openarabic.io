@@ -2,3 +2,9 @@
 allowBuilds:
   esbuild: true
   workerd: true
+
+# Security fixes that exist only a major above what svgo 4.1 (through Astro) asks for. css-select 7 brings domutils 4.1.
+# Remove them once svgo's own ranges reach css-what 8.1.
+overrides:
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0

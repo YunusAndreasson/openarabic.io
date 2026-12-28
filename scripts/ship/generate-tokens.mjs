@@ -47,6 +47,10 @@ export function generateTokens(designText) {
   if (!stacks) throw new Error('DESIGN.md `Typography` no longer has its "Stacks:" line.');
   const stackFor = { Amiri: 'var(--font-arabic)', Inter: 'var(--font-latin)' };
 
+  // The site moves with one curve, so there is one `--ease`.
+  const [ease, ...others] = new Set(Object.values(front.motion).map((token) => token.timingFunction));
+  if (!ease || others.length > 0) throw new Error('DESIGN.md `motion` needs one timingFunction, the same in every token.');
+
   const lines = [
     ...Object.entries(front.colors).map(([k, v]) => `--color-${k}: ${v};`),
     `--font-arabic: ${stacks[1]};`,
@@ -66,10 +70,10 @@ export function generateTokens(designText) {
     ...Object.entries(front.rounded).map(([k, v]) => `--radius-${k}: ${v};`),
     ...Object.entries(front.fluid).map(([k, v]) => `--fluid-${k}: ${v};`),
     ...Object.entries(front['breakpoints-rem']).map(([k, v]) => `--breakpoint-${k}: ${v}rem;`),
-    `--ease: ${front.motion.ease};`,
-    ...Object.entries(front.motion['duration-ms']).map(([k, v]) => `--duration-${k}: ${v}ms;`),
+    `--ease: ${ease};`,
+    ...Object.entries(front.motion).map(([k, v]) => `--duration-${k}: ${v.duration};`),
   );
-  const zero = Object.keys(front.motion['duration-ms']).map((k) => `    --duration-${k}: 0ms;`);
+  const zero = Object.keys(front.motion).map((k) => `    --duration-${k}: 0ms;`);
 
   const css = [
     `/* ${HEADER} */`,

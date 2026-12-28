@@ -69,8 +69,10 @@ fluid:
   capture-height: "min(100svh - 12rem, 34rem)"
 breakpoints-rem: {laptop: 56.25}
 motion:
-  ease: "cubic-bezier(0.2, 0, 0, 1)"
-  duration-ms: {touch: 100, state: 300, lift: 500, navigate: 200}
+  touch: {duration: 100ms, timingFunction: "cubic-bezier(0.2, 0, 0, 1)"}
+  state: {duration: 300ms, timingFunction: "cubic-bezier(0.2, 0, 0, 1)"}
+  lift: {duration: 500ms, timingFunction: "cubic-bezier(0.2, 0, 0, 1)"}
+  navigate: {duration: 200ms, timingFunction: "cubic-bezier(0.2, 0, 0, 1)"}
 components:
   page: {backgroundColor: "{colors.surface}", textColor: "{colors.on-surface}", typography: "{typography.body}"}
   quiet-text: {backgroundColor: "{colors.surface}", textColor: "{colors.on-surface-quiet}", typography: "{typography.small}"}
@@ -197,6 +199,18 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 
 **Proximity.** A label sits closer to what it names than to anything else: a headword and its meaning are one unit, an English line sits 2px under its Arabic and 36px above the next, a grammar note sits under its word. Article cards run two to a row on a phone, three from 704px, and four on a list page on a laptop. A page to read is 46rem wide and a list to look through 64rem. Every page passes at 390×664, 375×553 and 1280×640, with no sideways scroll.
 
+## Motion
+
+Everything works with no script and with reduced motion, and the static state is a complete page.
+
+- The home page brings sections in as they arrive (a fade and a 36px rise), lets a photograph move a little less than the page in front of it, and answers hover, press and focus on every card and link. All of it is CSS tied to the scroll (`animation-timeline`), so it stands wherever the reader stops; the lower phone of a pair drifts 36px each way as it passes. `scripts/check-home.mjs` proves the timelines reach the built page, because a CSS minifier once folded them away. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
+- Between pages: a 200ms cross-fade, and a text's cover grows from its card into its page. The browser does it, and one that can't just opens the page. In the reader a 2px line along the top of the window shows how far through the text the reader is, drawn by the scroll.
+- In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
+- A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
+- Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
+- `prefers-reduced-motion: reduce`: every duration is 0, and the stages stack.
+- Sound only on a press.
+
 ## Components
 
 **Word on the home page.** A `<button popovertarget>` wrapping one Arabic word, with its popover after it, so no script is needed. Its 2px `primary-deep` underline means "this can be tapped", and it never changes for any other reason. The card holds the meaning, the grammar note, audio and Close. The word's parts always wear the app's grammar colours, since 2026-12-27, because the colours are what the app is for; the parts of its meaning wear the same ones in the card. While a word is open the rest of the passage dims. On a phone the card is a sheet at the bottom of the window, as in the app, which can be pulled down by its head; a sheet that would cover its own word opens above it. From 900px it is a 27rem card centred under the word, or over it where there is no room. It is placed with `anchor()` insets, not `position-area` or `anchor-center`: Firefox 159 puts both a window's width away when the parent reads right to left.
@@ -239,18 +253,6 @@ The home page holds one container, 72rem between gutters, in `src/styles/home.cs
 **Footer.** On every page, after a hairline: the mark with the name, then four labelled columns, Topics, Scholars, Library and Legal. Legal holds Privacy, Terms, Contact, Account deletion, Analytics choice. That last page is the only consent UI anywhere: GA4 is off until someone switches it on there. Then "Amiri and Inter are used under the SIL Open Font License. App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC."
 
 **Page frame.** `html lang="en"`, `<main>`, then `<footer>`. One `h1`, one canonical and one JSON-LD block in `<head>`.
-
-## Motion
-
-Everything works with no script and with reduced motion, and the static state is a complete page.
-
-- The home page brings sections in as they arrive (a fade and a 36px rise), lets a photograph move a little less than the page in front of it, and answers hover, press and focus on every card and link. All of it is CSS tied to the scroll (`animation-timeline`), so it stands wherever the reader stops; the lower phone of a pair drifts 36px each way as it passes. `scripts/check-home.mjs` proves the timelines reach the built page, because a CSS minifier once folded them away. Nothing is pinned to the scroll since 2026-12-19, so the next four rules apply only if a pinned stage returns. Content pages have no entrance motion.
-- Between pages: a 200ms cross-fade, and a text's cover grows from its card into its page. The browser does it, and one that can't just opens the page. In the reader a 2px line along the top of the window shows how far through the text the reader is, drawn by the scroll.
-- In a chapter, a screen changes only as the app changes it: a sheet rises, a push slides in from the right, or a cut switches halfway. Two different screens never fade into each other. A zoom fades at its edges, so nothing reads as cut text. Every hold shows one whole real capture.
-- A chapter's word is big only on its first stop; after that a sentence-case marker (Read · Remember · Listen) names it.
-- Two photographs may share a pinned frame, played by the scroll. Two places cut; only two photographs of one frame, made to line up, may dissolve. Without script they are two stills.
-- `prefers-reduced-motion: reduce`: every duration is 0, and the stages stack.
-- Sound only on a press.
 
 ## Content surfaces
 
