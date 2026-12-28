@@ -256,7 +256,7 @@ Everything works with no script and with reduced motion, and the static state is
 
 **The first photograph's fade.** On a laptop it is set from the foot of the window, where the line always takes the same room, not from the picture's height, so the quiet English keeps 4.5:1 in a low window and on a large screen alike. Measure both when the picture or the type changes.
 
-**Attribution.** Quiet, wherever a line appears. First screen: "Al-Shāfiʿī, quoted by an-Nawawī". Listen: "Ibn al-Jawzī, Ṣayd al-Khāṭir".
+**Attribution.** Quiet, wherever a line appears. Listen: "Ibn al-Jawzī, Ṣayd al-Khāṭir". First screen: "Al-Shāfiʿī, quoted by an-Nawawī".
 
 **The first screen's line.** Chosen for its parts: six of its seven words come apart, in six colours, and it is a whole thought. It is `src/data/hero-line.json`; Listen keeps the line whose recording is timed to its words, `story-line.json`.
 
