@@ -21,7 +21,7 @@
     "ship:test:unit": "node scripts/test-ship-units.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "astro": "7.5.3"
   },
   "devDependencies": {
