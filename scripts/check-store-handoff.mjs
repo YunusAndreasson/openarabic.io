@@ -1,4 +1,4 @@
-// Run after a build. Exercise the shipped HTML and Worker without contacting a store or recording visits.
+// Run by every `pnpm ship` after its build, or by hand on one. Exercise the shipped HTML and Worker without contacting a store or recording visits.
 import assert from 'node:assert/strict';
 import { localWorker } from './ship/parity.mjs';
 

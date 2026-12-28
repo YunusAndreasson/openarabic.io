@@ -90,7 +90,15 @@ check('A full production run passes every step', run.status === 0 && /SHIPPED PR
 check('It rehearses, then uploads the checked files once, with no other option', spyCalls().join(' | ') === 'deploy --prebuilt --dry-run | deploy --prebuilt', spyCalls().join(' | '));
 check('It records the version, the snapshot and that it was production', published?.workerVersion === VERSION && published?.hashOf === 'snapshot' && published?.production === true, JSON.stringify(published));
 check('The build has noindex off', !/X-Robots-Tag/.test(fs.readFileSync(at(`${ASSETS}/_headers`), 'utf8')));
+check('The store links are checked before the upload', /\[store links\] PASS[\s\S]*\[deploy\] PASS/.test(run.output), run.output);
 check('Parity ran on the build and on the edge', /\[parity\] PASS/.test(run.output) && /\[parity, preview\] PASS/.test(run.output), run.output);
+
+// The badges lose the campaign tags that a phone's redirect keeps. No other step sees that.
+fs.rmSync(SPY, { force: true });
+undo = edit('src/worker.ts', '`href="${href}${suffix}"`', '`href="${href}"`');
+run = ship('--production', '--dry-run');
+check('A store link that loses its campaign stops the ship, dry run included, before cf runs at all', run.status === 1 && /SHIP STOPPED\. Nothing was uploaded\.\nThe store link check failed/.test(run.output) && spyCalls().length === 0, run.output);
+undo();
 
 // Rollback, the thing that protects the live site. `published` now holds the good version from the run above.
 const before = fs.readFileSync(at('.ship/published'), 'utf8');

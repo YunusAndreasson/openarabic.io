@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // `pnpm ship`: the one way to deploy, order from docs/site-plan.md `Ship`. Preview only, until the cutover.
 // No skip flag exists. Anything but --dry-run is refused, so no flag can name another Worker.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { acquireLock, ASSETS, bin, fail, PRODUCTION_ALLOWED, REAL_DEPLOY_REFUSAL, REAL_DEPLOYS_ALLOWED, ROOT, sha256, ShipFailure, SOURCE_CONFIG, walk, WORKER } from './ship/lib.mjs';
@@ -59,6 +60,13 @@ function build(snapshotFile) {
   for (const dir of ['dist', '.cloudflare/output']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true });
   const result = bin('astro', ['build'], { env: { OPENARABIC_SNAPSHOT: snapshotFile, OPENARABIC_PRODUCTION: production ? '1' : '0' } });
   if (result.status !== 0) fail(`astro build failed:\n${result.stdout}\n${result.stderr}`);
+}
+
+/** The built download page and its redirects: a badge and a phone must reach the same store link, campaign included. */
+function checkStoreHandoff() {
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-store-handoff.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  if (result.status !== 0) fail(`The store link check failed on the build:\n${result.stderr.trim() || result.error || result.signal}`);
+  return result.stdout.trim();
 }
 
 /** One of each kind of file besides the page: plan task 1.3 wants the header on every route type. */
@@ -142,6 +150,8 @@ async function main() {
   const builtPages = checkBuiltPages(ROOT, production);
   requireParity(local, builtPages);
   report('parity', 'PASS', `${local.checked} URLs answer as docs/site-plan.md's table says, on the built Worker and files. ${builtPages.pages} pages have one title and canonical in <head> and the right JSON-LD. sitemap.xml holds ${builtPages.sitemap} URLs, with the data`);
+
+  report('store links', 'PASS', checkStoreHandoff());
 
   const dev = await checkDevBoots();
   report('dev runtime', 'PASS', `astro dev answered 200 on / in ${(dev.ms / 1000).toFixed(1)} s, on free port ${dev.port}, from a throwaway copy`);
