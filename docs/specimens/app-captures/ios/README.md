@@ -7,4 +7,6 @@ Copied unchanged on 2026-11-06 from `open-arabic-marketing/store-listing/capture
 | `01-read.png` | Reader | Ibn al-Jawzī, Talbīs Iblīs, "Adam, Eve, and the Forbidden Tree": English above each Arabic line, with coloured parts. The site crops the status bar (top 162 px) |
 | `02-tap-word.png` | Word sheet | كِتَاب, "book", an audio button, Add to practice, the root k-t-b and words built on it. Same crop |
 
+| `06-remember.png` | Practice | "Words you'd recall right now", the day's reviews and "Review 8 words". No text's title. Same crop. Added 2026-12-20 from `open-arabic/store-listing/captures/ios/`, the same store set |
+
 These stand in until the emulator recapture (`docs/decisions/2026-11-06-story-pass.md`, Captures).

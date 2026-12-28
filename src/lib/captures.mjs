@@ -1,62 +1,35 @@
-// The app captures behind the home page's stages, the offers and /download-app: where each comes from, how it is
-// cropped, and the named regions a stage frames or rings. The one place for these numbers. `node scripts/captures.mjs`
-// checks each source against its hash and writes src/assets/story/screens/. No Node imports: the build reads this too.
-// Regions are [x, y, width, height] as fractions of the cropped capture, measured by eye on a gridded copy of it.
-//
-// The set in use since 2026-11-06: the best of the existing captures, iPhone and Android, each cropped below its status
-// bar (and above Android's gesture bar) so they share one shape. The emulator recapture couldn't be filmed on this
-// machine, and the owner accepted these screens as they are. docs/decisions/2026-11-06-story-pass.md.
-// A ring's region is measured from the capture's pixels, never by eye: a few percent off shows as a ring beside its button.
+// Current app screens used on the homepage, in offers and on /download-app.
+// node scripts/captures.mjs verifies each original before encoding both sizes.
 
-/** Encoder settings. WebP 70 at effort 6 is what the stuck still used; AVIF 53 likewise. */
+/** Shared encoder settings for full and small copies. */
 export const ENCODE = { webp: { quality: 70, effort: 6 }, avif: { quality: 53 } };
 
 /** The small copy, for offers and /download-app, where a screen is shown at most about 240 px wide. */
 export const SMALL_WIDTH = 480;
 
-/** Every capture is cropped to this width over height, so one frame and its maths hold for all of them. */
+/** Only cropped screens use this ratio. Whole captures retain their own dimensions. */
 export const RATIO = 1080 / 2203;
 
+// The app's monochrome Dark theme, Pixel emulator in Android demo mode. Whole screens, including the status bar.
+// See the dated capture notes for the app revision and the articles on each screen.
+const pixel = (day, name, sha256) => ({
+  source: `docs/specimens/app-captures/${day}/${name}.png`,
+  sha256,
+  size: [1080, 2400],
+  crop: { top: 0, bottom: 0 },
+});
+
 export const CAPTURES = {
-  read: {
-    source: 'docs/specimens/app-captures/ios/01-read.png',
-    sha256: '58cec77b6b7aa63d444526c730ebbdef67b47b8d7194485a1668ee8e77cb6853',
-    size: [1206, 2622],
-    crop: { top: 162, bottom: 0 },
-    regions: {
-      pair: [0, 0.61, 1, 0.25],
-      // From just above the title to the end of the first Arabic pair: the whole title and the scholar's name in view.
-      opening: [0, 0.2, 1, 0.65],
-      // Measured from the pixels: كِتَابِ's ink is [0.6484, 0.7118, 0.1633, 0.0447], here with 1.2% around it.
-      word: [0.6364, 0.6998, 0.1873, 0.0687],
-    },
-  },
-  tap: {
-    source: 'docs/specimens/app-captures/ios/02-tap-word.png',
-    sha256: '06914ae6067a929220cf0fad851fbf3f016a9165d82689029e3e2c23da040bbd',
-    size: [1206, 2622],
-    crop: { top: 162, bottom: 0 },
-    sheetTop: 0.094,
-    regions: {
-      card: [0, 0.13, 1, 0.35],
-      // The green pill, measured from its pixels (128,184,142) as [0.0597, 0.3911, 0.8806, 0.0593], with 0.3% more
-      // at the sides and 0.2% above and below, so its anti-aliased edge stays inside the ring.
-      add: [0.0567, 0.3891, 0.8866, 0.0633],
-      root: [0, 0.47, 1, 0.43],
-    },
-  },
-  speak: {
-    source: 'docs/specimens/app-captures/09-voice-review-speak-prompt.png',
-    sha256: '55d41b08813066611c6f2b99bcf1fb06c1c486e7a9987f710a3131c7ff8d8428',
-    size: [1080, 2400],
-    crop: { top: 118, bottom: 79 },
-    regions: {
-      review: [0, 0.35, 1, 0.63],
-      // The green pill, measured from its pixels (128,184,142) as [0.5361, 0.9169, 0.4056, 0.0713], with the same room.
-      speak: [0.5331, 0.9149, 0.4116, 0.0753],
-    },
-  },
+  reader: pixel('2026-12-27-covers', 'reader', '722113557e869ab96a0c6b8df41fd565d31600f19321c28f5967c2b000f82676'),
+  word: pixel('2026-12-27-covers', 'word', '3331b4631c88bac2aed242123e2fdcdbecd7e2c001b0ac55de0e3a40f9580d15'),
+  line: pixel('2026-12-27-covers', 'line', '16ba037723b6a9357bc06669532f0bae49f420029b328a3beb969d1acd493654'),
+  card: pixel('2026-12-27-covers', 'card', '03e08a5dfb49a1d7ff250f18c58abb7c370ff4e773750bb2810835d1e3fe0e8f'),
+  explore: pixel('2026-12-24-polish', 'explore', 'a6b6d8d67bac4ec8da35b2c11470e94d6ccf60e3fb5cc2dee8f80f8b1364d4f3'),
+  player: pixel('2026-12-27-covers', 'player', 'b0ffb57fb0bd5f4cc085b633bf67146941818d6dd971b66be14d332a0935da2e'),
+  practice: pixel('2026-12-24-polish', 'practice', 'd92137ca54ad4a9e3a80a95568f59d14be466d659d892dc46e00f38d71040117'),
+  speak: pixel('2026-12-24-polish', 'speak', 'c4129d394303757ee0ff7a2d315103f8c6b6b95e5c2134c9c98f66613b9b7e36'),
 };
 
-/** A capture's size after its crop. */
+/** A capture's size after its crop.
+ * @returns {[width: number, height: number]} */
 export const croppedSize = (capture) => [capture.size[0], capture.size[1] - capture.crop.top - capture.crop.bottom];

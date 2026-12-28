@@ -1,0 +1,21 @@
+---
+// The control that takes the English away and gives it back: a checkbox, so it needs no script. What it hides is a rule in
+// the page's own CSS, `:has(#lift:checked)`. DESIGN.md `The tap section`.
+import '../styles/controls.css';
+
+interface Props {
+  /** The ids of the English it hides, where they can be named. */
+  controls?: string;
+}
+const { controls } = Astro.props;
+---
+
+<label class="lift-control">
+  <input id="lift" type="checkbox" aria-label="Hide translation" aria-controls={controls} />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+    <path class="slash" pathLength="1" d="M3 3l18 18" />
+  </svg>
+  <span class="take">Hide translation</span> <span class="bring">Show translation</span>
+</label>

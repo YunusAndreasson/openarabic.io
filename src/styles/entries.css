@@ -1,0 +1,17 @@
+/* One surface, divided by hairlines. */
+.entries {
+  --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; overflow: clip; border: 1px solid var(--edge); border-radius: var(--round-card); corner-shape: squircle; list-style: none;
+  @media (width < 21rem) { --cols: 1; }
+  @media (width >= 44rem) { --cols: 3; }
+  /* Words from one root come with whole definitions. */
+  &.wordy { --cols: 1; @media (width >= 44rem) { --cols: 2; } }
+  & li { box-shadow: 1px 0 var(--edge), 0 1px var(--edge); }
+  & :is(a, .entry-plain) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: var(--space-word); height: 100%; min-height: 56px; padding: 6px 14px; color: var(--color-on-surface); font-size: var(--type-small-size); line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; transition: background-color var(--duration-state) var(--ease); }
+  & a:hover { background: var(--color-surface-raised); }
+  & a:active { background: var(--tint-strong); }
+  & a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; border-radius: var(--radius-card); }
+  & .entry-plain { color: var(--color-on-surface-quiet); }
+}
+.wide .entries { @media (width >= 56.25rem) { --cols: 4; } }
+.entry-ar { flex: none; font-size: var(--type-arabic-inline-size); line-height: 1.4; }
+#results { margin-block: var(--space-thought) var(--space-block); & > p { margin-bottom: 12px; } }

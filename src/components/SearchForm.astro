@@ -1,9 +1,14 @@
 ---
-// A plain GET form with no script. The Worker answers it.
+// A plain GET form with no script. The Worker answers it. `dir="auto"`: an Arabic word is written from the right.
+import '../styles/dictionary.css';
+import Icon from './Icon.astro';
 ---
 
-<form class="search" action="/dictionary/search" method="get" role="search">
-  <label class="vh" for="q">Search the dictionary</label>
-  <input id="q" name="q" type="search" value="" maxlength="60" placeholder="A meaning or an Arabic word" autocomplete="off" />
-  <button type="submit">Search</button>
-</form>
+<search>
+  <form class="search" action="/dictionary/search" method="get">
+    <Icon name="search" size={20} />
+    <label class="vh" for="q">Search the dictionary</label>
+    <input id="q" name="q" type="search" value="" maxlength="60" placeholder="A meaning or an Arabic word" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" required />
+    <button type="submit">Search</button>
+  </form>
+</search>

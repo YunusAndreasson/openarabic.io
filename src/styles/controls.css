@@ -1,0 +1,29 @@
+/* Controls the home page and the reader share. What uses one imports this. */
+/* A round control: play a word, close its card. Drawn inside a 44px press. */
+.round {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--edge); background-clip: content-box; color: var(--color-on-surface); cursor: pointer; touch-action: manipulation;
+  transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
+  @media (hover: hover) { &:hover { background-color: var(--edge-strong); } }
+  &:active { scale: 0.92; }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+.say { background-color: var(--tint-strong); color: var(--color-primary); @media (hover: hover) { &:hover { background-color: color-mix(in oklch, var(--color-primary) 32%, transparent); } } }
+
+/* LiftControl.astro: takes the English away. Its two labels share one place, so it never changes width. */
+.lift-control {
+  position: relative; display: inline-grid; align-items: center; justify-items: center; gap: 8px; min-height: 44px; padding-inline: 16px 18px;
+  border-radius: calc(var(--radius-control) * var(--smooth)); corner-shape: squircle; background: var(--tint); color: var(--color-primary);
+  font-size: 0.9375rem; font-weight: 500; transition: background-color var(--duration-state) var(--ease), scale var(--duration-state) var(--spring);
+
+  & input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
+  & > span { grid-area: 1 / 2; transition: opacity 0.2s var(--ease), visibility 0.2s; }
+  & svg { grid-area: 1 / 1; }
+  & .slash { stroke-dasharray: 1; transition: stroke-dashoffset var(--duration-lift) var(--ease); }
+  & .bring, &:has(:checked) .take { opacity: 0; visibility: hidden; }
+  &:has(:checked) .bring { opacity: 1; visibility: visible; }
+  &:has(:checked) .slash { stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--duration-state) var(--ease), opacity 0s var(--duration-state); }
+  &:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  &:active { scale: 0.97; }
+  @media (hover: hover) { &:hover { background: var(--tint-strong); } }
+}

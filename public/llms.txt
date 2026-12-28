@@ -1,0 +1,26 @@
+# OpenArabic
+
+> OpenArabic helps people who can already sound out Arabic read classical Islamic texts. The reader pairs Arabic lines with English, and the dictionary connects individual words to the texts where they occur.
+
+The English is machine-translated. The audio uses AI voices. For a quotation, link to the reading and distinguish the original Arabic from its English rendering. Word entries can represent different forms of the same word.
+
+## Reading and vocabulary
+
+- [OpenArabic](https://openarabic.io/): How the reader and vocabulary practice work.
+- [Arabic dictionary](https://openarabic.io/dictionary): Find a word, hear its pronunciation and check usage examples where available.
+- [Al-Fawaid by Ibn al-Qayyim](https://openarabic.io/books/al-fawaid): Arabic and English side by side, with a downloadable PDF.
+- [Quran](https://openarabic.io/category/quran): Readings in the Quran collection.
+- [Tafsir](https://openarabic.io/category/tafsir): Quran commentary.
+- [Hadith](https://openarabic.io/category/hadith): Readings from the hadith collection.
+- [Seerah](https://openarabic.io/category/seerah): Readings on the Prophet's life.
+
+## App and help
+
+- [Get OpenArabic](https://openarabic.io/download-app): Store links for the mobile app.
+- [Contact](https://openarabic.io/contact): Send a question or report a correction.
+- [Privacy](https://openarabic.io/privacy): What the app and website collect.
+- [Account deletion](https://openarabic.io/account-deletion): How to remove an account.
+
+## Optional
+
+- [Sitemap](https://openarabic.io/sitemap.xml): Individual readings, dictionary entries, authors and public pages.

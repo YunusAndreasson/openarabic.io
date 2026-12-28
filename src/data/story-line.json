@@ -1,5 +1,5 @@
 {
- "source": "Sentence 7106 as stored in Supabase, checked against snapshot 62effa92 on 2026-10-31: arabic and english byte for byte, glosses and notes per word. Word text splits the stored arabic on its spaces. Segments are the app classifier output (computeColoredSegments) with mark-only segments merged into their base letter. Word audio is each word row's stored track, copied unchanged.",
+ "source": "Sentence 7106 as stored in Supabase, checked against snapshot 62effa92 on 2026-10-31: arabic and english byte for byte, glosses and notes per word. Word text splits the stored arabic on its spaces. Segments are the output of the app’s analyser of 2026-12-25 (utils/arabicGrammar, getArabicRuns and getEnglishRuns), run on 2026-12-27. Word audio is each word row's stored track, copied unchanged.",
  "scholar": "Ibn al-Jawzī",
  "work": "Ṣayd al-Khāṭir",
  "arabic": "وَإِذَا رَأَيْتُ كِتَابًا لَمْ أَرَهُ فَكَأَنِّي وَقَعْتُ عَلَى كَنْزٍ،",
@@ -13,21 +13,21 @@
    "segments": [
     {
      "text": "وَ",
-     "color": "grammar-conjunction"
+     "color": "part-conjunction"
     },
     {
      "text": "إِذَا",
-     "color": "grammar-particle"
+     "color": "part-particle"
     }
    ],
    "english_segments": [
     {
      "text": "and",
-     "color": "grammar-conjunction"
+     "color": "part-conjunction"
     },
     {
      "text": "when",
-     "color": "grammar-particle"
+     "color": "part-particle"
     }
    ],
    "audio": "word-59283.mp3"
@@ -43,13 +43,13 @@
     },
     {
      "text": "تُ",
-     "color": "grammar-verb"
+     "color": "part-subject"
     }
    ],
    "english_segments": [
     {
      "text": "I",
-     "color": "grammar-verb"
+     "color": "part-subject"
     },
     {
      "text": "saw",
@@ -105,7 +105,7 @@
     },
     {
      "text": "هُ",
-     "color": "grammar-accent"
+     "color": "part-pronoun"
     }
    ],
    "english_segments": [
@@ -115,7 +115,7 @@
     },
     {
      "text": "it",
-     "color": "grammar-accent"
+     "color": "part-pronoun"
     }
    ],
    "audio": "word-59287.mp3"
@@ -127,29 +127,29 @@
    "segments": [
     {
      "text": "فَ",
-     "color": "grammar-conjunction"
+     "color": "part-conjunction"
     },
     {
-     "text": "كَ",
-     "color": "grammar-preposition"
+     "text": "كَأَنِّ",
+     "color": "part-particle"
     },
     {
-     "text": "أَنِّي",
-     "color": null
+     "text": "ي",
+     "color": "part-pronoun"
     }
    ],
    "english_segments": [
     {
      "text": "so",
-     "color": "grammar-conjunction"
+     "color": "part-conjunction"
     },
     {
-     "text": "as",
-     "color": "grammar-preposition"
+     "text": "as if",
+     "color": "part-particle"
     },
     {
-     "text": "if I",
-     "color": null
+     "text": "I",
+     "color": "part-pronoun"
     }
    ],
    "audio": "word-59288.mp3"
@@ -165,13 +165,13 @@
     },
     {
      "text": "تُ",
-     "color": "grammar-verb"
+     "color": "part-subject"
     }
    ],
    "english_segments": [
     {
      "text": "I",
-     "color": "grammar-verb"
+     "color": "part-subject"
     },
     {
      "text": "stumbled upon",

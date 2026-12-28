@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // DESIGN.md `Review` rows for the reader, plan task 2.4, in Chromium and Zen with real input events.
-// usage: node scripts/check-reader.mjs <origin> [chromium|zen] [screenshot folder]
+// usage: node scripts/check-reader.mjs <origin> [chromium|zen|firefox] [screenshot folder]
+// firefox is Playwright's own, for a machine without Zen: same engine, not the same browser.
 // Zen runs headless on a throwaway profile over WebDriver BiDi, so the owner's Zen is never touched.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 import { CHROMIUM } from './ship/lib.mjs';
 
 const ORIGIN = process.argv[2] ?? 'http://127.0.0.1:4400';
@@ -15,8 +16,8 @@ const WHICH = process.argv[3] ?? 'chromium';
 const SHOTS = process.argv[4];
 const ARTICLE = '/read/' + (process.env.ARTICLE ?? fs.readdirSync('dist/client/read').find((name) => name.endsWith('-377.html')).replace('.html', ''));
 
-async function chromiumDriver() {
-  const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
+async function playwrightDriver(name) {
+  const browser = name === 'firefox' ? await firefox.launch() : await chromium.launch({ executablePath: CHROMIUM, headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   return {
@@ -54,7 +55,7 @@ async function zenDriver() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openarabic-zen-'));
   fs.writeFileSync(path.join(dir, 'user.js'), ['browser.shell.checkDefaultBrowser', 'datareporting.policy.dataSubmissionEnabled', 'browser.aboutwelcome.enabled'].map((name) => `user_pref("${name}",false);`).join('\n'));
   const port = 9400 + Math.floor(Math.random() * 400);
-  const proc = spawn('/usr/bin/zen-browser', ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`, '--width', '390', '--height', '664', 'about:blank'], { stdio: 'ignore', detached: true });
+  const proc = spawn(process.env.ZEN_BIN ?? '/usr/bin/zen-browser', ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`, '--width', '390', '--height', '664', 'about:blank'], { stdio: 'ignore', detached: true });
   let ws;
   for (let tries = 0; tries < 80 && !ws; tries += 1) {
     await sleep(500);
@@ -133,17 +134,29 @@ const check = (name, ok, detail = '') => {
   results.push(ok);
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail === '' ? '' : `: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`}`);
 };
-const activeName = `(() => { const e = document.activeElement; return e.id || e.className || e.tagName; })()`;
 const openSheet = `!!document.querySelector('#sheet:popover-open')`;
 const centerOf = (selector, index = 0) => `(() => { const r = document.querySelectorAll(${JSON.stringify(selector)})[${index}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`;
 
-const d = WHICH === 'zen' ? await zenDriver() : await chromiumDriver();
+const d = WHICH === 'zen' ? await zenDriver() : await playwrightDriver(WHICH);
 try {
   const url = ORIGIN + ARTICLE;
   await d.goto(url);
   await sleep(400);
   const shape = await d.ev(`({ sentences: document.querySelectorAll('.t').length, buttons: document.querySelectorAll('.t[role=button]').length, hrefs: document.querySelectorAll('#reader a[href]').length, hint: !document.getElementById('hint').hidden, plain: document.querySelectorAll('#reader p.reading:not(.t)').length, labels: [...document.querySelectorAll('.t')].every((p) => p.getAttribute('aria-label')) })`);
   check('Each tappable sentence is one button, with its own label and no word links', shape.sentences === shape.buttons && shape.hrefs === 0 && shape.hint && shape.labels, shape);
+
+  const line = await d.ev(`(() => { const r = document.querySelector('#reader .reading').getBoundingClientRect(); return { bottomOfFirstRow: Math.round(r.top + 60), view: innerHeight }; })()`);
+  check('The first Arabic line is on the first screen, under the cover', line.bottomOfFirstRow <= line.view, line);
+  check('The reading line is drawn by the scroll', await d.ev(`document.getAnimations().some((a) => a.animationName === 'read' && a.timeline !== document.timeline)`));
+
+  // The translation goes and comes back, and nothing moves.
+  const lines = `JSON.stringify([...document.querySelectorAll('#reader > p')].slice(0, 8).map((p) => Math.round(p.getBoundingClientRect().top + scrollY)))`;
+  const stood = await d.ev(lines);
+  await d.ev(`document.getElementById('lift').click()`);
+  await sleep(700);
+  const hidden = await d.ev(`getComputedStyle(document.querySelector('#reader > .en')).filter`);
+  check('Hide translation blurs the English and moves no line', hidden.startsWith('blur') && (await d.ev(lines)) === stood, hidden);
+  check('and takes it from a screen reader too', await d.ev(`document.querySelector('#reader > .en').ariaHidden === 'true'`));
 
   // From the top of the page to the offer's first store link.
   const until = async (test, limit) => {
@@ -195,6 +208,16 @@ try {
   await d.click(close[0], close[1]);
   await sleep(150);
   check('Close closes it, back on that word', !(await d.ev(openSheet)) && (await d.ev(`document.activeElement.dataset.i`)) === wordIndex);
+
+  // Straight from one word to another: a card on its way out takes no press.
+  await d.click(x2, y2);
+  await sleep(350);
+  await d.key('Escape');
+  await sleep(40);
+  await d.click(x2, y2);
+  await sleep(350);
+  check('A press right after closing opens the next card', await d.ev(openSheet));
+  await d.key('Escape');
 
   // A word low on the screen: the card opens without covering it, so the reader still sees what they asked about.
   await d.goto(url);

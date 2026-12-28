@@ -4,7 +4,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ShipFailure, ROOT, PRODUCTION_ALLOWED, LIVE_WORKER } from './ship/lib.mjs';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+import { ShipFailure, ROOT, LIVE_WORKER, walk } from './ship/lib.mjs';
 import { checkBuiltConfig, checkIndexable, checkNoindex, checkSourceConfig } from './ship/guard.mjs';
 import { checkBudgets } from './ship/budgets.mjs';
 import { checkClaims } from './ship/claims.mjs';
@@ -14,8 +16,10 @@ import { canonical, fetchSnapshot, hashOf, readAnonKey, TABLES } from './ship/fe
 import { compareSnapshots, MAX_TOUCHED_SENTENCES, writeReport } from './ship/compare.mjs';
 import { validateSnapshot } from './ship/validate.mjs';
 import { doctor, fixture } from './ship-test/fixture.mjs';
-import { bucketOf, wordSlug } from '../src/lib/words.mjs';
-import { lettersMatch } from '../src/lib/snapshot.mjs';
+import { bucketOf, filed, wordSlug } from '../src/lib/words.mjs';
+import { aroundWord, groupEntries, lettersMatch } from '../src/lib/snapshot.mjs';
+import { dictionary } from '../src/lib/search.mjs';
+import { resolveMoved } from '../src/integrations/generated.mjs';
 
 let passed = 0;
 const failures = [];
@@ -123,8 +127,9 @@ refuses('A script over the 1 KB reader budget', () => budget({ 'dist/client/read
 refuses('A home page over 60 KB of JS', () => budget({ 'dist/client/index.html': page(`<script>window.x='${big(120000)}'</script>`) }), /\/ \(home\) ships [\d.]+ KB of JS gzip, over its 60\.00 KB/);
 refuses('CSS over 12 KB on another page', () => budget({ 'dist/client/privacy.html': page(`<style>${big(30000)}</style>`) }), /over the 12\.00 KB budget/);
 refuses('Fonts over the first-view budget', () => budget({ 'dist/client/privacy.html': page('<style>@font-face{src:url(/f.woff2)}</style>'), 'dist/client/f.woff2': Buffer.alloc(120000) }), /over the 110\.00 KB first-view budget/);
+allows('A reader page\'s styles count as CSS, not as its text', () => budget({ 'dist/client/read/styled-1.html': page(`${big(9000)}<style>${big(12000)}</style>`) }));
 refuses('A glossary over 25 KB', () => budget({ 'dist/client/gl/1.json': big(40000) }), /glossary brotli/);
-refuses('A reader page over 12 KB', () => budget({ 'dist/client/read/x-1.html': page(big(20000)) }), /over the 12\.00 KB reader budget/);
+refuses('A reader page over 12 KB of text and markup', () => budget({ 'dist/client/read/x-1.html': page(big(20000)) }), /over the 12\.00 KB reader budget/);
 refuses('A 26 MiB asset', () => budget({ 'dist/client/big.bin': Buffer.alloc(26 * 1024 * 1024) }), /over the 25 MiB limit/);
 
 // ---- Claims
@@ -161,8 +166,7 @@ check('Production before the domain is attached checks workers.dev', previewTarg
 check('Production refuses another domain', previewTarget([PREVIEW, 'example.com (custom domain)'], true) === null);
 check('Two workers.dev URLs are refused', previewTarget([PREVIEW, 'https://openarabic-site.other.workers.dev']) === null);
 check('Another Worker on workers.dev is refused', previewTarget(['https://openarabic-web.acc.workers.dev'], true) === null);
-check("The real record's version is well formed", readPublished() !== undefined);
-check('The production switch is unlocked, on the record', PRODUCTION_ALLOWED === true);
+allows('The committed .ship/published names openarabic-site and real version ids', () => readPublished());
 
 // ---- Smoke
 const answer = (status, headers, body = '') => async () => new Response(body, { status, headers });
@@ -286,6 +290,85 @@ check('"to bring" files under B', bucketOf('to bring') === 'b');
 check('Matching letters with different marks match', lettersMatch('كتاب', [{ word_form: 'كِتَابٌ' }]));
 check('Different letters do not match', !lettersMatch('كتاب', [{ word_form: 'كنز' }]));
 check('Empty word rows do not match', !lettersMatch('كتاب', [{ word_form: '' }]));
+const marked = aroundWord('قرأتُ الكِتَابَ، ثم نمتُ', 'الْكِتَابَ');
+check('A word is marked in its sentence, its comma outside, and the sentence is as stored', marked?.[1] === 'الكِتَابَ' && marked.join('') === 'قرأتُ الكِتَابَ، ثم نمتُ', JSON.stringify(marked));
+check('A word that stands twice is not marked', aroundWord('كتاب بعد كتاب', 'كتاب') === null);
+check('A word that is not there is not marked', aroundWord('قرأت شيئا', 'كتاب') === null);
+check('"The" alone is filed as itself', filed('the') === 'the' && filed('The book') === 'book');
+const long = Array.from({ length: 80 }, (_, id) => ({ id, meaning: id < 50 ? 'to back' : 'a bell' }));
+check('A long letter is parted by first two letters', groupEntries(long).map((group) => `${group.key}${group.entries.length}`).join() === 'ba50,be30');
+check('A short letter is one part', groupEntries(long.slice(0, 5)).length === 1);
+
+// ---- The dictionary's search
+const find = dictionary([[1, 'الْكِتَابُ', 'the book'], [2, 'دَفْتَر', 'notebook'], [3, 'كُتُب', 'books'], [4, 'صَلَاة', 'prayer'], [5, 'إِبْرَاهِيم', 'Abraham'], [6, 'كِتَاب', 'book'], [7, 'عَلَى', 'upon']]);
+const ids = (query, limit = 40) => find(query, limit).hits.map((hit) => hit.id).join();
+check('Search: the word itself, then words that begin with it, then the rest', ids('book') === '1,6,3,2', ids('book'));
+check('Search: "to", "a" and "the" are not part of the word', ids('the book') === '1,6,3,2');
+check('Search: Arabic without its marks, with or without the article', ids('كتاب') === '1,6' && ids('الكتاب') === '1,6', ids('كتاب'));
+check('Search: alef, yāʾ and tāʾ marbūṭa as people type them', ids('ابراهيم') === '5' && ids('صلاه') === '4' && ids('علي') === '7');
+check('Search: only marks or spaces find nothing', ids('َ') === '' && ids(' ') === '');
+check('Search: a cut list knows how many there were', find('book', 2).hits.length === 2 && find('book', 2).total === 4);
+
+// ---- Word pages that are gone
+const movedTo = (moved) => JSON.stringify(resolveMoved(moved, new Set([1, 2])));
+check('A page that is gone goes to the word that took over', movedTo({ 9: 1 }) === '{"9":1}');
+check('It goes straight to the last one when its successor has gone too', movedTo({ 8: 9, 9: 2 }) === '{"8":2,"9":2}', movedTo({ 8: 9, 9: 2 }));
+check('It goes nowhere when no page is left, or in a circle', movedTo({ 8: 9, 6: 7, 7: 6 }) === '{}');
+check('A page that is back is not sent away', movedTo({ 1: 2 }) === '{}');
+
+// ---- The Worker's answers that URL parity can't see: what it counts, what it passes to the stores, and the audio's bytes
+const workerFile = path.join(TEMP, 'worker.mjs');
+await build({
+  entryPoints: [path.join(ROOT, 'src/worker.ts')], outfile: workerFile, bundle: true, format: 'esm', minifySyntax: true, logLevel: 'error',
+  define: { __OA_PRODUCTION__: 'true', 'import.meta.env.DEV': 'false' },
+  plugins: [{
+    name: 'no-data',
+    setup(builder) {
+      builder.onResolve({ filter: /worker-data\.json$/ }, () => ({ path: 'worker-data', namespace: 'no-data' }));
+      builder.onLoad({ filter: /.*/, namespace: 'no-data' }, () => ({ loader: 'json', contents: '{"words":[],"movedWords":{},"articles":{},"authors":{},"emptyAuthors":[],"categories":{}}' }));
+    },
+  }],
+});
+const { default: worker } = await import(pathToFileURL(workerFile).href);
+const TRACK = Uint8Array.from({ length: 200 }, (_, index) => index);
+async function asked(route, headers = {}) {
+  const counted = [];
+  const env = { COUNTS: { writeDataPoint: (point) => counted.push(point.blobs.join(' ')) }, ASSETS: { fetch: async () => new Response(TRACK) } };
+  const response = await worker.fetch(new Request(`https://openarabic.io${route}`, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64)', ...headers } }), env, {});
+  return { response, counted: counted.join() };
+}
+const same = (name, got, wanted) => check(name, JSON.stringify(got) === JSON.stringify(wanted), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`);
+
+const AD = 'utm_source=google&utm_medium=cpc&utm_campaign=gs-open-arabic-se-01';
+const COUNTED = [
+  ['/download-app?to=ios&from=word', 'tap ios word'],
+  [`/download-app?to=android&from=read&${AD}`, 'tap android read google gs-open-arabic-se-01'],
+  ['/download-app?to=ios&from=someone@example.com&utm_source=google&utm_medium=cpc&utm_campaign=other', 'tap ios none'],
+  ['/download-app?utm_source=instagram&utm_campaign=bio', 'redirect ios none instagram bio', 'iPhone'],
+  ['/download-app?utm_source=a%20b', 'redirect android none none none', 'Android'],
+  ['/v?p=word', 'view word'],
+  ['/v?p=/word/anas-14553', 'view other'],
+  ['/v?p=word', '', 'Googlebot/2.1'],
+  [`/download-app?to=ios&${AD}`, '', 'facebookexternalhit/1.1 iPhone'],
+];
+same('The Worker counts a tap, a phone sent on and a view, by known names only, and never a crawler', await Promise.all(COUNTED.map(async ([route, , agent]) => (await asked(route, agent && { 'user-agent': agent })).counted)), COUNTED.map(([, wanted]) => wanted));
+
+const storeOf = async (route) => new URL((await asked(route)).response.headers.get('location')).searchParams;
+const unsafe = `utm_source=%22x&utm_campaign=${'c'.repeat(40)}&utm_term=${'t'.repeat(101)}&fbclid=1`;
+same('A store link carries only safe campaign tags, and Apple gets at most 30 characters', [(await storeOf(`/download-app?to=android&${unsafe}`)).get('referrer'), (await storeOf(`/download-app?to=ios&${unsafe}`)).get('ct')], [`utm_campaign=${'c'.repeat(40)}`, 'c'.repeat(30)]);
+
+const RANGES = [['bytes=0-1', 206, 'bytes 0-1/200', '0,1'], ['bytes=198-', 206, 'bytes 198-199/200', '198,199'], ['bytes=-2', 206, 'bytes 198-199/200', '198,199'], ['bytes=199-500', 206, 'bytes 199-199/200', '199'], ['bytes=200-', 416, 'bytes */200', '']];
+same('Audio answers a byte range with exactly those bytes, and refuses one past the end', await Promise.all(RANGES.map(async ([range]) => {
+  const { response } = await asked('/_astro/track.mp3', { range });
+  return [range, response.status, response.headers.get('content-range'), new Uint8Array(await response.arrayBuffer()).join()];
+})), RANGES);
+
+// ---- Rules for the source itself
+const { dependencies, devDependencies } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const loose = Object.entries({ ...dependencies, ...devDependencies }).filter(([, version]) => !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version));
+check('Every dependency is pinned to an exact version', loose.length === 0, loose.map(([name, version]) => `${name} ${version}`).join(', '));
+const islands = walk(path.join(ROOT, 'src')).filter((file) => /\.(astro|ts|mjs)$/.test(file) && /\sclient:[a-z]+|ClientRouter|astro:transitions/.test(fs.readFileSync(file, 'utf8')));
+check('No island and no client router: a page gets plain HTML and at most a small plain script', islands.length === 0, islands.map((file) => path.relative(ROOT, file)).join(', '));
 
 fs.rmSync(TEMP, { recursive: true, force: true });
 for (const failure of failures) console.log(`FAIL ${failure}`);

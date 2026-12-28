@@ -1,29 +1,34 @@
 ---
 // The file behind the store route. iPhones and Android phones are sent on by the Worker; others and bots get this. D8: the one place with the rating.
+import '../styles/get.css';
 import Content from '../layouts/Content.astro';
 import StoreLinks from '../components/StoreLinks.astro';
 import StoreQr from '../components/StoreQr.astro';
 import { site, snapshotFile } from '../lib/snapshot.mjs';
-import Screen from '../components/Screen.astro';
-import { screens } from '../lib/screens';
+import Device from '../components/Device.astro';
 
 const rating = snapshotFile() ? site().rating : null;
 ---
 
-<Content title="Download OpenArabic: Read the Classics" description="If you can sound out Arabic script, you can start reading classical texts. Free. No ads. No subscription." canonical="/download-app">
-  <h1>OpenArabic: Read the Classics</h1>
-  <p class="lead">If you can sound out Arabic script, you can start reading classical texts.</p>
-  <p class="price">Free. No ads. No subscription.</p>
-  <p class="quiet">An account is needed in the app.</p>
-  <StoreLinks from="download" />
-  {rating?.average && <p class="quiet rating">{rating.average.toFixed(1)} on the US App Store</p>}
-  <div class="qr-laptop"><StoreQr /></div>
-  <section>
-    <h2>Inside the app</h2>
-    <div class="shots">
-      <Screen {...screens.read} {...screens.read.small} />
-      <Screen {...screens.tap} {...screens.tap.small} />
-      <Screen {...screens.speak} {...screens.speak.small} />
+<Content title="Download OpenArabic: Read the Classics" description="Download OpenArabic for iPhone or Android. Read classical Arabic with English above each line and save words to practise later." canonical="/download-app" shape="getting">
+  <div class="get">
+    <div class="get-words">
+      <h1>OpenArabic: Read the Classics</h1>
+      <p class="lead">Start with a few lines from an-Nawawī. Tap a word to check its meaning, then read the sentence again.</p>
+      <p>If you can sound out Arabic script, you can start reading classical texts.</p>
+      <p class="price">Free. No ads. No subscription.</p>
+      <p class="quiet">An account is needed in the app.</p>
+      <StoreLinks from="download" />
+      {rating?.average && <p class="quiet rating">{rating.average.toFixed(1)} on the US App Store</p>}
+      <div class="qr-laptop"><StoreQr /></div>
     </div>
-  </section>
+    <section aria-labelledby="inside">
+      <h2 id="inside" class="vh">Inside the app</h2>
+      <div class="shots">
+        <Device screen="reader" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
+        <Device screen="word" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
+        <Device screen="player" eager sizes="(min-width: 56.25rem) 210px, 27vw" />
+      </div>
+    </section>
+  </div>
 </Content>

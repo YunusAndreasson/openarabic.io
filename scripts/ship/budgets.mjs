@@ -107,7 +107,8 @@ function checkPage(page, clientDir, facts) {
   if (fontBytes > FONTS_FIRST_VIEW) fail(`${route} declares ${kb(fontBytes)} of fonts, over the ${kb(FONTS_FIRST_VIEW)} first-view budget.`);
 
   if (route.startsWith('/read/')) {
-    const size = br(fs.readFileSync(page));
+    // Its styles are inside it and have their own limit above, so this is the text and its markup.
+    const size = br(fs.readFileSync(page, 'utf8').replace(/<style[^>]*>[\s\S]*?<\/style>/g, ''));
     if (size > READER_HTML_BROTLI) fail(`${route} is ${kb(size)} of HTML brotli, over the ${kb(READER_HTML_BROTLI)} reader budget.`);
   }
 

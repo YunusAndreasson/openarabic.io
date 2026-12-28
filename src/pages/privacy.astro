@@ -6,7 +6,7 @@ import Content from '../layouts/Content.astro';
 <Content title="Privacy Policy | OpenArabic" description="What OpenArabic collects, how it is used, and your rights." canonical="/privacy">
   <div class="legal">
     <h1>Privacy Policy</h1>
-    <p class="quiet">Effective date: January 1, 2025. Last updated: November 1, 2026.</p>
+    <p class="quiet">Effective date: January 1, 2025. Last updated: November 15, 2026.</p>
     <p>This policy explains what information we collect, how we use it, and your rights.</p>
     <h2>Information we collect</h2>
     <h3>Account information</h3>
@@ -16,20 +16,22 @@ import Content from '../layouts/Content.astro';
     <h3>Voice answers</h3>
     <p>Your voice is transcribed on your device and the audio is never uploaded. The text of your answer is saved.</p>
     <h3>Usage analytics</h3>
-    <p>In the app, we use Mixpanel to record events like sign in, sign up, practice sessions and the title and category of the texts you open, linked to your account. On this website, and only if you agree, we use Google Analytics to see how visitors find and use it.</p>
+    <p>In the app, we use Mixpanel to record how the app is used, such as sign in, sign up, practice sessions and which texts you open. These events are linked to a random identifier created on your device, not to your account, and do not include your name or email. A new identifier is created when you sign out or delete your account. Each event also carries a random installation ID that stays the same until you uninstall the app, and on Android we record which link or ad the Play Store says brought you to the app. On this website, and only if you agree, we use Google Analytics to see how visitors find and use it. Cloudflare Web Analytics also counts visits to this website anonymously, for every visitor.</p>
     <h2>How we use your information</h2>
     <p>We use your data to provide the learning service, sync your progress across devices, personalize your learning, send practice reminders if you enable them, and improve the app.</p>
     <h2>Third-party services</h2>
     <h3>Supabase</h3>
     <p>We use Supabase for authentication, database and file storage.</p>
     <h3>Mixpanel</h3>
-    <p>We use Mixpanel in the app to understand which features get used and to improve the learning experience. Its events are linked to your account. The app does not currently ask before sending them.</p>
+    <p>We use Mixpanel in the app to understand which features get used and to improve the app. Mixpanel also receives the device model, system version and app version, and derives an approximate location (city, region, country) from your IP address. It does not store the IP address. The data is stored in the United States. The app does not currently ask before sending these events.</p>
     <h3>Meta (Facebook)</h3>
     <p>The app sends a small number of app events to Meta, so we can tell whether an ad was worth running: that the app was opened, an account was created, the intro was finished, or a practice session was completed, along with the technical details the Meta SDK attaches, such as device model and system version. On Android your device advertising ID is included. This applies whether or not you installed from an ad, and the app does not currently ask first. We do not send Meta your name, your email or what you study. We never ask to track you across other apps.</p>
     <h3 id="analytics">Google Analytics</h3>
     <p>Only if you agree on this website, we use Google Analytics to see how visitors find and use it, such as page views and referral sources. It sets cookies, and the data goes to Google. Because this site is about Islamic texts, visits could suggest your beliefs. If you refuse, or make no choice, nothing is loaded from Google and no analytics cookie is set. Your choice is stored in your browser, and it applies to this website, not the app. You can change it at any time on the <a href="/analytics-choice">analytics choice</a> page.</p>
+    <h3>Cloudflare Web Analytics</h3>
+    <p>On this website, Cloudflare Web Analytics counts visits anonymously: page views, referral sources, country, browser and how fast pages load. It sets no cookies and stores no personal data, and the data is not used or shared for advertising. It runs for every visitor, whatever you choose for Google Analytics.</p>
     <h3>Sentry</h3>
-    <p>We use Sentry for error tracking and crash reporting.</p>
+    <p>We use Sentry for error tracking and crash reporting. A report contains the error, the device and app version. It does not include your account, email address or screenshots. Reports are stored in the United States.</p>
     <h3>Apple and Google</h3>
     <p>If you sign in with Apple or Google, their privacy policies apply to the sign-in.</p>
     <h2>Data security</h2>
@@ -41,6 +43,6 @@ import Content from '../layouts/Content.astro';
     <h2>Changes to this policy</h2>
     <p>We may update this policy from time to time. We will tell you about significant changes through the app or by email.</p>
     <h2>Contact</h2>
-    <p>Questions about privacy? Write to <a href="mailto:yunus@edenmind.com">yunus@edenmind.com</a>.</p>
+    <p>Questions about privacy? Write to <a href="mailto:support@openarabic.io">support@openarabic.io</a>.</p>
   </div>
 </Content>

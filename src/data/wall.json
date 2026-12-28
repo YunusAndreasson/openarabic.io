@@ -1,64 +1,50 @@
 {
- "source": "Published articles, title and image as stored, snapshot 62effa92, chosen by hand on 2026-11-01: no invented lettering, no close faces.",
+ "source": "Published articles, 2026-12-27. Covers from one world: ordinary moments between people, in soft daylight, with the old structures far behind. Stored covers at 3:2.",
  "articles": [
   {
-   "id": 432,
-   "title": "Ten Daily Supplications",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 276,
-   "title": "Returning to God",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 520,
-   "title": "Prayer During Illness",
-   "scholar": "al-Bukhārī"
-  },
-  {
-   "id": 345,
-   "title": "Brotherhood in Islam",
-   "scholar": "an-Nawawī"
-  },
-  {
-   "id": 311,
-   "title": "Praise and Petition in Prayer",
-   "scholar": "Ibn Taymiyyah"
-  },
-  {
-   "id": 444,
-   "title": "The Prophet's Character",
-   "scholar": "adh-Dhahabī"
-  },
-  {
-   "id": 412,
-   "title": "A Path to Mercy",
-   "scholar": "Ibn al-Jawzī"
-  },
-  {
-   "id": 523,
-   "title": "The Verse of the Throne",
-   "scholar": "al-Bukhārī"
-  },
-  {
-   "id": 325,
-   "title": "The Night of the Migration",
-   "scholar": "Ibn al-Qayyim"
-  },
-  {
-   "id": 468,
-   "title": "Patience in Hard Times",
-   "scholar": "Ibn Taymiyyah"
-  },
-  {
-   "id": 541,
-   "title": "The Barley Loaf That Fed Eighty",
-   "scholar": "al-Bukhārī"
+   "id": 308,
+   "title": "The Opening Chapter",
+   "scholar": "Ibn Taymiyyah",
+   "summary": "Al‑Fatiha is a divine conversation: its phrases divide praise, glorification, and supplication between Allah and the servant, as the Prophet's ﷺ practice shows."
   },
   {
    "id": 409,
    "title": "Sincere Worship",
+   "scholar": "adh-Dhahabī"
+  },
+  {
+   "id": 337,
+   "title": "Accepting God's Decree",
+   "scholar": "Ibn al-Qayyim"
+  },
+  {
+   "id": 488,
+   "title": "Honoring Your Mother",
+   "scholar": "Ibn al-Jawzī"
+  },
+  {
+   "id": 352,
+   "title": "Honoring the Quran",
+   "scholar": "an-Nawawī"
+  },
+  {
+   "id": 549,
+   "title": "Patience and God's Help",
+   "scholar": "Ibn al-Qayyim"
+  },
+  {
+   "id": 505,
+   "title": "Truthfulness and Righteousness",
+   "scholar": "Ibn Taymiyyah"
+  },
+  {
+   "id": 515,
+   "title": "Honoring Parents",
+   "scholar": "Ibn al-Jawzī"
+  },
+  {
+   "id": 451,
+   "title": "Moderation in Medicine",
    "scholar": "adh-Dhahabī"
   }
  ]

@@ -15,12 +15,32 @@
   font-display: swap;
 }
 
+/* Noto Naskh Arabic, the Arabic face Android has, scaled to Amiri's width over 2,624 of the site's own lines and to its line metrics. */
+@font-face {
+  font-family: "Amiri Fallback";
+  src: local("Noto Naskh Arabic"), local("NotoNaskhArabic"), local("NotoNaskhArabic-Regular");
+  size-adjust: 92.71%;
+  ascent-override: 121.24%;
+  descent-override: 68.38%;
+  line-gap-override: 0%;
+}
+
 /* Arial scaled to Inter's width and line metrics, so the moment the font arrives moves nothing. */
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial"), local("Liberation Sans"), local("Helvetica");
-  size-adjust: 107.06%;
-  ascent-override: 90.49%;
-  descent-override: 22.53%;
+  size-adjust: 106%;
+  ascent-override: 91.4%;
+  descent-override: 22.75%;
+  line-gap-override: 0%;
+}
+
+/* The same for a page title: Inter draws large type narrower (its optical size), so body text's scale is 7% too wide there. */
+@font-face {
+  font-family: "Inter Fallback Title";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 99%;
+  ascent-override: 97.86%;
+  descent-override: 24.36%;
   line-gap-override: 0%;
 }

@@ -1,4 +1,5 @@
 ---
+import '../styles/entries.css';
 // A list of dictionary entries. Arabic exactly as stored.
 import { wordPath } from '../lib/words.mjs';
 
@@ -9,6 +10,6 @@ interface Props {
 const { entries } = Astro.props;
 ---
 
-<ul class="entries">
+<ul class="entries" style={`--n:${entries.length}`}>
   {entries.map((entry) => <li><a href={entry.path ?? wordPath(entry)}><span class="entry-ar" lang="ar" dir="rtl">{entry.letters}</span> <span data-stored>{entry.meaning}</span></a></li>)}
 </ul>

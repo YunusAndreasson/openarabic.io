@@ -1,69 +1,101 @@
-// The home page's motion: pinned stages played by the scroll, and things that arrive as they reach
-// the screen. All of it adds to a page that already reads without it (`.play` on the root, set in
-// Base.astro, turns the played layout on). The stop maths follows qamar360's lib/play.ts.
+// The page reads whole without this file. It gives the two players their own controls and lets a word's sheet be dragged
+// away. Everything else that moves is CSS: src/styles/home.css.
 
-const HOLD = 0.55;
-
-/** Scroll (0-1) to a place between 0 and stops - 1: each stop holds still, then eases to the next. */
-function placeAt(scroll: number, stops: number): number {
-  const at = Math.min(0.99999, Math.max(0, scroll)) * stops;
-  const stop = Math.floor(at);
-  const local = at - stop;
-  if (stop === stops - 1 || local <= HOLD) return stop;
-  const k = (local - HOLD) / (1 - HOLD);
-  return stop + k * k * (3 - 2 * k);
+// iOS below 26.2 breaks a word's joins at a coloured part, so there a word keeps one colour. The reader does the same.
+if (!CSS.supports('field-sizing: content')) {
+  for (const word of document.querySelectorAll('.w')) word.textContent = word.textContent;
 }
 
-const stages = [...document.querySelectorAll<HTMLElement>('[data-stage]')];
-
-function play() {
-  const viewport = innerHeight;
-  for (const stage of stages) {
-    const { top, height } = stage.getBoundingClientRect();
-    if (top > viewport || top + height < 0) continue;
-    const t = placeAt(-top / (height - viewport), Number(stage.dataset.stops));
-    stage.style.setProperty('--t', t.toFixed(4));
-    stage.dataset.stop = String(Math.round(t));
-  }
-}
-
-if (document.documentElement.classList.contains('play')) {
-  let queued = false;
-  const queue = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      play();
+// A button names its recording in the markup, `commandfor` and `command="--toggle"`. Where a browser can't do that, the
+// native controls stay.
+if ('commandForElement' in HTMLButtonElement.prototype) {
+  const recordings = document.querySelectorAll<HTMLAudioElement>('.word-card audio, .player audio');
+  for (const audio of recordings) {
+    const button = document.querySelector<HTMLButtonElement>(`[commandfor="${audio.id}"]`)!;
+    const play = button.ariaLabel;
+    audio.controls = false;
+    audio.hidden = true;
+    button.hidden = false;
+    audio.addEventListener('command', () => (audio.paused ? audio.play() : audio.pause()));
+    audio.addEventListener('pause', () => (button.ariaLabel = play));
+    audio.addEventListener('play', () => {
+      button.ariaLabel = 'Pause';
+      // One voice at a time.
+      for (const other of recordings) if (other !== audio) other.pause();
     });
+  }
+
+  const player = document.querySelector<HTMLElement>('.player')!;
+  const audio = player.querySelector('audio')!;
+  const range = player.querySelector('input')!;
+  const time = player.querySelector<HTMLElement>('.time')!;
+  const length = Number(range.max);
+  // The recording is as heavy as the first photograph, so it waits until the player is a screen away.
+  const near = new IntersectionObserver((seen) => {
+    if (!seen.some((entry) => entry.isIntersecting)) return;
+    audio.preload = 'metadata';
+    near.disconnect();
+  }, { rootMargin: '100%' });
+  near.observe(player);
+  const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  // `--t` is the second being heard. One animation runs it beside the sound, so the bars and the words need no frame loop.
+  const hand = player.animate({ '--t': ['0', String(length)] }, { duration: length * 1000, fill: 'both' });
+  hand.pause();
+  const draw = () => {
+    const at = audio.currentTime * 1000;
+    if (audio.paused || audio.seeking || Math.abs(Number(hand.currentTime) - at) > 60) hand.currentTime = at;
+    if (audio.paused) hand.pause();
+    else hand.play();
+    range.value = String(audio.currentTime);
+    range.ariaValueText = `${clock(audio.currentTime)} / ${clock(length)}`;
+    time.textContent = clock(audio.currentTime || length);
+    player.toggleAttribute('data-started', audio.currentTime > 0 || !audio.paused);
   };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  play();
+  player.querySelector<HTMLElement>('.scrub')!.hidden = false;
+  time.hidden = false;
+  range.addEventListener('input', () => {
+    audio.currentTime = Number(range.value);
+    draw();
+  });
+  // The browser's own arrow step is a hundredth of a second here: too small to hear. Half a second is about a word.
+  range.addEventListener('keydown', (event) => {
+    const by = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    audio.currentTime = Math.min(length, Math.max(0, audio.currentTime + by));
+    draw();
+  });
+  for (const event of ['timeupdate', 'playing', 'pause', 'seeked']) audio.addEventListener(event, draw);
+  audio.addEventListener('ended', () => {
+    audio.currentTime = 0;
+    draw();
+  });
+  draw();
+}
 
-  const arrive = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-visible');
-        arrive.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -12% 0px' },
-  );
-  for (const element of document.querySelectorAll('.reveal, .develop')) arrive.observe(element);
-
-  // A stage's screens wait in a clipped frame, where lazy loading never counts them as near, so they would appear
-  // mid-slide. Load a stage's images once it comes within a screen and a half.
-  const near = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        for (const image of entry.target.querySelectorAll('img')) image.loading = 'eager';
-        near.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '150% 0px' },
-  );
-  for (const stage of stages) near.observe(stage);
+// On a phone a word opens in a sheet, as in the app, and a sheet can be pulled down. Tapping outside, Close and Escape are
+// the browser's own.
+for (const card of document.querySelectorAll<HTMLElement>('.word-card')) {
+  card.addEventListener('toggle', () => {
+    if (!card.matches(':popover-open')) card.querySelector('audio')!.pause();
+  });
+  const head = card.querySelector<HTMLElement>('.card-head')!;
+  head.addEventListener('pointerdown', (down) => {
+    if (down.pointerType !== 'touch' || !matchMedia('(width < 56.25rem)').matches || (down.target as Element).closest('button')) return;
+    head.setPointerCapture(down.pointerId);
+    const pulled = (event: PointerEvent) => Math.max(0, event.clientY - down.clientY);
+    const done = new AbortController();
+    head.addEventListener('pointermove', (move) => {
+      card.style.transition = 'none';
+      card.style.translate = `0 ${pulled(move)}px`;
+    }, done);
+    const release = (up: PointerEvent) => {
+      done.abort();
+      card.style.transition = card.style.translate = '';
+      const speed = pulled(up) / Math.max(1, up.timeStamp - down.timeStamp);
+      if (up.type === 'pointerup' && (pulled(up) > card.offsetHeight / 3 || speed > 0.5)) card.hidePopover();
+    };
+    head.addEventListener('pointerup', release, done);
+    head.addEventListener('pointercancel', release, done);
+  });
 }

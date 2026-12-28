@@ -1,7 +1,9 @@
 // Only what a file can't answer: AGENTS.md `Prerender or on-demand`, docs/site-plan.md `URL parity`.
 // A prerendered page never reaches this. Everything else is a redirect, a real 404 or the store route.
 import data from './generated/worker-data.json';
-import { APP_STORE, PLAY_STORE } from './lib/site.mjs';
+import type { WorkerData } from './lib/rows';
+import { dictionary } from './lib/search.mjs';
+import { APP_STORE, APPLE_PROVIDER_TOKEN, PLAY_STORE } from './lib/site.mjs';
 import { AUTHOR_MOVED, escapeAttribute, wordPath } from './lib/words.mjs';
 
 interface Env {
@@ -18,11 +20,9 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ut
 const SAFE = /^[\w.~-]{1,100}$/;
 const APPLE_TOKEN = 30;
 
-const words = new Map(data.words.map(([id, letters, meaning]) => [id as number, { letters: letters as string, meaning: meaning as string }]));
-const articles = data.articles as Record<string, string>;
-const authors = data.authors as Record<string, string>;
-const categories = data.categories as Record<string, string>;
-const emptyAuthors = new Set(data.emptyAuthors);
+const words = new Map((data.words as WorkerData['words']).map(([id, letters, meaning]) => [id, { letters, meaning }]));
+const { movedWords, articles, authors, categories }: Omit<WorkerData, 'words'> = data;
+const emptyAuthors = new Set<number>(data.emptyAuthors);
 const movedAuthors = AUTHOR_MOVED as Record<number, number>;
 
 function finish(response: Response): Response {
@@ -50,26 +50,50 @@ function trailingId(slug: string): number | null {
 /** Only a known surface is ever passed on or counted. */
 const surfaceOf = (from: string | null) => (from && SURFACES.has(from) ? from : null);
 
+/** A link's own tag, as passed on to the stores: it names the link, never the person. */
+const tagOf = (params: URLSearchParams, key: string) => {
+  const value = params.get(key);
+  return value && SAFE.test(value) ? value : 'none';
+};
+
+function storeTags(params: URLSearchParams): URLSearchParams {
+  const tags = new URLSearchParams();
+  for (const key of UTM_KEYS) {
+    const value = params.get(key);
+    if (value && SAFE.test(value)) tags.set(key, value);
+  }
+  return tags;
+}
+
+/** Desktop and unidentified in-app browsers choose a badge. Keep only the same campaign tags as the phone redirect. */
+async function downloadPage(url: URL, page: Response): Promise<Response> {
+  const tags = storeTags(url.searchParams);
+  if (!tags.size || page.status !== 200 || !page.body) return finish(page);
+  const suffix = escapeAttribute('&' + tags.toString());
+  const body = (await page.text()).replace(/href="(\/download-app\?to=(?:ios|android)&(?:amp;)?from=download)"/g, (_, href) => `href="${href}${suffix}"`);
+  const headers = new Headers(page.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Last-Modified']) headers.delete(name);
+  headers.set('Cache-Control', 'private, no-store');
+  return finish(new Response(body, { headers }));
+}
+
 /** The plan's Apple and Play tokens: surface only, never a word or slug. Marketer links keep their tags. */
 function storeUrl(store: 'ios' | 'android', from: string | null, params: URLSearchParams): string {
   const surface = surfaceOf(from);
   if (store === 'android') {
     const url = new URL(PLAY_STORE);
-    const tags = new URLSearchParams();
-    for (const key of UTM_KEYS) {
-      const value = params.get(key);
-      if (value && SAFE.test(value)) tags.set(key, value);
-    }
+    const tags = storeTags(params);
     if (surface && !tags.has('utm_source')) {
       tags.set('utm_source', 'web');
-      tags.set('utm_campaign', surface);
+      if (!tags.has('utm_campaign')) tags.set('utm_campaign', surface);
     }
     const referrer = tags.toString();
     if (referrer) url.searchParams.set('referrer', referrer);
     return url.toString();
   }
-  // Apple ignores `ct` without the provider token, which the owner generates. Until then the link stays plain.
-  const token = (globalThis as { APPLE_PROVIDER_TOKEN?: string }).APPLE_PROVIDER_TOKEN;
+  // Apple ignores `ct` without the provider token, which lib/site.mjs holds. Without one the link stays plain.
+  // A constant, not a Worker var: this module never sees `env`, and the token isn't secret.
+  const token = APPLE_PROVIDER_TOKEN;
   const url = new URL(APP_STORE);
   if (token) {
     const campaign = params.get('utm_campaign');
@@ -94,39 +118,34 @@ function downloadRoute(request: Request, url: URL, env: Env): Response | null {
   const to = url.searchParams.get('to');
   const from = url.searchParams.get('from');
   if (to === 'ios' || to === 'android') {
-    count(request, env, ['tap', to, surfaceOf(from) ?? 'none']);
+    const params = url.searchParams;
+    const campaign = params.get('utm_campaign') ?? '';
+    const search = params.get('utm_source') === 'google' && params.get('utm_medium') === 'cpc'
+      && /^gs-open-arabic-[a-z]{2}-[0-9]{2}$/.test(campaign);
+    count(request, env, ['tap', to, surfaceOf(from) ?? 'none', ...(search ? ['google', campaign] : [])]);
     return redirect(302, storeUrl(to, from, url.searchParams), { 'Cache-Control': 'no-store' });
   }
   const agent = request.headers.get('user-agent') ?? '';
   if (BOT.test(agent)) return null;
   const store = /iPhone|iPad|iPod/.test(agent) ? 'ios' : /Android/.test(agent) ? 'android' : null;
-  return store ? redirect(307, storeUrl(store, from, url.searchParams), { 'Cache-Control': 'no-store', Vary: 'User-Agent' }) : null;
+  if (!store) return null;
+  // A phone sent straight on loads no page, so nothing else sees it: count it, with the link's source and campaign.
+  count(request, env, ['redirect', store, surfaceOf(from) ?? 'none', tagOf(url.searchParams, 'utm_source'), tagOf(url.searchParams, 'utm_campaign')]);
+  return redirect(307, storeUrl(store, from, url.searchParams), { 'Cache-Control': 'no-store', Vary: 'User-Agent' });
 }
 
-const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const MAX_RESULTS = 40;
+/** The bundled index, no Supabase read: docs/decisions/2026-11-01-dictionary-search.md. */
+const search = dictionary(data.words);
 
-/** docs/decisions/2026-11-01-dictionary-search.md: the bundled index, no Supabase read. Bare letters are for comparing only. */
-function search(query: string) {
-  const lower = query.toLowerCase();
-  const arabic = /[؀-ۿ]/.test(query);
-  const bare = query.replace(MARKS, '');
-  const hits: { id: number; letters: string; meaning: string; rank: number }[] = [];
-  for (const [id, { letters, meaning }] of words) {
-    const text = meaning.toLowerCase();
-    const found = arabic ? letters.replace(MARKS, '').includes(bare) : text.includes(lower);
-    if (found) hits.push({ id, letters, meaning, rank: text === lower ? 0 : text.startsWith(lower) ? 1 : 2 });
-  }
-  return hits.sort((a, b) => a.rank - b.rank || a.meaning.localeCompare(b.meaning)).slice(0, MAX_RESULTS);
-}
-
-async function searchPage(request: Request, url: URL, env: Env): Promise<Response> {
-  const page = await env.ASSETS.fetch(new URL('/dictionary/search', request.url));
+async function searchPage(url: URL, page: Response): Promise<Response> {
   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 60);
   if (!query) return finish(new Response(page.body, page));
-  const hits = search(query);
+  const { hits, total } = search(query, MAX_RESULTS);
   const list = hits.map((hit) => `<li><a href="${wordPath(hit)}"><span class="entry-ar" lang="ar" dir="rtl">${escapeAttribute(hit.letters)}</span> <span>${escapeAttribute(hit.meaning)}</span></a></li>`).join('');
-  const results = hits.length > 0 ? `<ul class="entries">${list}</ul>` : '<p>No entries match. Try another word, or browse by letter.</p>';
+  // A list cut short says so.
+  const cut = total > hits.length ? `<p class="quiet">${total.toLocaleString('en')} entries match. These are the closest ${hits.length}.</p>` : '';
+  const results = hits.length > 0 ? `${cut}<ul class="entries">${list}</ul>` : '<p>No entries match. Try another word, or browse by letter.</p>';
   const filled = (await page.text()).replace('value=""', `value="${escapeAttribute(query)}"`).replace('<div id="results"></div>', () => `<div id="results">${results}</div>`);
   return html(filled, { headers: { 'Cache-Control': 'public, max-age=300' } });
 }
@@ -163,7 +182,8 @@ export default {
     // `pnpm dev` only: pages aren't files yet. The production bundle drops this branch and the import with it.
     if (import.meta.env.DEV && !/^\/(word|read|author)\/\d+$/.test(pathname) && pathname !== '/download-app' && pathname !== '/v' && !pathname.endsWith('.mp3')) {
       const { default: astro } = await import('@astrojs/cloudflare/entrypoints/server');
-      return astro.fetch(request, env as never, ctx as never);
+      const page = await astro.fetch(request, env as never, ctx as never);
+      return pathname === '/dictionary/search' ? searchPage(url, page) : page;
     }
 
     if (pathname.startsWith('/_astro/') && pathname.endsWith('.mp3')) return audioFile(request, env);
@@ -189,17 +209,18 @@ export default {
     if (pathname === '/download-app') {
       const response = downloadRoute(request, url, env);
       if (response) return response;
-      return finish(await env.ASSETS.fetch(new URL('/download-app', request.url)));
+      return downloadPage(url, await env.ASSETS.fetch(new URL('/download-app', request.url)));
     }
-    if (pathname === '/dictionary/search') return searchPage(request, url, env);
+    if (pathname === '/dictionary/search') return searchPage(url, await env.ASSETS.fetch(new URL('/dictionary/search', request.url)));
 
     const route = pathname.match(/^\/(word|read|author)\/([^/]+)$/);
     if (route) {
       const id = trailingId(route[2]);
       if (id !== null) {
         if (route[1] === 'word') {
-          const word = words.get(id);
-          if (word) return redirect(308, wordPath({ id, meaning: word.meaning }));
+          const now = movedWords[id] ?? id;
+          const word = words.get(now);
+          if (word) return redirect(308, wordPath({ id: now, meaning: word.meaning }));
         } else if (route[1] === 'read') {
           if (articles[id]) return redirect(308, `/read/${articles[id]}`);
         } else {

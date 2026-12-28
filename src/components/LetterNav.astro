@@ -1,5 +1,6 @@
 ---
-import { site } from '../lib/snapshot.mjs';
+// Not from the snapshot: `pnpm dev` renders the search page inside the Worker, which can't read files.
+import letters from '../generated/letters.json';
 import { bucketLabel } from '../lib/words.mjs';
 
 interface Props {
@@ -10,5 +11,5 @@ const { active } = Astro.props;
 ---
 
 <ul class="letters">
-  {site().letters().map((bucket) => <li><a href={`/dictionary/${bucket}`} aria-current={bucket === active ? 'page' : undefined}>{bucketLabel(bucket)}</a></li>)}
+  {(letters as string[]).map((bucket) => <li><a href={`/dictionary/${bucket}`} aria-current={bucket === active ? 'page' : undefined}>{bucketLabel(bucket)}</a></li>)}
 </ul>

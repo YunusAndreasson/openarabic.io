@@ -1,31 +1,105 @@
-// docs/decisions/2026-10-31-spike-accessibility.md, variant C. A sentence is one tab stop; Enter opens it, Tab moves through its words, Escape steps back. `pnpm ship` keeps public/reader.js the minified copy of this, with __AUDIO__ set to the audio bucket.
-(function(){
-var d=document,r=d.getElementById('reader'),s=d.getElementById('sheet'),P,a,c,S;
-if(!CSS.supports('field-sizing:content'))r.querySelectorAll('.w').forEach(function(w){w.textContent=w.textContent});
-if(!s||!s.showPopover)return;
-function $(i){return d.getElementById(i)}
-function W(p,f){p.querySelectorAll('.w').forEach(f)}
-function load(){return P=P||fetch(r.dataset.gl).then(function(x){if(!x.ok)throw 0;return x.json()})}
-function rest(p){p.tabIndex=0;p.setAttribute('role','button');p.setAttribute('aria-label',p.textContent);W(p,function(w){w.removeAttribute('role');w.removeAttribute('tabindex')})}
-r.querySelectorAll('.t').forEach(function(p){rest(p);W(p,function(w){w.dataset.h=w.getAttribute('href');w.removeAttribute('href')})});
-$('hint').hidden=false;
-function enter(p){if(S!=p){S&&rest(S);S=p;p.removeAttribute('role');p.removeAttribute('aria-label');p.tabIndex=-1;W(p,function(w){w.setAttribute('role','button');w.tabIndex=0})}}
-function open(w){
-var h=w.dataset.h;enter(w.parentNode);c=w;w.dataset.on=1;
-$('se').textContent=$('sn').textContent='';$('sl').href=h;$('sa').hidden=true;
-s.showPopover();
-load().then(function(g){var x=g[w.dataset.i];$('se').textContent=x[0];$('sn').textContent=x[1]||'';a=x[2];$('sa').hidden=!a;s.focus();
-// A bottom sheet over its own word: move the page so the word sits just above the card. The anchored laptop card sits beside its word, so never overlaps it.
-var W=w.getBoundingClientRect(),R=s.getBoundingClientRect();if(W.bottom>R.top&&W.top<R.bottom)scrollBy(0,W.bottom-R.top+16)},function(){location=h});
+// docs/decisions/2026-10-31-spike-accessibility.md, variant C. A sentence is one tab stop; Enter opens it, Tab moves through its words, Escape steps back.
+// src/integrations/generated.mjs minifies this into src/generated/reader.js, with __AUDIO__ set to the audio bucket. 1 KB gzip is the limit.
+{
+  const d = document, $ = (id) => d.getElementById(id), r = $('reader'), s = $('sheet'), se = $('se'), sa = $('sa'), sc = $('sc'), voice = new Audio();
+  // Nothing moves from the app's bucket until a press.
+  voice.preload = 'none';
+  const each = (p, f, what = '.w') => p.querySelectorAll(what).forEach(f);
+  // The glosses once asked for, the word whose card is open, the sentence whose words are stops.
+  let glosses, word, sentence;
+  // iOS below 26.2 breaks a word's joins at a coloured part, so there a word keeps one colour.
+  if (!CSS.supports('field-sizing:content')) each(r, (w) => w.replaceChildren(w.textContent));
+
+  const load = () => glosses ??= fetch(r.dataset.gl).then((answer) => answer.json());
+  const rest = (p) => {
+    if (!p) return;
+    p.tabIndex = 0;
+    p.role = 'button';
+    p.ariaLabel = p.textContent;
+    each(p, (w) => { w.role = null; w.removeAttribute('tabindex'); });
+  };
+  const enter = (p) => {
+    if (sentence == p) return;
+    rest(sentence);
+    sentence = p;
+    p.role = p.ariaLabel = null;
+    p.tabIndex = -1;
+    each(p, (w) => { w.role = 'button'; w.tabIndex = 0; });
+  };
+  const into = (p) => { load(); enter(p); p.querySelector('.w').focus(); };
+  const open = (w) => {
+    enter(w.parentNode);
+    word = w;
+    w.dataset.on = '';
+    $('sw').innerHTML = w.innerHTML;
+    se.textContent = $('sn').textContent = '';
+    $('sl').href = w.dataset.h;
+    // Where the card can't follow its word, reader.css gives the word a margin that lifts it clear of the card.
+    w.scrollIntoView({ block: 'nearest' });
+    sa.hidden = true;
+    s.showPopover();
+    load().then((all) => {
+      const [meaning, note, sound] = all[w.dataset.i];
+      se.textContent = meaning;
+      $('sn').textContent = note;
+      sa.hidden = !sound;
+      voice.src = __AUDIO__ + sound;
+      s.focus();
+    }).catch(() => { location = w.dataset.h; });
+  };
+
+  each(r, (p) => {
+    rest(p);
+    // A link can't be dragged over to select it, so with a script a word is not one.
+    each(p, (w) => { w.dataset.h = w.href; w.removeAttribute('href'); });
+  }, '.t');
+  $('hint').hidden = false;
+  // "Hide translation" blurs the English, which a screen reader would go on reading. The browser may restore the box checked.
+  const veil = () => each(r, (p) => { p.ariaHidden = $('lift').checked; }, '.en');
+  $('lift').onchange = veil;
+  veil();
+  r.onpointerover = load;
+  r.onclick = ({ target: t }) => {
+    if (getSelection() + '') return;
+    const w = t.closest('.w');
+    if (w) open(w);
+    else if (t.role) into(t);
+  };
+  r.onkeydown = (e) => {
+    const t = e.target;
+    if (e.key == ' ' || e.key == 'Enter') {
+      if (t.matches('.t')) into(t);
+      else if (t.matches('.w')) open(t);
+      else return;
+    } else if (e.key == 'Escape' && t.matches('.w')) {
+      rest(sentence);
+      sentence = 0;
+      t.parentNode.focus();
+    } else return;
+    e.preventDefault();
+  };
+  r.addEventListener('focusout', ({ relatedTarget: t }) => {
+    if (t && !word && !sentence?.contains(t) && !s.contains(t)) sentence = rest(sentence);
+  });
+  s.onbeforetoggle = (e) => {
+    if (e.newState == 'open') return;
+    voice.pause();
+    delete word.dataset.on;
+  };
+  s.ontoggle = (e) => {
+    if (e.newState == 'open') return;
+    word.focus({ preventScroll: true });
+    word = 0;
+  };
+  s.onkeydown = (e) => {
+    if (e.key == 'Tab' && e.target == (e.shiftKey ? s : sc)) {
+      e.preventDefault();
+      s.hidePopover();
+    }
+  };
+  sa.onclick = () => {
+    d.querySelector('audio')?.pause();
+    voice.currentTime = 0;
+    voice.play();
+  };
 }
-r.addEventListener('pointerdown',load,{once:true});
-s.addEventListener('toggle',function(e){if(e.newState=='closed'&&c){delete c.dataset.on;c.focus({preventScroll:true});c=0}});
-s.addEventListener('keydown',function(e){if(e.key=='Tab'&&e.target==(e.shiftKey?s:$('sc'))){e.preventDefault();s.hidePopover()}});
-r.addEventListener('focusout',function(e){var t=e.relatedTarget;if(S&&t&&!S.contains(t)&&!s.contains(t)&&!c){rest(S);S=0}});
-function into(p){enter(p);p.querySelector('.w').focus()}
-r.addEventListener('click',function(e){var t=e.target,w=t.closest('.w');if(String(getSelection()))return;
-if(w)open(w);else if(t.getAttribute('role'))into(t)});
-r.addEventListener('keydown',function(e){var t=e.target,k=e.key;
-if(k==' '||k=='Enter'){if(t.matches('.t'))into(t);else if(t.matches('.w'))open(t);else return}else if(k=='Escape'&&t.matches('.w')){rest(S);S=0;t.parentNode.focus()}else return;e.preventDefault()});
-$('sa').addEventListener('click',function(){new Audio(__AUDIO__+a).play()});
-})();

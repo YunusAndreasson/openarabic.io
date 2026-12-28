@@ -40,6 +40,7 @@ A past-tense verb with the -tu 'I' ending, used here in a figurative sense of st
 A preposition 'on/upon'. This particular verb of stumbling-onto pairs with 'ala to introduce what one chances upon, so 'ala marks the treasure as the thing happened upon. It also forces the genitive on the noun that follows.
 The noun governed by the preceding 'on', indefinite ('a treasure') and in the genitive that the preposition requires. Its indefiniteness keeps the image general, any treasure, fitting the simile. It is the thing the figurative stumbling lands on.
 Read the classics in Arabic.
+Read the classics of Islam in Arabic.
 Get the app
 OpenArabic
 Download on the App Store
@@ -70,7 +71,6 @@ Read
 The app’s reader: an English line above each classical Arabic line, with parts of the words in colour.
 The app’s sheet for the word كِتَاب: book, an audio button, and the root it comes from.
 The app’s playlist of texts, each with its scholar and length, and a Play all button.
-A man seen from behind, small in a dark room, reading a book at a table by a window at dusk.
 Add the words you don’t know. Practise them with spaced repetition.
 The app’s voice review: one Arabic word, a sound button, and the buttons Show answer and Speak to answer.
 The app’s memory horizon: how many practised words hold for days, weeks and months.
@@ -94,23 +94,21 @@ The app’s reader with its player open along the bottom, playing a text aloud.
 
 # Article titles as stored, not new copy.
 Ten Daily Supplications
-Returning to God
-Prayer During Illness
-Brotherhood in Islam
-Praise and Petition in Prayer
-The Prophet's Character
+When Earth Replaces Water
+Adam and the Rebel
+Intercession on Judgment Day
+God's Majesty
 A Path to Mercy
-The Verse of the Throne
-The Night of the Migration
-Patience in Hard Times
-The Barley Loaf That Fed Eighty
-Sincere Worship
+The Prophet's Character
+Victory Belongs to God
+Patience Under Decree
+The Prophet's Refuge in the Cave
+Creation Points to Resurrection
+Oaths of Provision
 
 # Home page, second slice.
 You finished the course. Then you opened a real book.
 Play a text on the way home.
-A man seen from behind, small on a wet street at dusk, wearing earphones.
-A closed book and a phone on a small table under a window, in the first light before dawn.
 Tap a word.
 Take the English away
 Bring the English back
@@ -146,7 +144,7 @@ Privacy Terms Contact Account deletion Analytics choice
 Account Deletion | OpenArabic
 How to delete your OpenArabic account and its data.
 OpenArabic by Yunus Andréasson.
-To delete your OpenArabic account and data, send an email to yunus@edenmind.com.
+To delete your OpenArabic account and data, send an email to support@openarabic.io.
 What gets deleted
 Your account profile and sign-in credentials
 Your reading progress and article history
@@ -175,7 +173,7 @@ He was the foremost student of Ibn Taymiyyah. He studied with him for some sixte
 Biographical details from Wikipedia.
 Contact | OpenArabic
 How to reach OpenArabic.
-Write to yunus@edenmind.com.
+Write to contact@openarabic.io.
 Also on X, Instagram and Facebook.
 Arabic Dictionary: Words with Audio and Example Sentences | OpenArabic
 Arabic dictionary
@@ -224,7 +222,7 @@ The app's voice review: one Arabic word, a sound button, and the buttons Show an
 Privacy Policy | OpenArabic
 What OpenArabic collects, how it is used, and your rights.
 Privacy Policy
-Effective date: January 1, 2025. Last updated: November 1, 2026.
+Effective date: January 1, 2025. Last updated: November 15, 2026.
 This policy explains what information we collect, how we use it, and your rights.
 Information we collect
 Account information
@@ -233,20 +231,26 @@ Learning data
 We store your reading progress, vocabulary lists, practice session history, review performance, and app preferences such as theme, audio settings and notifications.
 Voice answers
 Usage analytics
-In the app, we use Mixpanel to record events like sign in, sign up, practice sessions and the title and category of the texts you open, linked to your account. On this website, and only if you agree, we use Google Analytics to see how visitors find and use it.
+# Draft 2026-11-15: replaces the earlier wording after Mixpanel went anonymous.
+# Privacy, usage analytics: the installation ID and the Play referrer added. Owner, 2026-11-21 (install attribution).
+In the app, we use Mixpanel to record how the app is used, such as sign in, sign up, practice sessions and which texts you open. These events are linked to a random identifier created on your device, not to your account, and do not include your name or email. A new identifier is created when you sign out or delete your account. Each event also carries a random installation ID that stays the same until you uninstall the app, and on Android we record which link or ad the Play Store says brought you to the app. On this website, and only if you agree, we use Google Analytics to see how visitors find and use it. Cloudflare Web Analytics also counts visits to this website anonymously, for every visitor.
 How we use your information
 We use your data to provide the learning service, sync your progress across devices, personalize your learning, send practice reminders if you enable them, and improve the app.
 Third-party services
 Supabase
 We use Supabase for authentication, database and file storage.
 Mixpanel
-We use Mixpanel in the app to understand which features get used and to improve the learning experience. Its events are linked to your account. The app does not currently ask before sending them.
+# Draft 2026-11-15: replaces the earlier wording after Mixpanel went anonymous.
+We use Mixpanel in the app to understand which features get used and to improve the app. Mixpanel also receives the device model, system version and app version, and derives an approximate location (city, region, country) from your IP address. It does not store the IP address. The data is stored in the United States. The app does not currently ask before sending these events.
 Meta (Facebook)
 The app sends a small number of app events to Meta, so we can tell whether an ad was worth running: that the app was opened, an account was created, the intro was finished, or a practice session was completed, along with the technical details the Meta SDK attaches, such as device model and system version. On Android your device advertising ID is included. This applies whether or not you installed from an ad, and the app does not currently ask first. We do not send Meta your name, your email or what you study. We never ask to track you across other apps.
 Google Analytics
 Only if you agree on this website, we use Google Analytics to see how visitors find and use it, such as page views and referral sources. It sets cookies, and the data goes to Google. Because this site is about Islamic texts, visits could suggest your beliefs. If you refuse, or make no choice, nothing is loaded from Google and no analytics cookie is set. Your choice is stored in your browser, and it applies to this website, not the app. You can change it at any time on the analytics choice page.
+Cloudflare Web Analytics
+On this website, Cloudflare Web Analytics counts visits anonymously: page views, referral sources, country, browser and how fast pages load. It sets no cookies and stores no personal data, and the data is not used or shared for advertising. It runs for every visitor, whatever you choose for Google Analytics.
 Sentry
-We use Sentry for error tracking and crash reporting.
+# Draft 2026-11-15: replaces the earlier wording after Mixpanel went anonymous.
+We use Sentry for error tracking and crash reporting. A report contains the error, the device and app version. It does not include your account, email address or screenshots. Reports are stored in the United States.
 Apple and Google
 If you sign in with Apple or Google, their privacy policies apply to the sign-in.
 Data security
@@ -257,7 +261,7 @@ Children
 OpenArabic is not intended for children under 13. We do not knowingly collect information from children under 13.
 Changes to this policy
 We may update this policy from time to time. We will tell you about significant changes through the app or by email.
-Questions about privacy? Write to yunus@edenmind.com.
+Questions about privacy? Write to support@openarabic.io.
 Terms of Service | OpenArabic
 The terms for using OpenArabic.
 Terms of Service
@@ -281,7 +285,7 @@ Changes to these terms
 We may update these terms from time to time. Continued use of OpenArabic after changes means you accept the updated terms.
 Termination
 We may suspend or terminate your access if you violate these terms. You may stop using OpenArabic at any time.
-Questions about these terms? Write to yunus@edenmind.com.
+Questions about these terms? Write to support@openarabic.io.
 Fiqh
 . Easier.
 . Advanced.
@@ -311,6 +315,16 @@ Easier
 Advanced
 Expert
 No entries match. Try another word, or browse by letter.
+{} entries match. These are the closest {}.
+# The content pages' 2026-12-23 pass: the header's name, a sentence's recording, a letter's parts, and the level filter.
+Site
+This sentence read aloud in Arabic
+Words by their first letters
+Level
+All {}
+Easier {}
+Advanced {}
+Expert {}
 Creed
 Ḥadīth
 Iḥsān
@@ -360,7 +374,6 @@ You can’t read it.
 Every word is a trip to the dictionary. The book goes back on the shelf.
 Here, the meaning is one tap away.
 Excerpts from the works of classical scholars
-A man seen from behind at a small table at night, his head in his hand, with books left open in front of him.
 The line from before. Tap a word you don’t know.
 Now read it.
 Hide the English and read it
@@ -427,9 +440,147 @@ Ibn Qayyim al-Jawziyyah, in full Shams al-Dīn Muḥammad ibn Abī Bakr ibn Ayy�
 He was the foremost student of Ibn Taymiyyah. He studied with him for some sixteen years and shared his imprisonment in the Citadel of Damascus. Across law, theology and the spiritual life he wrote close to a hundred works, among them Zād al-Maʿād, Madārij al-Sālikīn and Iʿlām al-Muwaqqiʿīn. He is buried at the Bāb al-Ṣaghīr cemetery in Damascus.
 
 # Story pass, 2026-11-06. docs/decisions/2026-11-06-story-pass.md. Draft until the owner says otherwise.
-The same man at the same table, sitting up now, his phone in his hands and the dictionary shut beside the open book.
-The same man the next morning, standing by the window in grey daylight with his phone in his hand.
 The app’s voice review: one Arabic word, and the buttons Show answer and Speak to answer.
 # The ledger's voice review row, split across one stop's title and note. Ledger wording, listed so each half traces.
 Hear the Arabic, then say what it means in English.
 The app grades your answer.
+
+# Footer: the publisher's legal name, which Meta's business verification looks for on the site. Owner, 2026-11-20.
+Published by Jonas Yunus Andreasson.
+
+# Daylight photographs, 2026-11-22: alt text. docs/decisions/2026-11-22-daylight-photographs.md. Draft until the owner says otherwise.
+A man seen from behind on a long bench by a window, reading from his phone, his other hand resting on a closed book.
+Seen over his shoulder, a man pushes one more paper slip into a dictionary already full of them.
+On a tram in the rain, a man holds his phone in one hand. It shows the app’s card for one Arabic word.
+A phone leans on a jar on a kitchen counter, showing one Arabic word to answer. Behind it, a man dries a bowl.
+A man by the water, seen from the side, wearing an earphone. Its cord falls over the front of his coat.
+A chair pushed back from a table in daylight, with a closed book and a phone on its seat and a sweater over its back.
+
+# Homepage refresh, 2026-12-13
+A reader on a train looks up the Arabic word for “book” in OpenArabic.
+Read Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line.
+Try a passage
+Try reading a line from Ibn al-Jawzī.
+Which word means “a book”? Tap any word to check.
+The English is machine-translated. The audio uses AI voices.
+Tap a word to see what it means.
+Hear the word and read the grammar note.
+Save a word for later.
+Choose “Add to practice” on the word card.
+Review saved words with spaced repetition.
+Hear a single word or a whole line.
+What would you like to read?
+Browse excerpts from classical works on creed, fiqh, sīrah, ḥadīth and tafsīr.
+Where to start
+Most texts are advanced. These excerpts are easier.
+More excerpts
+A phone rests on a worn green book beside a cup of tea.
+A man at a kitchen table holds his phone, about to answer a review card aloud.
+A man wearing an earbud walks along a wooded lakeside path.
+
+# Passage control
+Hide translation
+Show translation
+
+# Polish pass, 2026-12-19: labels for the bar, the footer's columns and the player
+On this page
+Library
+Topics
+Scholars
+Legal
+Play the line
+Pause
+
+# Edges pass, 2026-12-20: descriptions of the app screens shown whole
+The app’s Practice screen: the words you would recall right now, and a button to review today’s words.
+The app’s reader with its player running under the text.
+The app’s reader on a text by Ibn al-Qayyim: an English line above each classical Arabic line, with parts of the words in colour.
+The app’s sheet for the word الصَّبْر: its meaning, an audio button, Add to practice, and the root it comes from.
+The app’s Explore screen: a text to continue, featured texts and topics.
+
+# Sections pass, 2026-12-21: descriptions of the new app screens. Draft until the owner says otherwise.
+The app’s Practice screen: how many words are due now, and a chart of how long practised words hold.
+The app’s reader part-way through a text: three classical Arabic lines, each with its English above it, and parts of the words in colour.
+The app’s sheet for the word وَالْفَرَجُ: and the relief, an audio button, Add to practice, and the root it comes from.
+The app’s reader on a text by Ibn al-Jawzī: an English line above each classical Arabic line, with parts of the words in colour.
+The app’s sheet for the word الصَّادِقُ: its meaning, an audio button, Add to practice, and the root it comes from.
+The app’s reader on a text by an-Nawawī, with its player running under the text.
+
+# Night theme, 2026-12-22. Draft description for the current reader.
+A passage in the app with English above each Arabic line and parts of the words in colour.
+
+# Stored article titles shown in the Night homepage library, 2026-12-22.
+Honoring Parents
+Worship God Alone
+Seeds and Streams of Deeds
+Witnesses to God's Word
+Patience and God's Help
+Finding the Prophet's Way
+While You Still Can
+Mothers and the Companions
+Stages of the Seeker
+
+# Reading after an Arabic course, 2026-12-22. Homepage and download page drafts.
+Finished an Arabic course? Read excerpts from Ibn al-Jawzī and Ibn al-Qayyim with English above every Arabic line. Tap a word to see what it means.
+Finished an Arabic course? Read Ibn al-Jawzī with English above each line. Tap any word to see what it means.
+Try one sentence
+Ibn al-Jawzī on finding a new book
+Read the line again in Arabic.
+Look up a word without losing your place.
+Here, “and the relief” is one word in Arabic. The colours show where each part begins.
+Choose a passage to read next
+Most texts are advanced. Start with one of these four easier excerpts.
+Four passages from an-Nawawī
+Practise the words you had to look up.
+Listen to the same sentence in Arabic.
+Start with a few lines from an-Nawawī. Tap a word to check its meaning, then read the sentence again.
+The app brings that word back for review.
+
+# Components pass, 2026-12-22. Labels for the controls and the start list on the homepage.
+Play the word
+Position in the line
+5 lines
+7 lines
+11 lines
+12 lines
+
+# Draft search descriptions, 2026-12-26. Match the available audio and examples.
+Download OpenArabic for iPhone or Android. Read classical Arabic with English above each line and save words to practise later.
+{} means "{}" in Arabic.
+{} means "{}" in Arabic. See an example from a classical text.
+{} means "{}" in Arabic. See examples from classical texts.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice. See an example from a classical text.
+{} means "{}" in Arabic. Hear the Arabic word read aloud by an AI voice. See examples from classical texts.
+
+# Draft 2026-12-26: name pages, the main entry for a shared English word, and passages from Al-Fawāʾid.
+{} in Arabic — {} to copy, with audio | OpenArabic
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters.
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters. Hear the Arabic word read aloud by an AI voice. See an example from a classical text.
+{} in Arabic is {}. Copy the name, with or without vowel marks, and see its letters. Hear the Arabic word read aloud by an AI voice. See examples from classical texts.
+See the main entry for “{}”
+Other Arabic words for “{}”
+Copy the name in Arabic
+With vowel marks
+Without vowel marks
+Click a name, or press and hold it, to select it. Then copy.
+How the name is spelled
+In Latin letters: {}. Say it roughly as {}.
+In Latin letters: {}. Say it roughly as {}. English spellings: {}.
+Anas ibn Mālik was a Companion who served the Prophet and narrated many ḥadīths.
+The third sūrah of the Qurʾān is called Āl ʿImrān, the family of ʿImrān.
+Mūsā is the Arabic name of the prophet Moses. The last letter looks like a yāʾ without dots and is read as a long ā.
+Zayd ibn Ḥārithah is the Companion mentioned by name in the Qurʾān, in 33:37.
+Asmāʾ bint Abī Bakr was a Companion and a daughter of Abū Bakr. The name ends in a hamza, which English spellings usually leave out.
+Ḥassān ibn Thābit was a Companion and a poet. Ḥasan is a different name, with a single s and short vowels, but it is often spelled Hassan in English too.
+Hārūn is the Arabic name of the prophet Aaron, the brother of Mūsā.
+The year is a tree
+Complaining about God to people
+Five ways of abandoning the Qurʾān
+The English is machine-translated. Words in square brackets are not in the Arabic.
+Download Al-Fawaid (الفوائد) by Ibn al-Qayyim al-Jawziyya as a free PDF, with the Arabic and English side by side, and read three passages here.
+Al-Fawāʾid by Ibn al-Qayyim, a free PDF in Arabic and English
+
+# New app captures, 2026-12-27: descriptions of the two word sheets. Draft until the owner says otherwise.
+The app’s sheet for the word السَّلِيمُ, the sound: its parts in colour, an audio button, Add to practice, a grammar note and its root.
+The app’s sheet for the word وَالْفَرَجُ: and the relief, its parts in colour, an audio button, Add to practice and a grammar note.

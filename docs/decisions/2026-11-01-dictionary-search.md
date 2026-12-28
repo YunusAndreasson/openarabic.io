@@ -12,3 +12,5 @@ The plan's gap: `/dictionary/search` exists on the live site, word pages are sta
 | Freshness | The index is built from the same snapshot as the pages |
 
 **Measured on the preview, 2026-11-01, by `wrangler tail`:** CPU 1 to 7 ms with one 18 ms outlier across 11 requests, so p50 about 2 ms against the plan's limit of 10. A few requests from one place. Live usage is unknown, since GA4 was never read.
+
+**Changed on 2026-12-23** (`docs/decisions/2026-12-23-content-pass.md`): `src/lib/search.mjs` ranks the word itself, then whole words, then beginnings, then parts of words, and the most used first among equals. An Arabic query matches with or without the article, and across the alef forms, yāʾ and tāʾ marbūṭa. The page says so when it shows 40 of more. A search took 1 to 6 ms in Node on this machine, and the first one 31 ms because it builds the index. CPU on the Worker has not been measured since.

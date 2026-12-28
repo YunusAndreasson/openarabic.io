@@ -1,0 +1,221 @@
+{
+ "about": "Name pages, by entry id. Everyday spellings and letters written for this file, not derived from stored text. Draft for the owner.",
+ "names": {
+  "8527": {
+   "latin": "Anas",
+   "spellings": [
+    "Anas"
+   ],
+   "marked": "أَنَس",
+   "plain": "أنس",
+   "letters": [
+    [
+     "أ",
+     "alif with hamza"
+    ],
+    [
+     "ن",
+     "nūn"
+    ],
+    [
+     "س",
+     "sīn"
+    ]
+   ],
+   "say": "A-nas",
+   "translit": "Anas",
+   "note": "Anas ibn Mālik was a Companion who served the Prophet and narrated many ḥadīths."
+  },
+  "5430": {
+   "latin": "Imran",
+   "spellings": [
+    "Imran",
+    "Emran"
+   ],
+   "marked": "عِمْرَان",
+   "plain": "عمران",
+   "letters": [
+    [
+     "ع",
+     "ʿayn"
+    ],
+    [
+     "م",
+     "mīm"
+    ],
+    [
+     "ر",
+     "rāʾ"
+    ],
+    [
+     "ا",
+     "alif"
+    ],
+    [
+     "ن",
+     "nūn"
+    ]
+   ],
+   "say": "im-RAAN",
+   "translit": "ʿImrān",
+   "note": "The third sūrah of the Qurʾān is called Āl ʿImrān, the family of ʿImrān."
+  },
+  "9478": {
+   "latin": "Musa",
+   "spellings": [
+    "Musa",
+    "Mousa",
+    "Moosa"
+   ],
+   "marked": "مُوسَى",
+   "plain": "موسى",
+   "letters": [
+    [
+     "م",
+     "mīm"
+    ],
+    [
+     "و",
+     "wāw"
+    ],
+    [
+     "س",
+     "sīn"
+    ],
+    [
+     "ى",
+     "alif maqṣūrah"
+    ]
+   ],
+   "say": "MOO-saa",
+   "translit": "Mūsā",
+   "note": "Mūsā is the Arabic name of the prophet Moses. The last letter looks like a yāʾ without dots and is read as a long ā."
+  },
+  "16534": {
+   "latin": "Zayd",
+   "spellings": [
+    "Zayd",
+    "Zaid",
+    "Zeid"
+   ],
+   "marked": "زَيْد",
+   "plain": "زيد",
+   "letters": [
+    [
+     "ز",
+     "zāy"
+    ],
+    [
+     "ي",
+     "yāʾ"
+    ],
+    [
+     "د",
+     "dāl"
+    ]
+   ],
+   "say": "zayd, in one syllable",
+   "translit": "Zayd",
+   "note": "Zayd ibn Ḥārithah is the Companion mentioned by name in the Qurʾān, in 33:37."
+  },
+  "16372": {
+   "latin": "Asma",
+   "spellings": [
+    "Asma",
+    "Asmaa"
+   ],
+   "marked": "أَسْمَاء",
+   "plain": "أسماء",
+   "letters": [
+    [
+     "أ",
+     "alif with hamza"
+    ],
+    [
+     "س",
+     "sīn"
+    ],
+    [
+     "م",
+     "mīm"
+    ],
+    [
+     "ا",
+     "alif"
+    ],
+    [
+     "ء",
+     "hamza"
+    ]
+   ],
+   "say": "as-MAA",
+   "translit": "Asmāʾ",
+   "note": "Asmāʾ bint Abī Bakr was a Companion and a daughter of Abū Bakr. The name ends in a hamza, which English spellings usually leave out."
+  },
+  "11578": {
+   "latin": "Hassan",
+   "spellings": [
+    "Hassan",
+    "Hassaan"
+   ],
+   "marked": "حَسَّان",
+   "plain": "حسان",
+   "letters": [
+    [
+     "ح",
+     "ḥāʾ"
+    ],
+    [
+     "س",
+     "sīn, doubled"
+    ],
+    [
+     "ا",
+     "alif"
+    ],
+    [
+     "ن",
+     "nūn"
+    ]
+   ],
+   "say": "has-SAAN",
+   "translit": "Ḥassān",
+   "note": "Ḥassān ibn Thābit was a Companion and a poet. Ḥasan is a different name, with a single s and short vowels, but it is often spelled Hassan in English too."
+  },
+  "19941": {
+   "latin": "Harun",
+   "spellings": [
+    "Harun",
+    "Haroon",
+    "Haroun"
+   ],
+   "marked": "هَارُون",
+   "plain": "هارون",
+   "letters": [
+    [
+     "ه",
+     "hāʾ"
+    ],
+    [
+     "ا",
+     "alif"
+    ],
+    [
+     "ر",
+     "rāʾ"
+    ],
+    [
+     "و",
+     "wāw"
+    ],
+    [
+     "ن",
+     "nūn"
+    ]
+   ],
+   "say": "haa-ROON",
+   "translit": "Hārūn",
+   "note": "Hārūn is the Arabic name of the prophet Aaron, the brother of Mūsā."
+  }
+ }
+}

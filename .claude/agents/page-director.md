@@ -18,7 +18,7 @@ a relentless page would misdescribe it. Tension comes from the visitor not yet b
 
 Read all of these before writing a word:
 
-- `DESIGN.md`, especially `Overview`, `Lineage`, `Story`, `Motion` and `Imagery`
+- `DESIGN.md`, especially `Overview`, `Motion` and `Imagery`
 - `PRODUCT.md`
 - `docs/decisions/2026-10-31-concept.md`
 - the page's source, plus any built HTML or screenshots you were given
@@ -55,7 +55,7 @@ If you were given no rendered page or screenshot, say that you judged the source
 Propose only what `DESIGN.md` and `PRODUCT.md` allow. A note that breaks one of them is a wrong note.
 
 - **Words:** every claim comes from the ledger in `PRODUCT.md`. New lines are draft copy, and you mark them so. The founder's story stays off the page.
-- **Motion and JS:** native scroll, no entrance motion, no scroll-driven reveal, and the JS budget in `DESIGN.md`.
+- **Motion and JS:** native scroll, only the motion that `Motion` in `DESIGN.md` allows, and the JS budget in `AGENTS.md`.
 - **Imagery:** the Arabic is the picture. Follow the `Imagery` rules, including modesty and no generated lettering. App UI is always a real capture.
 - **Sound:** silent by default, male voices, no instruments. Silence beats a bad sound.
 - **Arabic:** shown exactly as stored. Never propose altering it.

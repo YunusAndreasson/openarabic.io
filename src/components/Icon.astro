@@ -1,0 +1,14 @@
+---
+// The line icons more than one page draws. `speaker` has its waves apart, so a playing recording can move them.
+interface Props {
+  name: 'speaker' | 'close' | 'search';
+  size?: number;
+}
+const { name, size = name === 'close' ? 18 : 22 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {name === 'speaker' && <><path fill="currentColor" d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5z" /><path class="wave-near" d="M15.4 9.2a4 4 0 0 1 0 5.6" /><path class="wave-far" d="M18 6.8a7.4 7.4 0 0 1 0 10.4" /></>}
+  {name === 'close' && <path stroke-width="2.4" d="m5.3 5.3 13.4 13.4M18.7 5.3 5.3 18.7" />}
+  {name === 'search' && <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.4 15.4 5 5" /></>}
+</svg>

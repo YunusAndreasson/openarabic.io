@@ -1,0 +1,15 @@
+---
+// The reader's one word card, filled by src/scripts/reader.src.js: the word, its meaning, the note, its sound and its page.
+// Close is last in the markup, because Tab off it closes the card: docs/decisions/2026-10-31-spike-accessibility.md.
+import '../styles/controls.css';
+import Icon from './Icon.astro';
+---
+
+<div id="sheet" popover role="dialog" aria-labelledby="se" tabindex="-1" lang="en" dir="ltr">
+  <p id="sw" lang="ar" dir="rtl"></p>
+  <p id="se" class="card-gloss" tabindex="-1"></p>
+  <p id="sn"></p>
+  <button id="sa" class="round say" type="button" aria-label="Play the word" hidden><Icon name="speaker" /></button>
+  <a id="sl">Full entry</a>
+  <button id="sc" class="round" type="button" popovertarget="sheet" popovertargetaction="hide" aria-label="Close"><Icon name="close" /></button>
+</div>

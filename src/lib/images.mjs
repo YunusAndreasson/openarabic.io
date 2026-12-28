@@ -17,5 +17,7 @@ export function imageOf(url) {
   if (!entry) return null;
   const { base, width, height, widths } = entry;
   const src = (wanted) => `/img/${base}-${widths.find((w) => w >= wanted) ?? widths.at(-1)}.webp`;
-  return { width, height, src, srcset: widths.map((w) => `/img/${base}-${w}.webp ${w}w`).join(', '), og: `/img/${base}-og.jpg` };
+  const upTo = (most) => widths.filter((w, index) => index === 0 || w <= most).map((w) => `/img/${base}-${w}.webp ${w}w`).join(', ');
+  // A card is 290px wide at most, and a list has 80 of them: it names only the widths it can use.
+  return { width, height, src, srcset: upTo(Infinity), cardSrcset: upTo(640), og: `/img/${base}-og.jpg` };
 }

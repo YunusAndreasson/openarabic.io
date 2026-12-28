@@ -6,7 +6,7 @@ import { themeColorHex } from '../styles/tokens.generated';
 import amiriUrl from '../fonts/amiri-regular.subset.woff2?url';
 import interUrl from '../fonts/inter-variable.subset.woff2?url';
 import Footer from '../components/Footer.astro';
-import { absolute, SITE, SITE_NAME, SOCIAL } from '../lib/site.mjs';
+import { absolute, APP_STORE, APP_STORE_ID, MAKER, PLAY_STORE, SITE, SITE_NAME, SOCIAL, X_HANDLE } from '../lib/site.mjs';
 
 interface Props {
   title?: string;
@@ -20,6 +20,7 @@ interface Props {
   storedDescription?: boolean;
   /** Never indexed, even in production: search results and the analytics choice. */
   neverIndex?: boolean;
+  bodyClass?: string;
 }
 
 const {
@@ -31,6 +32,7 @@ const {
   ogImage = '/og.jpg',
   storedDescription = false,
   neverIndex = false,
+  bodyClass,
 } = Astro.props;
 const robots = __OA_PRODUCTION__ ? (neverIndex ? 'noindex, follow' : null) : 'noindex, nofollow';
 // The page-view count, first-party, with no script and no cookie. Type only, never the page itself.
@@ -40,16 +42,24 @@ const viewType = VIEW[firstPart] ?? 'other';
 const storedMark = storedDescription ? { 'data-stored': '' } : {};
 
 const canonicalUrl = canonical === null ? null : canonical === '/' ? SITE : absolute(canonical);
+// Safari's Smart App Banner uses the homepage or content page's own canonical URL as its app argument.
+const BANNER_VIEWS = new Set(['home', 'word', 'read', 'dictionary', 'category', 'author', 'book']);
+const smartBanner = BANNER_VIEWS.has(viewType) && canonicalUrl ? `app-id=${APP_STORE_ID}, app-argument=${canonicalUrl}` : null;
 const organization = { '@id': absolute('/#organization') };
-const person = { '@id': absolute('/#person') };
+const person = { '@id': MAKER['@id'] };
 // Docs/site-plan.md `URL parity`: the global set on every page, and no aggregateRating, ever.
 const graph = [
-  { '@type': 'Organization', ...organization, name: SITE_NAME, url: SITE, logo: { '@type': 'ImageObject', url: absolute('/oa-logo.png') }, sameAs: Object.values(SOCIAL), founder: person },
+  { '@type': 'Organization', ...organization, name: SITE_NAME, url: SITE, logo: { '@type': 'ImageObject', url: absolute('/oa-logo.png') }, sameAs: [...Object.values(SOCIAL), APP_STORE, PLAY_STORE], founder: person },
   { '@type': 'WebSite', '@id': absolute('/#website'), name: SITE_NAME, url: SITE, inLanguage: 'en', publisher: organization },
-  { '@type': 'Person', ...person, name: 'Yunus Andréasson' },
-  { '@type': 'MobileApplication', '@id': absolute('/#app'), name: SITE_NAME, operatingSystem: 'iOS, Android', applicationCategory: 'EducationalApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: person, publisher: organization },
+  MAKER,
+  { '@type': 'MobileApplication', '@id': absolute('/#app'), name: SITE_NAME, operatingSystem: 'iOS, Android', applicationCategory: 'EducationalApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: person, publisher: organization, sameAs: [APP_STORE, PLAY_STORE] },
   ...jsonLd,
 ];
+// A page opens at once: the browser fetches it while a pointer rests on its link. Fetched, never prerendered, because a page
+// drawn before it is asked for would count a view nobody made. Never /download-app, where the Worker counts a request as a tap.
+const speculation = JSON.stringify({
+  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/download-app*', '/dictionary/search*', '/*.pdf'] } }, { not: { selector_matches: '[href^="#"], [download]' } }] }, eagerness: 'moderate' }],
+});
 // Escaped so stored text can't close the script element.
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
@@ -57,6 +67,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {robots && <meta name="robots" content={robots} />}
@@ -64,6 +76,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <meta name="description" content={description} {...storedMark} />
     {/* Search Console's HTML-tag ownership check, the same token as the old site. Without it the property loses verification at the cutover. */}
     <meta name="google-site-verification" content="7Ph-VBorESFEHDcvOZq7wp9DHLUe88ARuxlwaPseG00" />
+    {/* Before any stylesheet arrives, so no page flashes white on its way in. */}
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={themeColorHex} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:site_name" content={SITE_NAME} />
@@ -73,18 +87,21 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {ogImage && <meta property="og:image" content={absolute(ogImage)} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:site" content={X_HANDLE} />
+    <meta name="twitter:creator" content="@YunusAndreasson" />
+    {smartBanner && <meta name="apple-itunes-app" content={smartBanner} />}
     <link rel="icon" href="/mark-64.png" type="image/png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline type="application/ld+json" set:html={ld}></script>
-    {/* D7: the one check, at most 0.25 KB. Nothing else loads until a visitor has opted in at /analytics-choice. */}
-    <script is:inline>try{if(localStorage.getItem("oa-analytics-consent")=="granted"){var s=document.createElement("script");s.src="/ga.js";document.head.append(s)}}catch(e){}</script>
+    {/* D7: the one check, at most 0.25 KB. Google loads only after opt-in. The local link helper runs only for campaign URLs. */}
+    <script is:inline>function oaLoad(n){var s=document.createElement("script");s.src="/"+n+".js";document.head.append(s)}if(/[?&](via|utm_campaign)=gs-open-arabic-/.test(location.search))oaLoad("campaign");try{if(localStorage.getItem("oa-analytics-consent")=="granted")oaLoad("ga")}catch(e){}</script>
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
-    {Astro.routePattern === '/' && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('play');</script>}
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
     <Footer />
     <img class="view-count" src={`/v?p=${viewType}`} width="1" height="1" alt="" decoding="async" />
+    <script is:inline type="speculationrules" set:html={speculation}></script>
   </body>
 </html>

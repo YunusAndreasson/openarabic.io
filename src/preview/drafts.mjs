@@ -7,6 +7,18 @@ import path from 'node:path';
 /** translare's `books/` folder: TRANSLARE_BOOKS, or the sibling checkout. */
 export const draftsRoot = () => process.env.TRANSLARE_BOOKS || path.resolve(process.cwd(), '../openarabic-translare/books');
 
+/** translare's new word clips (audio/clips/ beside books/): made there, uploaded only at release. */
+export const clipsRoot = () => path.resolve(draftsRoot(), '..', 'audio', 'clips');
+
+/**
+ * Where a word's or entry's clip plays from: an existing app clip by its stored file name (or URL), a clip translare
+ * made on this machine from /preview/audio/ (integration.mjs serves it), or null when none exists yet.
+ */
+export function clipUrl(audio) {
+  if (typeof audio === 'string') return audio;
+  return audio?.clip && audio.file ? `/preview/audio/${path.basename(audio.file)}` : null;
+}
+
 /** Every draft chapter: { book, chapter, file }, in book and chapter order. */
 export function listDrafts() {
   const root = draftsRoot();
@@ -32,6 +44,8 @@ export function loadDraft(book, chapter) {
  * The draft's sentences in the shape the reader renders (snapshot.mjs `articleText`): words carry an id for the
  * classifier, the stored audio file if a clip already exists, and the live entry their word page belongs to.
  * Words made by an applied source fix are marked `fixed`.
+ * @typedef {{ id: string; word_form: string; english: string; grammar_note: string; audio_url: string | null; new_clip: boolean; root: { id: number; meaning: string } | null; fixed: boolean; entry: Record<string, any> }} DraftWord
+ * @returns {{ arabic: string; english: string; words: DraftWord[] }[]}
  */
 export function readerText(draft) {
   let n = 0;
@@ -43,7 +57,8 @@ export function readerText(draft) {
       word_form: word.form,
       english: word.english,
       grammar_note: lexiconText(word.lexicon),
-      audio_url: typeof word.audio === 'string' ? word.audio : null,
+      audio_url: clipUrl(word.audio),
+      new_clip: typeof word.audio === 'object' && Boolean(word.audio?.clip),
       root: word.entry?.decision === 'reuse' && word.entry.root_id ? { id: word.entry.root_id, meaning: word.entry.meaning ?? '' } : null,
       fixed: word.span_id.includes('+'),
       entry: word.entry ?? {},
@@ -76,7 +91,10 @@ export function wordsHash(sentences) {
   return `draft-${crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 32)}`;
 }
 
-/** The books that have drafts: { book, name, authorId, chapters: [{ chapter, draft }] }, chapters in order. */
+/**
+ * The books that have drafts, chapters in order. A draft is translare's own JSON.
+ * @returns {{ book: string; name: string; authorId: number; chapters: { chapter: string; draft: any }[] }[]}
+ */
 export function listBooks() {
   const books = new Map();
   for (const { book, chapter } of listDrafts()) {

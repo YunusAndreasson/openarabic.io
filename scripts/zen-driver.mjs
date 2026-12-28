@@ -10,7 +10,7 @@ export async function zenSession({ width = 1200, height = 800, prefs = {} } = {}
   const all = { 'browser.shell.checkDefaultBrowser': false, 'datareporting.policy.dataSubmissionEnabled': false, 'browser.aboutwelcome.enabled': false, ...prefs };
   fs.writeFileSync(path.join(dir, 'user.js'), Object.entries(all).map(([name, value]) => `user_pref("${name}",${JSON.stringify(value)});`).join('\n'));
   const port = 9400 + Math.floor(Math.random() * 400);
-  const proc = spawn('/usr/bin/zen-browser', ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore', detached: true });
+  const proc = spawn(process.env.ZEN_BIN ?? '/usr/bin/zen-browser', ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore', detached: true });
   let ws;
   for (let tries = 0; tries < 80 && !ws; tries += 1) {
     await sleep(500);

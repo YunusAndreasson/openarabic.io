@@ -7,6 +7,7 @@ import { fail, ROOT, walk } from './lib.mjs';
 import { NOINDEX_META } from './smoke.mjs';
 import { routeOf } from './budgets.mjs';
 import { wordPath as wordUrl } from '../../src/lib/words.mjs';
+import { APPLE_PROVIDER_TOKEN } from '../../src/lib/site.mjs';
 
 const LIST = 'docs/research/parity/sitemap-2026-11-01.txt';
 const OUTSIDE = 'docs/research/parity/outside-sitemap-2026-11-01.txt';
@@ -27,8 +28,9 @@ export function expectations(root = ROOT) {
 
   // The frozen list writes the home page as an empty line.
   expect('/', 200);
-  // Frozen against the data of its day, so content can move on: a renamed word or article answers with its new URL, and a removed text with a 404. New pages come from the data below.
-  const words = new Map(data.words.map((row) => [row[0], row]));
+  // Frozen against the data of its day, so content can move on: a renamed word or article answers with its new URL, a word that joined another with that one's, and a removed text with a 404. New pages come from the data below.
+  const rows = new Map(data.words.map((row) => [row[0], row]));
+  const wordRow = (id) => rows.get(data.movedWords[id] ?? id);
   const byId = (route, current) => {
     if (!current) return expect(route, 404);
     return current === route ? expect(route, 200) : expect(route, 308, current);
@@ -42,7 +44,7 @@ export function expectations(root = ROOT) {
       const slug = data.articles[trailing(route)];
       byId(route, slug && `/read/${slug}`);
     } else if (route.startsWith('/word/')) {
-      const row = words.get(trailing(route));
+      const row = wordRow(trailing(route));
       byId(route, row && wordPath(row));
     } else if (route.startsWith('/author/')) {
       const id = trailing(route);
@@ -60,10 +62,13 @@ export function expectations(root = ROOT) {
     if (route === '/books/al-fawaid.pdf') continue;
     const match = route.match(/^\/(word|read)\/.*?(?:^|[/-])(\d+)$/);
     const id = match && Number(match[2]);
-    if (match?.[1] === 'word' && words.has(id)) expect(route, 308, wordPath(words.get(id)));
+    if (match?.[1] === 'word' && wordRow(id)) expect(route, 308, wordPath(wordRow(id)));
     else if (match?.[1] === 'read' && data.articles[id]) expect(route, 308, `/read/${data.articles[id]}`);
     else expect(route, 404);
   }
+
+  // Every page that has gone, also one newer than the frozen list.
+  for (const id of Object.keys(data.movedWords)) expect(`/word/gone-${id}`, 308, wordPath(wordRow(Number(id))));
 
   const word = data.words[0];
   const articleId = Object.keys(data.articles)[0];
@@ -96,12 +101,14 @@ export function expectations(root = ROOT) {
   expect('/v?p=word', 200);
   const PLAY = 'https://play.google.com/store/apps/details?id=com.edenmind.OpenArabic';
   const APPLE = 'https://apps.apple.com/app/openarabic/id1594031029';
+  // With the provider token, the App Store link carries a campaign: the link's own, or the surface's.
+  const apple = (campaign) => (APPLE_PROVIDER_TOKEN ? `${APPLE}?pt=${APPLE_PROVIDER_TOKEN}&ct=${campaign}&mt=8` : APPLE);
   const phone = (agent) => ({ agent });
-  cases.push({ route: '/download-app', status: 307, location: APPLE, ...phone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)') });
+  cases.push({ route: '/download-app', status: 307, location: apple('web-site'), ...phone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)') });
   cases.push({ route: '/download-app', status: 307, location: PLAY, ...phone('Mozilla/5.0 (Linux; Android 14; Pixel 8)') });
   cases.push({ route: '/download-app', status: 200, location: null, ...phone('Mozilla/5.0 (X11; Linux x86_64)') });
   cases.push({ route: '/download-app', status: 200, location: null, ...phone('Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) Chrome/120 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)') });
-  expect('/download-app?to=ios&from=word', 302, APPLE);
+  expect('/download-app?to=ios&from=word', 302, apple('web-word'));
   expect('/download-app?to=android&from=read', 302, `${PLAY}&referrer=utm_source%3Dweb%26utm_campaign%3Dread`);
   expect('/download-app?to=android&utm_source=instagram&utm_campaign=bio', 302, `${PLAY}&referrer=utm_source%3Dinstagram%26utm_campaign%3Dbio`);
   // One row per URL and asker: a page both frozen and in today's data is asked once.

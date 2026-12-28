@@ -1,316 +1,354 @@
-/* The home page: the app's promo. docs/decisions/2026-10-31-home-rebuild.md and 2026-11-06-story-pass.md. qamar360.com is the bar. */
+/* The home page: the app's promo. docs/decisions/2026-12-22-components-pass.md. One container and one left line from the bar
+   to the footer. App screens are whole phones drawn in CSS, large; a city photograph runs behind a section from edge to edge
+   and fades into the page, so no picture sits in a box or is cut by one.
+   Written for current browsers, with nesting, scroll timelines, anchors and springs. What a browser lacks it leaves out: the
+   page then stands still and reads the same. The line is in passage.css, its player in player.css, a phone in device.css. */
+@property --here { syntax: '<number>'; inherits: true; initial-value: 0; }
+
 :root {
   --home-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t-arrive: 1.2s;
-  --t-light: 2.4s;
-  --stagger: 0.12s;
-  --follow: 0.4s;
-  --rise: 8px;
-  --unlit: 0.5;
-  --home-gutter: clamp(20px, 5vw, 64px);
-  --home-wide: 84rem;
-  --quiet-over: color-mix(in oklch, var(--color-on-surface) 78%, transparent);
-  --chapter-size: clamp(3.25rem, 6.6vw, 6.5rem);
-  /* The line, the same size at the turn and the payoff. On a phone its size follows the width, so each clause holds a row. */
-  --the-line: clamp(3rem, 7.6vw, 7.5rem);
+  --gutter: clamp(20px, 5vw, 64px);
+  --wrap: 72rem;
+  --gap: clamp(16px, 2vw, 24px);
+  --section: clamp(64px, 12svh, 120px);
+  --bar: 56px;
+  @media (width >= 56.25rem) { --bar: 64px; }
 }
-/* Measured: the longer clause, as tappable words, is 7.42 times the type size. 12vw − 2.5px keeps it on one row at 390, 375 and
-   320, even beside a 12 px classic scrollbar (a narrowed desktop window). */
-@media (max-width: 56.24rem) { :root { --the-line: min(3rem, calc(12vw - 2.5px)); } }
 
-body { font-weight: 400; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
-
-/* Display type: large, light and tight, as Inter's display cut wants it. */
-.hero h1, .chapter { font-weight: 300; letter-spacing: -0.035em; }
-
-/* Motion, one vocabulary. Arrive: fade and rise. Develop: light comes up out of the dark. */
-@keyframes arrive { from { opacity: var(--faint, 0); transform: translateY(var(--rise)); } }
-@keyframes develop { from { filter: brightness(var(--unlit)); } }
-.play .reveal { transition: opacity var(--t-arrive) var(--home-ease), transform var(--t-arrive) var(--home-ease); }
-.play .reveal:not(.is-visible) { opacity: 0; transform: translateY(var(--rise)); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-/* The first screen */
-.hero-wrap { position: relative; }
-.hero { position: relative; isolation: isolate; height: 100svh; min-height: 540px; }
-.hero-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; mask-image: linear-gradient(to top, transparent 0%, color-mix(in oklch, var(--color-surface) 35%, transparent) 26%, var(--color-surface) 58%); }
-.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; animation: develop var(--t-light) var(--home-ease) backwards; }
-.topbar { position: absolute; inset: 0 0 auto; z-index: 2; max-width: var(--home-wide); margin-inline: auto; padding: clamp(16px, 3svh, 28px) var(--home-gutter); }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-on-surface); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
-.brand svg { color: var(--color-primary); }
-.hero-words { position: absolute; inset: auto 0 0; max-width: var(--home-wide); margin-inline: auto; padding: 0 var(--home-gutter) clamp(20px, 11svh, 96px); }
-.hero h1 { font-size: min(14.6vw, 9.4svh); line-height: 0.98; }
-.hero h1 span { display: block; animation: arrive var(--t-arrive) var(--home-ease) var(--wait, 0s) both; --faint: 0.01; }
-.hero h1 span:nth-child(2) { --wait: var(--stagger); }
-.hero h1 span:nth-child(3) { --wait: calc(2 * var(--stagger)); }
-.hero .stores, .closing .stores { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(14px, 3svh, 32px); animation: arrive var(--t-arrive) var(--home-ease) calc(3 * var(--stagger) + var(--follow)) both; }
-.lede, .offer-note { max-width: 42em; color: var(--quiet-over); font-size: 0.875rem; line-height: 1.4; animation: arrive var(--t-arrive) var(--home-ease) calc(4 * var(--stagger) + var(--follow)) both; }
-.lede { margin-top: clamp(12px, 2.4svh, 22px); color: var(--color-on-surface); font-size: clamp(1rem, 1.25vw, 1.125rem); }
-.hero .offer-note { margin-top: 10px; }
-/* The one shortcut to the thing to do: the payoff, for a visitor who won't scroll that far. */
-.hero-try { margin-top: 12px; font-size: clamp(0.9375rem, 1.1vw, 1.0625rem); line-height: 1.4; animation: arrive var(--t-arrive) var(--home-ease) calc(5 * var(--stagger) + var(--follow)) both; }
-.hero-try a { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* On a phone the man sits above the words, and the words get their own dark ground. */
-.hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--color-surface) 8%, color-mix(in oklch, var(--color-surface) 72%, transparent) 42%, transparent 66%); }
-.hero-photo { --lift: calc(63vw - 12svh); }
-.hero-photo img { height: calc(100% + var(--lift)); margin-top: calc(-1 * var(--lift)); }
-
-/* The scholars: what you get, named straight after the first screen. Each name leads to their texts. */
-.names { max-width: 26em; margin-top: clamp(12px, 2.6svh, 28px); color: var(--color-on-surface); font-size: clamp(1.125rem, 1.75vw, 1.625rem); font-weight: 400; line-height: 1.3; letter-spacing: -0.015em; animation: arrive var(--t-arrive) var(--home-ease) calc(var(--stagger) + var(--follow)) both; }
-.names span { white-space: nowrap; }
-.scholars { max-width: var(--home-wide); margin: clamp(56px, 12svh, 200px) auto; padding-inline: var(--home-gutter); }
-.scholars h2 { max-width: 13em; font-size: clamp(1.75rem, 6.2vw, 6.5rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
-.scholar-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin: clamp(24px, 5svh, 88px) 0 0; padding: 0; list-style: none; }
-.scholar { padding-block: 10px 14px; border-top: 1px solid var(--color-outline); }
-.scholar h3 { margin: 0; font-size: clamp(1.125rem, 2.3vw, 2.25rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
-.scholar h3 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-on-surface); text-decoration: none; }
-.scholar h3 a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-@media (hover: hover) { .scholar h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } }
-.scholar-works { color: var(--color-on-surface-quiet); font-size: 0.8125rem; line-height: 1.4; }
-
-/* The turn: the line, unread, alone. */
-.turn { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; max-width: var(--home-wide); margin-inline: auto; padding: clamp(40px, 8svh, 80px) var(--home-gutter); }
-.turn-words { max-width: 15em; font-size: clamp(1.625rem, 3.2vw, 3rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
-.turn-line { margin-top: clamp(28px, 6svh, 64px); font-family: var(--type-arabic-line-family); font-size: var(--the-line); line-height: 2.1; letter-spacing: 0; text-align: right; }
-.turn-source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
-/* A clause moves to the next row whole. It wraps inside itself only if a screen is too narrow for it. */
-.clause { display: inline-block; }
-
-/* A still: a whole screen of photograph, dissolving into the page at both ends. */
-.still { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; }
-.still-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; mask-image: linear-gradient(to bottom, transparent 0%, var(--color-surface) 14%, var(--color-surface) 42%, transparent 82%); }
-.still-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
-.play .develop { transition: opacity var(--t-light) var(--home-ease), filter var(--t-light) var(--home-ease); }
-.play .develop:not(.is-visible) { opacity: 0; filter: brightness(var(--unlit)); }
-.still-words { width: 100%; max-width: var(--home-wide); margin-inline: auto; padding: 0 var(--home-gutter) clamp(56px, 13svh, 128px); }
-.still-line { max-width: 14em; font-size: clamp(2rem, 4.4vw, 4.5rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.03em; }
-.still-audio { max-width: 22rem; margin-top: 16px; }
-.still-audio audio { margin-left: 0; }
-.still-audio .turn-source { text-align: left; }
-.still-audio .turn-source a { color: inherit; }
-.still-note { margin-top: 4px; color: var(--color-on-surface-quiet); font-size: 0.8125rem; line-height: 1.35; }
-/* Listen is one still: its chapter word, its claim and the line read aloud. */
-.listen .chapter { margin-bottom: clamp(8px, 2svh, 16px); }
-
-/* Two photographs of one frame: the problem, then the man reaching for the app. Without script they are two stills. */
-.problem-big, .bridge { font-size: clamp(2.25rem, 6.2vw, 6.5rem); font-weight: 300; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
-.problem-small { max-width: 26em; margin-top: clamp(14px, 3svh, 28px); font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.35; }
-.play .still-pair { height: 170svh; }
-.play .pair-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
-.play .pair-frame { position: absolute; inset: 0; min-height: 0; }
-.play .pair-frame:nth-child(2) .still-photo { opacity: clamp(0, var(--t), 1); }
-.play .pair-frame:nth-child(1) .still-words { opacity: clamp(0, 1 - var(--t) * 2.5, 1); }
-.play .pair-frame:nth-child(2) .still-words { opacity: clamp(0, (var(--t) - 0.6) * 2.5, 1); }
-
-/* A played chapter. This is the plain form: the chapter, its claims, then each of its screens once. */
-.stage { max-width: var(--home-wide); margin: clamp(72px, 14svh, 140px) auto 0; padding-inline: var(--home-gutter); }
-.chapter { margin: 0; font-size: var(--chapter-size); line-height: 0.98; }
-.stops { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 32px; }
-.stop h3 { max-width: 19em; margin: 0; font-size: clamp(1.3125rem, 2.3vw, 2.375rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-.stop-note { max-width: 30em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
-.stage-phone { margin-top: 40px; }
-.stage .screen { display: flex; flex-wrap: wrap; gap: 20px; }
-.stage .layer { width: min(72vw, 300px); }
-.stage .shot img { display: block; width: 100%; height: auto; border-radius: var(--radius-capture); }
-.chapters { color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
-.chapters .on { color: var(--color-on-surface); }
-.only-played { display: none !important; }
-
-/* The played form. `--t` runs from 0 to the last stop, holding still on each. Every layer, camera and ring is drawn from it. */
-.play .only-played { display: block !important; }
-.play .stage { height: calc(var(--n) * 100svh + 40svh); margin-top: 0; padding-inline: 0; max-width: none; --c: clamp(0, var(--t) * 1.6, 1); --chapter-h: calc(var(--chapter-size) * 0.98 + 8px); }
-.play .stage-pin {
-  position: sticky; top: 0; height: 100svh; min-height: 480px; overflow: clip;
-  display: flex; flex-direction: column; gap: clamp(10px, 2svh, 20px);
-  max-width: var(--home-wide); margin-inline: auto; padding: clamp(20px, 4svh, 40px) var(--home-gutter) clamp(16px, 3svh, 32px);
-}
-/* The chapter's word is big on its first stop, then gives its place to the claims; the marker keeps naming the chapter. */
-.play .stage-words { position: relative; }
-.play .stage .chapter { position: absolute; left: 0; top: calc(0.875rem * 1.4 + 8px); transform-origin: 0 0; scale: calc(1 - 0.72 * var(--c)); opacity: calc(1 - 1.4 * var(--c)); }
-.play .stops { display: grid; gap: 0; margin-top: 8px; translate: 0 calc((1 - var(--c)) * var(--chapter-h)); }
-.play .stop {
-  grid-area: 1 / 1;
-  --d: max(calc(var(--t) - var(--i)), calc(var(--i) - var(--t)));
-  opacity: clamp(0, calc(1 - var(--d) * 2.6), 1);
-  transform: translateY(calc((var(--i) - var(--t)) * 28px));
-}
-.play .stage-phone { flex: 1; min-height: 0; margin: 0; display: grid; place-items: center; }
-.play .stage .phone { position: relative; width: min(100%, 30rem); height: 100%; }
-.play .stage .screen { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; --top: calc((1 - var(--c)) * var(--chapter-h)); }
-
-/* One layer per screen. A sheet rises, a push slides in from the right, a cut switches halfway: never two screens blended. */
-.play .layer {
-  --in-x: 0; --in-y: 0; --out-x: 0; --scrim: 0; --lag: 0; --out: 99; --out-lag: 0; --sheet-top: 0;
-  --s0: var(--ps0); --x0: var(--px0); --y0: var(--py0);
-  --s1: var(--ps1); --x1: var(--px1); --y1: var(--py1);
-  --s2: var(--ps2); --x2: var(--px2); --y2: var(--py2);
-  --p: clamp(0, (var(--t) - var(--a) + 1 - var(--lag)) / (1 - var(--lag)), 1);
-  --q: clamp(0, (var(--t) - var(--out) + 1 - var(--out-lag)) / (1 - var(--out-lag)), 1);
-  --k: clamp(0, var(--t) - var(--a), 1);
-  --s: calc(var(--s0) + (var(--s1) - var(--s0)) * var(--k) + (var(--s2) - var(--s1)) * var(--q));
-  --x: calc(var(--x0) + (var(--x1) - var(--x0)) * var(--k) + (var(--x2) - var(--x1)) * var(--q));
-  --y: calc(var(--y0) + (var(--y1) - var(--y0)) * var(--k) + (var(--y2) - var(--y1)) * var(--q));
-  /* Soft edges grow with the zoom, so a zoomed line shows no cut text: wider at the sides, and on a phone above and below. */
-  --edge: calc(clamp(0, (var(--s) - 1) * 4, 1) * 12%);
-  --edge-y: calc(28px + clamp(0, (var(--s) - 1) * 1.5, 1) * 20%);
-  position: absolute; inset: 0; width: auto; overflow: hidden;
-  translate: calc((1 - var(--p)) * var(--in-x) * 100% - var(--q) * var(--out-x) * 28%) calc((1 - var(--p)) * var(--in-y) * 100%);
-  mask-image:
-    linear-gradient(to right, transparent, var(--color-surface) var(--edge), var(--color-surface) calc(100% - var(--edge)), transparent),
-    linear-gradient(to bottom, transparent var(--top), var(--color-surface) calc(var(--top) + var(--edge-y)), var(--color-surface) calc(100% - var(--edge-bottom, var(--edge-y))), transparent);
-  mask-composite: intersect;
-}
-/* More specific than the plain form's width, which would otherwise win on a laptop. */
-.play .stage .layer { width: auto; }
-.play .layer[data-arrive='push'] { --in-x: 1; }
-.play .layer[data-arrive='sheet'] { --in-y: 1; }
-.play .layer[data-arrive='cut'] { opacity: clamp(0, (var(--p) - 0.5) * 1000, 1); }
-.play .layer[data-out='push'] { --out-x: 1; --scrim: 0.35; }
-.play .layer[data-out='sheet'] { --scrim: 0.55; }
-.play .layer::after { content: ''; position: absolute; inset: 0; background: var(--color-on-primary); opacity: calc(var(--q) * var(--scrim)); pointer-events: none; }
-/* The camera: scale about the top left, then move the framed point to the middle, never past the capture's edges. */
-.play .shot {
-  position: absolute; left: 0; top: 0; width: 100cqw; aspect-ratio: var(--ratio);
-  transform-origin: 0 0; scale: var(--s);
-  translate:
-    clamp(calc(100cqw - var(--s) * 100cqw), calc(50cqw - var(--x) * var(--s) * 100cqw), 0px)
-    clamp(calc(100cqh - var(--s) * var(--tall) * 100cqw), calc(50cqh - var(--y) * var(--s) * var(--tall) * 100cqw), 0px);
-}
-.play .shot picture, .play .shot img { display: block; width: 100%; height: 100%; border-radius: 0; }
-/* While a sheet rises, only the sheet moves; at rest its whole capture shows, with the app's own dimmed backdrop. */
-.play .layer[data-arrive='sheet'] > .shot { clip-path: inset(calc(var(--sheet-top) * 100% * min(1, (1 - var(--p)) * 1000)) 0 0 0 round 5% 5% 0 0 / 2.4% 2.4% 0 0); }
-
-/* A ring: where the visitor would tap. On its own stop it holds and pulses; a "before" ring is the press that brings the next screen. */
-.ring {
-  position: absolute; left: calc(var(--rx) * 100%); top: calc(var(--ry) * 100%); width: calc(var(--rw) * 100%); height: calc(var(--rh) * 100%);
-  border-radius: 999px; pointer-events: none;
-  box-shadow: 0 0 0 calc(2px / var(--s)) var(--color-on-surface), 0 0 0 calc(7px / var(--s)) color-mix(in oklch, var(--color-primary) 40%, transparent);
-  opacity: clamp(0, 1 - max(calc(var(--t) - var(--at)), calc(var(--at) - var(--t))) * 2.5, 1);
-}
-.ring[data-before] {
-  --u: calc(var(--t) - var(--at) + 1);
-  opacity: min(clamp(0, var(--u) * 10, 1), clamp(0, (var(--rlag) + 0.1 - var(--u)) * 10, 1));
-  scale: calc(1 - 0.14 * clamp(0, var(--u) / var(--rlag), 1));
-}
-@keyframes press { 0%, 100% { scale: 1; } 40% { scale: 0.96; } }
-.stage[data-stop='0'] .ring[data-at='0']:not([data-before]),
-.stage[data-stop='1'] .ring[data-at='1']:not([data-before]),
-.stage[data-stop='2'] .ring[data-at='2']:not([data-before]),
-.stage[data-stop='3'] .ring[data-at='3']:not([data-before]) { animation: press 1.8s var(--home-ease) infinite; }
-
-/* The payoff: the same line and size as the turn. The press, the English leaving and the heading's change are seen together. */
-.payoff { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; max-width: var(--home-wide); margin: clamp(64px, 14svh, 140px) auto 0; padding: clamp(40px, 8svh, 80px) var(--home-gutter); }
-.payoff-title { display: grid; font-size: clamp(1.875rem, 4.6vw, 4.5rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.025em; }
-.payoff-english { margin-top: clamp(16px, 3svh, 32px); color: var(--color-on-surface-quiet); font-size: clamp(1rem, 1.6vw, 1.5rem); line-height: 1.4; text-align: right; }
-.payoff .lift-control { align-self: flex-start; margin-top: clamp(12px, 2svh, 20px); }
-.payoff .line { --arabic-line: var(--the-line); margin-top: clamp(8px, 2svh, 24px); font-size: var(--the-line); line-height: 2.1; }
-/* The line sits right under its word, so it reads as that word's, with marks still clear of it. */
-.payoff .w { line-height: 1.7; min-height: 44px; }
-.payoff-english { transition: opacity var(--duration-lift) var(--ease), visibility var(--duration-lift) var(--ease); }
-/* Only the English leaves, and the heading says what to do now. The lines stay, because every word can still be tapped. */
-.lift-input:checked ~ .payoff-english { opacity: 0; visibility: hidden; }
-.payoff-title > span { grid-area: 1 / 1; align-self: end; }
-.payoff-title .read { visibility: hidden; }
-.lift-input:checked ~ .payoff-title .ask { visibility: hidden; }
-.lift-input:checked ~ .payoff-title .read { visibility: visible; }
-/* The hidden box takes focus when the control is pressed, so it sits by the control: elsewhere, focus would scroll the page. */
-.payoff .lift-input { top: 220px; bottom: auto; }
-.payoff-note { margin-top: clamp(20px, 4svh, 40px); font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.35; }
-.payoff .stores { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
-
-/* The library: where to start, then everything else. */
-.library { max-width: var(--home-wide); margin: clamp(96px, 18svh, 200px) auto; padding-inline: var(--home-gutter); }
-.library h2 { font-size: clamp(2.25rem, 6.2vw, 6.5rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
-.library-quote { max-width: 30em; margin-top: 16px; font-size: clamp(1.125rem, 1.8vw, 1.5rem); line-height: 1.35; }
-.start-title { margin-top: clamp(32px, 6svh, 64px); font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 400; letter-spacing: -0.015em; }
-.start-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
-.start-card a {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 16px; height: 100%; min-height: 128px; padding: 16px;
-  background: var(--color-surface-raised); border: 1px solid var(--color-outline); border-radius: var(--radius-card);
-  color: var(--color-on-surface); text-decoration: none;
-}
-.start-card a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-@media (hover: hover) { .start-card a:hover { border-color: var(--color-on-surface-quiet); } .start-card a:hover .start-card-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } }
-.start-card-title { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
-.start-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--color-on-surface-quiet); font-size: 0.8125rem; line-height: 1.35; }
-.start-card .level { padding: 0 8px; border: 1px solid var(--color-outline); border-radius: 999px; }
-.library-lede { margin-top: clamp(40px, 8svh, 80px); color: var(--color-on-surface-quiet); font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.45; }
-.wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: clamp(20px, 4svh, 40px) 0 0; padding: 0; list-style: none; }
-.wall-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
-.wall-card h3 { margin: 10px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
-.wall-card:nth-child(n + 9) { display: none; }
-.wall-card p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.8125rem; line-height: 1.35; }
-.wall-card a { display: block; color: inherit; text-decoration: none; }
-.wall-card a:hover h3 { text-decoration: underline; }
-
-/* The close */
-.closing { min-height: 110svh; }
-.closing h2 { max-width: 11em; text-wrap: balance; font-size: clamp(2.25rem, 7vw, 7rem); font-weight: 300; line-height: 1; letter-spacing: -0.035em; }
-.closing-offer { display: flex; align-items: center; gap: 28px; }
-.closing .offer-note { margin-top: 14px; animation: none; }
-.qr-plate { padding: 6px; background: var(--color-on-surface); border-radius: 10px; line-height: 0; }
-.qr { width: 84px; height: 84px; }
-
+html { scroll-padding-top: var(--bar); @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; } }
+/* The sections' own timelines, for the bar to follow. */
+body { timeline-scope: --read, --library, --remember, --listen; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h2, h3, h4 { margin: 0; }
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+[hidden] { display: none !important; }
 /* A photo's description shows only if it fails to load, not as faint text while it arrives. */
 main img { color: transparent; }
+.scholar > svg { transition: translate var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease); }
 
-@media (max-width: 56.24rem) {
-  /* No side room on a word, so each clause of the line fits one row. */
-  .payoff .w { padding: 0; }
+/* ---------- The bar ----------
+   Clear over the first photograph, then the page's own black: a heading passing under it must not show through its words. */
+.bar {
+  position: sticky; top: 0; z-index: 4; height: var(--bar); margin-bottom: calc(-1 * var(--bar));
+  &::before { content: ''; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--edge); background: var(--color-surface); }
+}
+@keyframes settle { from { opacity: 0; } }
+@supports (animation-timeline: scroll()) { .bar::before { animation: settle linear both; animation-timeline: scroll(root); animation-range: 8px 104px; } }
+.bar-inner { display: flex; align-items: center; gap: 16px; height: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; border-radius: 6px; color: var(--color-on-surface); font-size: 1rem; font-weight: 500; letter-spacing: -0.015em; text-decoration: none; & svg { color: var(--color-primary); } }
+.bar-nav, .bar .bar-dev { display: none; }
+@media (width >= 56.25rem) { .bar-nav { display: block; } .bar .bar-dev { display: inline-flex; } }
+.bar-nav a, .bar-dev { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 10px; color: color-mix(in oklch, var(--color-on-surface) calc(78% + 22% * var(--here)), transparent); font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease); }
+.bar-nav a:hover, .bar-dev:hover { color: var(--color-on-surface); }
+/* One pill, behind the section being read or the link pointed at. It is anchored to whichever holds the name --nav: the
+   scroll gives it to a link while its section crosses the middle of the window, and a pointer takes it over. */
+.bar-nav ul {
+  position: relative; isolation: isolate; display: flex; margin: 0; padding: 0; list-style: none;
+  &::before {
+    content: ''; position: absolute; z-index: -1; position-anchor: --nav; inset: calc(anchor(top) + 5px) anchor(right) calc(anchor(bottom) + 5px) anchor(left);
+    border-radius: calc(10px * var(--smooth)); corner-shape: squircle; background: var(--edge); transition: inset 0.38s var(--spring);
+  }
+  & li { animation: here linear; }
+  & li:has([href='#read']) { animation-timeline: --read; }
+  & li:has([href='#library']) { animation-timeline: --library; }
+  & li:has([href='#remember']) { animation-timeline: --remember; }
+  & li:has([href='#listen']) { animation-timeline: --listen; }
+  &:has(a:hover) li { animation-name: none; }
+  & li:has(a:hover) { anchor-name: --nav; }
+}
+@keyframes here { from, to { --here: 1; anchor-name: --nav; } }
+#read, #library, #remember, #listen { view-timeline-inset: 45% 54%; }
+#read { view-timeline-name: --read; }
+#library { view-timeline-name: --library; }
+#remember { view-timeline-name: --remember; }
+#listen { view-timeline-name: --listen; }
+
+/* ---------- Photographs ----------
+   Behind a section. It fills the section and fades out, so it has no edge to be cut at. */
+.backdrop {
+  position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none;
+  & img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* One tile of film grain over every photograph, at the window's own sharpness: it holds the set together and keeps the dark
+     gradients from banding. `--shade` darkens the side where words stand. */
+  &::after { content: ''; position: absolute; inset: 0; background: url('/home/grain.webp') 0 0 / var(--grain, 192px), var(--shade, none); }
+  @media (resolution >= 2dppx) { --grain: 128px; }
 }
 
-@media (min-width: 56.25rem) {
-  .wall-card:nth-child(n + 9) { display: block; }
-  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(16px, 2vw, 28px); }
-  .start-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-  .still-photo { mask-image: linear-gradient(to bottom, transparent 0%, var(--color-surface) 22%, var(--color-surface) 76%, transparent 100%); }
-  .still-photo img { object-position: 50% 50%; }
-  .closing h2 { font-size: min(5.6vw, 11svh); }
-  .still-words { padding-bottom: clamp(80px, 20svh, 200px); }
-  .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(24px, 3.4vw, 56px); row-gap: 28px; }
-  .scholar { padding-block: 18px 20px; }
-  .scholar-works { margin-top: 8px; font-size: 0.875rem; }
-  .hero { height: 100svh; }
-  .hero-photo { mask-image: linear-gradient(to top, transparent 0%, color-mix(in oklch, var(--color-surface) 50%, transparent) 8%, var(--color-surface) 24%); }
-  .hero-photo img { width: 100%; height: 100%; margin-top: 0; margin-left: 24%; max-width: none; object-position: 50% 46%; }
-  .hero-shade { background: linear-gradient(to right, var(--color-surface) 24%, color-mix(in oklch, var(--color-surface) 62%, transparent) 40%, transparent 58%); }
-  .hero-words { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; padding-bottom: 32px; }
-  .hero h1 { font-size: min(6.6vw, 13svh); line-height: 0.98; }
-  .hero h1 span:first-child, .hero h1 span:nth-child(2) { display: inline; }
-  /* On a wide screen the man and his table move right, clear of the words. The room's dark wall holds the left. */
-  .problem .still-photo img { transform: translateX(22%); mask-image: linear-gradient(to right, transparent, var(--color-surface) 32%); }
-  .problem-big, .bridge { max-width: 9.5em; }
-
-  /* A chapter on a laptop: the words, and beside them the whole phone, as large as the screen allows. */
-  .play .stage-pin { display: grid; grid-template-columns: minmax(0, 34rem) auto; grid-template-rows: minmax(0, 1fr); justify-content: center; align-items: center; column-gap: clamp(40px, 5vw, 88px); padding-block: 4svh; }
-  .play .stage-words { grid-column: 1; }
-  .play .stage-phone { grid-column: 2; height: 100%; }
-  .play .stage .phone { width: auto; height: 100%; aspect-ratio: var(--ratio); padding: 6px; border-radius: 44px; background: var(--color-on-primary); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-on-surface) 16%, transparent), 0 40px 90px color-mix(in oklch, var(--color-on-primary) 75%, transparent); }
-  .play .stage .screen { border-radius: 38px; --top: 0px; }
-  .play .stage .layer { --edge-y: var(--edge); }
-  .play .layer { --s0: var(--ls0); --x0: var(--lx0); --y0: var(--ly0); --s1: var(--ls1); --x1: var(--lx1); --y1: var(--ly1); --s2: var(--ls2); --x2: var(--lx2); --y2: var(--ly2); }
-  .play .stop { transform: translateY(calc((var(--i) - var(--t)) * 44px)); }
-  .stage .layer { width: min(26vw, 300px); }
-
-  /* The payoff on a laptop: the control on the English's row, so the press and the English leaving are seen together. */
-  .payoff { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; align-content: center; }
-  .payoff > * { grid-column: 1 / -1; }
-  .payoff-title { grid-row: 1; }
-  .payoff .lift-control { grid-column: 1; grid-row: 2; align-self: center; margin-top: clamp(16px, 3svh, 32px); }
-  .payoff-english { grid-column: 2; grid-row: 2; }
-  .payoff .lift-input { top: 40%; }
-  .payoff .stores { justify-self: start; }
+/* ---------- The first screen ---------- */
+.hero {
+  /* Only sideways: the phone's shadow falls on into the next section. */
+  position: relative; isolation: isolate; overflow-x: clip;
+  /* The bar's words stand on this while the bar is clear. */
+  &::before { content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--bar) * 2.4); background: linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 84%, transparent) 10%, color-mix(in oklch, var(--color-surface) 60%, transparent) 40%, color-mix(in oklch, var(--color-surface) 18%, transparent) 74%, transparent); }
+  /* The reader stands on the words: his feet are 70% down the picture, which is moved up until they are just above the headline. */
+  --words-at: calc(var(--bar) + clamp(110px, min(56vw, 100svh - 29rem), 290px));
+  --height: calc(var(--bar) + clamp(185px, min(91vw, 46svh), 460px));
+  & .backdrop { --shade: linear-gradient(to bottom, transparent 70%, color-mix(in oklch, var(--color-surface) 58%, transparent) 75%, color-mix(in oklch, var(--color-surface) 78%, transparent) 84%); top: min(0px, var(--words-at) - 14px - 0.7 * var(--height)); bottom: auto; height: var(--height); mask-image: linear-gradient(to bottom, var(--color-on-primary) 70%, transparent 99%); }
+  & .backdrop img { object-position: 50% 100%; }
+}
+/* On a layer of its own: Safari's engine paints a picture that moves with the scroll over plain text in front of it, and the
+   whole first screen went dark. */
+.hero-inner { position: relative; z-index: 1; display: grid; gap: 36px; padding-block: var(--words-at) 8px; }
+.hero h1 { font-size: clamp(2rem, 10.1vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.044em; & span { display: block; } }
+.intro { max-width: 28em; margin-top: clamp(12px, 2.4svh, 22px); font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; & span { white-space: nowrap; } }
+.lede { max-width: 30em; margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+.hero .stores { margin-top: clamp(16px, 3svh, 28px); }
+.offer-note { margin-top: 12px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
+.hero-try {
+  margin-top: 4px;
+  & a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; border-radius: 6px; font-size: 1rem; font-weight: 500; text-decoration: none; transition: color var(--duration-state) var(--ease); }
+  & svg { transition: translate var(--duration-lift) var(--spring); }
+  @media (hover: hover) { & a:hover { color: var(--color-primary-hover); & svg { translate: 0 4px; } } }
+}
+.badge { border-radius: 8px; transition: opacity var(--duration-state) var(--ease), scale var(--duration-state) var(--spring); &:active { scale: 0.97; } }
+.hero-art {
+  position: relative; isolation: isolate; justify-content: center; align-items: flex-start;
+  /* The phone stands beside the words. Under them it would fill the window before the line to try. */
+  @media (width < 56.25rem) { display: none; }
+  @media (width >= 56.25rem) { display: flex; }
 }
 
-/* Very short phones: tighten the first screen so the whole offer still fits. */
-@media (max-width: 56.24rem) and (max-height: 600px) {
-  .names { font-size: 1rem; margin-top: 8px; }
-  .badge img { height: 44px; }
-  .badge img[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; }
-  .lede { font-size: 0.875rem; }
-  .offer-note { font-size: 0.8125rem; }
-  :root { --chapter-size: 2.5rem; }
-  .hero-try { margin-top: 2px; font-size: 0.875rem; }
-  .stop h3 { font-size: 1.125rem; }
+/* ---------- Shared by the features ---------- */
+/* One radius and one edge for the few surfaces that are boxes: the player, a card, the start list. */
+.tile { position: relative; border: 1px solid var(--edge); border-radius: calc(var(--radius-capture) * var(--smooth)); corner-shape: squircle; background: var(--color-surface-raised); }
+.feature, .library { padding-top: var(--section); }
+.feature-grid, .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.feature h2 { font-size: clamp(1.875rem, 3.7vw, 3.125rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
+:is(.sec-head h2, .payoff-title, .closing h2) { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
+.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
+.source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
+.feature-art { --dw: min(60vw, 16rem); display: flex; align-items: start; justify-content: center; padding-block: 12px 28px; }
+.notes { display: grid; margin: 0; padding: 0; list-style: none; & li { padding-block: 16px; border-top: 1px solid var(--edge); } }
+.caption {
+  & h3 { font-size: 1.125rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; text-wrap: balance; }
+  & p { margin-top: 4px; color: var(--color-on-surface-quiet); font-size: 1rem; line-height: 1.5; text-wrap: balance; }
+  /* A sentence that is all heading: its point in ink, the rest quiet. */
+  & h3:has(b) { color: var(--color-on-surface-quiet); font-weight: 400; & b { color: var(--color-on-surface); font-weight: 500; } }
 }
+/* The colours the app gives these two parts, in the capture above the note. */
+.part-and { color: var(--color-grammar-conjunction); }
+.part-the { color: var(--color-grammar-article); }
+
+/* A row to swipe on a narrow screen. Its neighbours stand back until they reach the middle. */
+@keyframes aside { entry 0%, exit 100% { opacity: 0.4; scale: var(--back, 0.92); } entry 100%, exit 0% { opacity: 1; scale: 1; } }
+@media (width < 56.25rem) {
+  .wall { display: flex; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .wall-card { flex: none; width: min(72vw, 20rem); scroll-snap-align: start; }
+}
+@media (width < 37.5rem) {
+  .shelf { --dw: min(60vw, 16rem); display: flex; gap: 6vw; margin-inline: calc(-1 * var(--gutter)); padding: 12px calc(50% - var(--dw) / 2 - var(--dw) * 0.024) 52px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .slide { flex: none; scroll-snap-align: center; }
+  /* It starts with the tapped word, because the heading is about the tap. */
+  .slide.low { order: -1; }
+}
+/* From here both phones fit, so nothing is swiped. */
+@media (width >= 37.5rem) { .shelf { --dw: min(38vw, 16rem); display: flex; justify-content: center; gap: 6vw; padding: 24px 0 56px; } }
+
+/* ---------- Read ---------- */
+.read .shelf { position: relative; isolation: isolate; margin-top: 20px; }
+
+/* ---------- The library ---------- */
+.wall { margin-block: 20px 0; padding-block: 0; list-style: none; }
+.wall-card {
+  position: relative;
+  & picture {
+    position: relative; display: block; overflow: clip; border-radius: calc(var(--radius-card) * var(--smooth)); corner-shape: squircle; background: var(--color-surface-raised);
+    /* A dark picture keeps its edge against a dark page. */
+    &::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge); border-radius: inherit; corner-shape: inherit; transition: border-color var(--duration-state) var(--ease); }
+  }
+  & img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: scale 0.7s var(--home-ease); }
+  & h3 { margin-top: 14px; font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
+  & h3 a { color: inherit; text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color var(--duration-state) var(--ease); &::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--color-primary); outline-offset: 5px; } } }
+  & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+  & .wall-summary { display: none; }
+  @media (hover: hover) { &:hover { & img { scale: 1.035; } & picture::after { border-color: var(--edge-strong); } & h3 a { text-decoration-color: currentColor; } } }
+}
+.start-title { margin-top: clamp(56px, 9svh, 88px); font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.024em; scroll-margin-top: 24px; }
+/* Both lists under the pictures are an index, as the app sets its topics: a name, a quiet line, a hairline over each. */
+.start-list, .scholar-list { display: grid; column-gap: var(--gap); margin: 16px 0 0; padding: 0; list-style: none; }
+.start-card, .scholar { border-top: 1px solid var(--edge); transition: border-color var(--duration-state) var(--ease); @media (hover: hover) { &:hover { border-color: var(--color-primary-deep); } } }
+.start-card a {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; height: 100%; padding-block: 16px; color: var(--color-on-surface); text-decoration: none;
+  & svg { grid-area: 1 / 2 / span 2; margin-right: 4px; color: var(--color-on-surface-quiet); transition: translate var(--duration-lift) var(--spring), color var(--duration-state) var(--ease); }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; }
+  @media (hover: hover) { &:hover svg { translate: 4px; color: var(--color-primary); } }
+}
+.start-card-title, .scholar h4 { font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
+.start-card-length { grid-column: 1; margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+.scholar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scholar {
+  position: relative; padding-block: 16px 20px;
+  & h4 a { color: var(--color-on-surface); text-decoration: none; &::after { content: ''; position: absolute; inset: 0; } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; } } }
+  & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
+  & > svg { position: absolute; top: 18px; right: 4px; color: var(--color-primary); opacity: 0; translate: -8px; }
+  @media (hover: hover) { &:hover > svg { opacity: 1; translate: 0; } }
+  @media (width < 56.25rem) { & > svg { display: none; } }
+}
+
+/* ---------- Remember and Listen ----------
+   Each opens on its photograph, with nothing over the people in it. The words and the phones come after, over its dark floor. */
+:is(.remember, .listen) {
+  position: relative; isolation: isolate; overflow: clip; padding-top: min(84vw, 33rem);
+  & .backdrop { bottom: auto; height: min(94vw, 37rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+}
+.remember {
+  margin-top: calc(var(--section) * 0.3); padding-bottom: calc(var(--section) * 0.7);
+  & .notes { margin-top: 24px; }
+}
+.example-note { padding-top: 14px; border-top: 1px solid var(--edge); color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
+.overlap { --ow: min(49vw, 15rem); display: flex; justify-content: center; align-items: flex-start; padding-block: 12px 24px; }
+.overlap-front { --dw: var(--ow); z-index: 1; }
+.overlap .overlap-back { --dw: calc(var(--ow) * 0.86); margin: calc(var(--ow) * 0.3) 0 0 calc(var(--ow) * -0.14); }
+
+.listen { padding-bottom: clamp(32px, 6svh, 64px); }
+.listen-side { display: grid; gap: 20px; }
+
+/* ---------- The close ---------- */
+.closing {
+  position: relative; isolation: isolate; overflow: clip;
+  & .backdrop { bottom: auto; height: min(104vw, 42rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 80%, transparent); }
+}
+.closing-words { padding-block: min(98vw, 39.5rem) 40px; }
+.closing-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 20px; & .stores { flex: none; } }
+.stores { display: flex; flex-wrap: wrap; gap: var(--space-store-gap); }
+.qr-plate { display: none; padding: 8px; background: var(--color-on-surface); border-radius: calc(12px * var(--smooth)); corner-shape: squircle; line-height: 0; }
+.qr { display: block; width: 84px; height: 84px; background: var(--color-on-surface); shape-rendering: crispEdges; & path { fill: none; stroke: var(--color-surface); stroke-width: 1; } }
+footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding-inline: var(--gutter); }
+
+/* ---------- Between a phone and a laptop ---------- */
+@media (width < 56.25rem) and (aspect-ratio >= 4/7) {
+  /* A shallower banner: the reader and the floor in front of him. */
+  .hero { --words-at: calc(var(--bar) + min(43vw, 34svh, 18rem)); --height: calc(var(--bar) + min(63vw, 38svh, 26rem)); & .backdrop img { object-position: 50% 80%; } }
+}
+
+/* A phone on its side: the wide frame, with the closing words on its dark wall. */
+@media (width < 56.25rem) and (orientation: landscape) {
+  .hero .backdrop { mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent); & img { object-position: 50% 74%; } }
+  :is(.remember, .listen) { padding-top: 50vw; & .backdrop { height: 56.25vw; } }
+  .closing {
+    & .backdrop { height: 100%; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 84%, transparent); }
+    & .backdrop img { object-position: 50% 70%; }
+    & :is(h2, .closing-offer, .offer-note) { max-width: 43%; }
+  }
+  .closing-words { display: grid; align-content: center; min-height: 58vw; padding-block: 48px; }
+}
+
+/* ---------- Laptop ---------- */
+@media (width >= 56.25rem) {
+  .footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gap); & .footer-brand { margin-top: -6px; } }
+
+  /* A photograph is shown whole, at the window's own width. In the first one the reader stands on the words: --words is the
+     room they take at the foot of the window, and the picture is moved up until his feet are just above it. */
+  .hero {
+    --words: 26.5rem; --feet: min(41.9vw, 100svh - var(--words));
+    & .backdrop {
+      top: calc(var(--feet) - 41.9vw); height: 56.25vw; mask-image: linear-gradient(to bottom, var(--color-on-primary) 80%, transparent);
+      /* The sun stops at his feet, so the headline never stands on lit floor. */
+      --shade: linear-gradient(to bottom, transparent 74.6%, color-mix(in oklch, var(--color-surface) 56%, transparent) calc(74.6% + 26px), color-mix(in oklch, var(--color-surface) 70%, transparent) 79%, color-mix(in oklch, var(--color-surface) 80%, transparent) 86%);
+    }
+    & h1 { font-size: clamp(2.625rem, 4.95vw, 4.5rem); }
+  }
+  .hero-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; min-height: calc(var(--feet) + var(--words)); padding-block: calc(var(--bar) + 24px) 36px; }
+  .hero-words { grid-column: 1 / span 8; display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; & > * { grid-column: 1 / -1; } & .stores { grid-column: 1; } & .hero-try { grid-area: 4 / 2; margin-top: clamp(16px, 3svh, 28px); } }
+  .hero-art {
+    --dw: clamp(13rem, min(24vw, (100svh - var(--bar) - 116px) * 0.45), 20rem); grid-area: 1 / 9 / auto / -1; align-self: center;
+  }
+  .intro { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); }
+  .lede { max-width: none; }
+
+  /* Read: the claim and its notes on the page's left line, beside the line and the tapped word they explain. */
+  .feature.read {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap);
+    & > h2 { grid-area: 2 / 1 / auto / span 5; }
+    & > .notes { grid-area: 3 / 1 / auto / span 5; margin-top: 28px; }
+    & .shelf { --dw: clamp(11.5rem, min(18.5vw, (100svh - var(--bar) - 150px) * 0.45), 17rem); grid-area: 1 / 6 / -1 / -1; justify-content: flex-end; gap: clamp(20px, 2.4vw, 32px); margin-top: 0; padding: 24px 0 72px; }
+  }
+  .low { margin-top: clamp(40px, 6vw, 88px); }
+  .notes li { padding-block: 20px; }
+
+  .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--gap); padding-inline: 0; }
+  /* The lead takes two columns and two rows, so its picture is shown at twice the size of the four beside it. */
+  .wall-card.lead {
+    grid-area: span 2 / span 2;
+    & h3 { margin-top: 18px; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.024em; }
+    & p { margin-top: 4px; font-size: 1rem; }
+    & .wall-summary { display: block; max-width: 34em; margin-top: 10px; line-height: 1.5; text-wrap: pretty; }
+  }
+  .start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; }
+
+  /* Remember and Listen: the photograph whole, then the phones rise over its dark right side and the words stand on its floor. */
+  :is(.remember, .listen) {
+    padding-top: 0;
+    & .backdrop { height: 56.25vw; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+  }
+  /* The floor in front of the table falls into shade, and the words stand there. */
+  .remember .backdrop { --shade: linear-gradient(to bottom, transparent 62%, color-mix(in oklch, var(--color-surface) 62%, transparent) 78%); }
+  /* Remember: words on the left, the overlapping pair on the right. */
+  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; padding-top: 29vw; }
+  .split-words { grid-column: 1 / span 5; padding-top: 16.5vw; }
+  .overlap { --ow: min(23vw, 20rem); grid-column: 7 / -1; justify-content: flex-end; padding-block: 0; }
+
+  /* Listen: the player under the circle, its phone beside both. */
+  .feature-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(11vw, 1fr) auto auto; column-gap: var(--gap); row-gap: 0; padding-top: 26.5vw;
+    & > h2 { grid-area: 2 / 1 / 3 / span 7; }
+    & > .listen-side { grid-area: 3 / 1 / 4 / span 7; margin-top: 28px; }
+    & > .feature-art { --dw: min(22vw, 19rem); grid-area: 1 / 9 / -1 / -1; padding: 0; }
+  }
+
+  /* The words stand on the dark wall, beside the open door. */
+  .closing {
+    & .backdrop { bottom: 0; height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 86%, transparent); }
+    & .backdrop img { object-position: 50% 70%; }
+    & h2 { max-width: 13ch; font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
+  }
+  .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(36rem, 56.25vw, max(100svh, 44rem)); padding-block: 96px 20vw; }
+  .qr-plate { display: block; }
+}
+
+/* ---------- Very short phones ----------
+   Tighten the first screen so the whole offer still fits. */
+@media (width < 56.25rem) and (height <= 600px) {
+  .hero {
+    --words-at: calc(var(--bar) + min(33vw, 8rem)); --height: calc(var(--bar) + 160px);
+    & .backdrop img { @media (orientation: landscape) { object-position: 50% 76%; } }
+    & .stores { margin-top: 12px; }
+  }
+  .hero-inner { gap: 20px; padding-block: var(--words-at) 20px; }
+  .intro { margin-top: 10px; font-size: 1rem; }
+  .lede { font-size: 0.9375rem; }
+  .badge img { height: 44px; &[src*='google'] { height: 64px; margin-block: -10px; margin-inline: -8px; } }
+  .offer-note { margin-top: 8px; font-size: 0.8125rem; }
+  .hero-try { margin-top: 0; }
+}
+
+/* ---------- Motion ----------
+   Tied to the scroll, so it moves as fast as the reader does and stands wherever they stop. The page is whole without it. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes arrive { from { opacity: 0; translate: 0 20px; filter: blur(6px); } }
+  .hero h1 span, .hero-words > :not(h1), .hero-art { animation: arrive 0.8s var(--home-ease) calc(var(--step, 0) * 70ms) backwards; }
+  .hero h1 span:nth-child(2) { --step: 1; }
+  .hero-words > :not(h1) { --step: 2; }
+  .hero-art { --step: 3; animation-duration: 1.1s; }
+
+  @supports (animation-timeline: view()) {
+    @keyframes rise { from { opacity: 0; translate: 0 36px; } }
+    .reveal { animation: rise var(--home-ease) both; animation-timeline: view(); animation-range: entry 0px entry 260px; }
+    /* A photograph moves a little less than the page in front of it. */
+    @keyframes deep { from { translate: 0 -3%; } to { translate: 0 3%; } }
+    :is(.remember, .listen, .closing) .backdrop img { scale: 1.06; animation: deep linear both; animation-timeline: view(); }
+    @keyframes sink { to { translate: 0 4%; } }
+    .hero .backdrop img { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+
+    @media (width < 56.25rem) { .wall-card { --back: 1; animation: aside linear both; animation-timeline: view(inline); } }
+    @media (width < 37.5rem) { .slide .device { animation: aside linear both; animation-timeline: view(inline); } }
+    /* The lower phone of a pair drifts as it passes. */
+    @media (width >= 56.25rem) {
+      @keyframes drift { from { translate: 0 36px; } to { translate: 0 -36px; } }
+      .low .device, .overlap-back { animation: drift linear both; animation-timeline: view(); }
+      .wall-card:nth-child(4n + 3), .wall-card:nth-child(4n + 1):not(.lead) { animation-range: entry 40px entry 300px; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; } }

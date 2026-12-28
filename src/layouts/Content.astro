@@ -2,19 +2,27 @@
 // DESIGN.md `Content surfaces`: opens on its content, one offer, a top line that isn't sticky.
 import type { ComponentProps } from 'astro/types';
 import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import '../styles/content.css';
 
 type Props = ComponentProps<typeof Base> & {
   /** After the home page. The last one, with no path, is this page, and is text as stored. */
   crumbs?: { name: string; path?: string }[];
+  /** The page's shape: `wide` is a list to look through, `covered` opens on a picture behind the bar, `getting` is the download page. */
+  shape?: 'wide' | 'covered' | 'getting';
 };
-const { crumbs = [], ...base } = Astro.props;
+const { crumbs = [], shape, ...base } = Astro.props;
+const here = base.canonical ?? '';
 ---
 
-<Base {...base}>
+<Base {...base} bodyClass={shape}>
   <header class="top">
     <a class="top-name" href="/"><Logo /><span>OpenArabic</span></a>{' '}
+    <nav class="top-nav" aria-label="Site">
+      <a class="top-library" href="/#library">Library</a>{' '}
+      <a href="/dictionary" aria-current={here === '/dictionary' ? 'page' : here.startsWith('/dictionary/') ? 'true' : undefined}><Icon name="search" /><span>Dictionary</span></a>
+    </nav>{' '}
     {import.meta.env.DEV ? (
       // `astro dev` only: the way into translare's draft books (src/preview). Built pages keep the line below.
       <span class="dev-top">
@@ -30,7 +38,7 @@ const { crumbs = [], ...base } = Astro.props;
     {crumbs.length > 0 && (
       <nav class="crumbs quiet" aria-label="Breadcrumb">
         {crumbs.map((crumb, index) => (
-          <>{index > 0 && ' / '}{crumb.path ? <a href={crumb.path}>{crumb.name}</a> : <span data-stored>{crumb.name}</span>}</>
+          <>{index > 0 && <span aria-hidden="true"> / </span>}{crumb.path ? <a href={crumb.path}>{crumb.name}</a> : <span data-stored>{crumb.name}</span>}</>
         ))}
       </nav>
     )}

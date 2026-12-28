@@ -3,9 +3,12 @@
 import Content from '../../layouts/Content.astro';
 import type { GetStaticPaths } from 'astro';
 import Entries from '../../components/Entries.astro';
+import '../../styles/sound.css';
+import '../../styles/word.css';
 import Example from '../../components/Example.astro';
 import Offer from '../../components/Offer.astro';
 import { getWordEnrichment } from '../../../vendor/word-enrichment';
+import names from '../../data/names.json';
 import { site } from '../../lib/snapshot.mjs';
 import { absolute, breadcrumbs } from '../../lib/site.mjs';
 import { audioUrl, wordPath, wordSlug } from '../../lib/words.mjs';
@@ -16,20 +19,30 @@ const { root } = Astro.props;
 const known = site().wordPaths;
 const { examples, related } = site().wordEntry(root);
 const enrichment = getWordEnrichment(root.id);
+const name = (names.names as Record<string, (typeof names.names)['8527'] | undefined>)[root.id];
+// "Moses (Musa)", but only "Anas" where the name is the same in both.
+const shown = name && name.latin !== root.meaning ? `${root.meaning} (${name.latin})` : root.meaning;
+const main = site().mainWord(root);
+const others = site().otherWords(root);
 const path = wordPath(root);
 const ar = audioUrl(root.audio_url);
 const en = audioUrl(root.audio_url_en);
 const [first, ...rest] = examples;
+const description = [
+  name ? `${shown} in Arabic is ${name.marked}. Copy the name, with or without vowel marks, and see its letters.` : `${root.letters} means "${root.meaning}" in Arabic.`,
+  ar && 'Hear the Arabic word read aloud by an AI voice.',
+  first && (rest.length ? 'See examples from classical texts.' : 'See an example from a classical text.'),
+].filter(Boolean).join(' ');
 const jsonLd = [
-  { '@type': 'DefinedTerm', name: root.letters, description: `${root.letters}: ${root.meaning}`, termCode: String(root.id), inLanguage: 'ar', url: absolute(path), inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'OpenArabic Dictionary', url: absolute('/dictionary') } },
+  { '@type': 'DefinedTerm', name: root.letters, ...(name && { alternateName: name.spellings }), description: `${root.letters}: ${root.meaning}`, termCode: String(root.id), inLanguage: 'ar', url: absolute(path), inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'OpenArabic Dictionary', url: absolute('/dictionary') } },
   breadcrumbs(['Dictionary', '/dictionary'], [`${root.letters} (${root.meaning})`, path]),
-  ...(enrichment?.faq?.length ? [{ '@type': 'FAQPage', mainEntity: enrichment.faq.map((item: any) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }] : []),
+  ...(enrichment?.faq.length ? [{ '@type': 'FAQPage', mainEntity: enrichment.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }] : []),
 ];
 ---
 
 <Content
-  title={`${root.meaning} in Arabic — ${root.letters} | OpenArabic`}
-  description={`${root.letters} means "${root.meaning}" in Arabic. Hear it read aloud and see it in sentences from classical texts, with grammar notes.`}
+  title={name ? `${shown} in Arabic — ${name.marked} to copy, with audio | OpenArabic` : `${root.meaning} in Arabic — ${root.letters} | OpenArabic`}
+  description={description}
   canonical={path}
   ogType="article"
   jsonLd={jsonLd}
@@ -37,26 +50,42 @@ const jsonLd = [
 >
   <h1 class="word-head"><span class="big-word" lang="ar" dir="rtl">{root.letters}</span> <span class="word-en"><span data-stored>{root.meaning}</span> <span class="word-en-tail">in Arabic</span></span></h1>
   <p class="word-intro"><bdi class="inline-ar" lang="ar">{root.letters}</bdi> is how you say “<span data-stored>{root.meaning}</span>” in Arabic.</p>
+  {main && main.id !== root.id && <p class="quiet"><a href={wordPath(main)}>See the main entry for “<span data-stored>{main.meaning}</span>”</a></p>}
   {enrichment && <p class="quiet word-facts">Root <bdi class="inline-ar" lang="ar">{enrichment.triliteralRoot}</bdi> <span data-stored>{enrichment.rootTransliteration}. {enrichment.partOfSpeech}. {enrichment.headwordTransliteration}.</span></p>}
   {(ar || en) && (
     <div class="sounds">
-      {ar && <p class="sound"><span class="quiet">Arabic</span><audio controls preload="none" src={ar} aria-label="This word read aloud in Arabic"></audio></p>}
-      {en && <p class="sound"><span class="quiet">English</span><audio controls preload="none" src={en} aria-label="This word read aloud in English"></audio></p>}
-      <p class="quiet">The audio uses AI voices.</p>
+      {ar && <p class="sound pill"><span>Arabic</span><audio controls controlslist="nodownload noplaybackrate noremoteplayback" preload="none" src={ar} aria-label="This word read aloud in Arabic"></audio></p>}
+      {en && <p class="sound pill"><span>English</span><audio controls controlslist="nodownload noplaybackrate noremoteplayback" preload="none" src={en} aria-label="This word read aloud in English"></audio></p>}
+      <p class="disclosures">The audio uses AI voices.</p>
     </div>
   )}
 
-  {enrichment?.senses?.length > 0 && (
+  {name && (
+    <section class="name">
+      <h2>Copy the name in Arabic</h2>
+      <dl>
+        <div><dt>With vowel marks</dt><dd class="copy" lang="ar" dir="rtl">{name.marked}</dd></div>
+        <div><dt>Without vowel marks</dt><dd class="copy" lang="ar" dir="rtl">{name.plain}</dd></div>
+      </dl>
+      <p class="quiet section-note">Click a name, or press and hold it, to select it. Then copy.</p>
+      <h2>How the name is spelled</h2>
+      <ol class="letters">{name.letters.map(([letter, called]) => <li><span lang="ar" dir="rtl">{letter}</span> <span data-stored>{called}</span></li>)}</ol>
+      <p class="prose">In Latin letters: <span data-stored>{name.translit}</span>. Say it roughly as <span data-stored>{name.say}</span>.{name.spellings.length > 1 && <> English spellings: <span data-stored>{name.spellings.join(', ')}</span>.</>}</p>
+      <p class="prose">{name.note}</p>
+    </section>
+  )}
+
+  {enrichment && enrichment.senses.length > 0 && (
     <section>
       <h2>Meaning of <span data-stored>{root.meaning}</span> in Arabic</h2>
-      <ol class="senses">{enrichment.senses.map((sense: any) => <li data-stored>{sense.gloss}{sense.note && <span class="quiet">{' '}{sense.note}</span>}</li>)}</ol>
+      <ol class="senses">{enrichment.senses.map((sense) => <li data-stored>{sense.gloss}{sense.note && <span class="quiet">{' '}{sense.note}</span>}</li>)}</ol>
     </section>
   )}
 
   {first && (
     <section>
       <h2>Example sentence</h2>
-      <Example example={first} />
+      <Example example={first} first />
       <p class="quiet section-note">The English is machine-translated.</p>
     </section>
   )}
@@ -66,12 +95,18 @@ const jsonLd = [
     <p>Add the words you don’t know. Practise them with spaced repetition.</p>
   </Offer>
 
+  {others.length > 0 && (
+    <section class="others">
+      <h2>Other Arabic words for “<span data-stored>{root.meaning}</span>”</h2>
+      {others.map((other) => <><h3><a href={wordPath(other.root)}><span lang="ar" dir="rtl">{other.root.letters}</span></a></h3><Example example={other.example} /></>)}
+    </section>
+  )}
   {enrichment?.usageNote && <section><h2>How it is used</h2><p class="prose" data-stored>{enrichment.usageNote}</p></section>}
-  {enrichment?.wordFamily?.length > 0 && (
+  {enrichment && enrichment.wordFamily.length > 0 && (
     <section>
       <h2>Words from the same root</h2>
-      <ul class="entries">
-        {enrichment.wordFamily.map((member: any) => {
+      <ul class="entries wordy">
+        {enrichment.wordFamily.map((member) => {
           const label = <><span class="entry-ar" lang="ar" dir="rtl">{member.letters}</span> <span data-stored>{member.meaning}</span></>;
           return <li>{member.path && known.has(member.path) ? <a href={member.path}>{label}</a> : <span class="entry-plain">{label}</span>}</li>;
         })}
@@ -79,15 +114,15 @@ const jsonLd = [
     </section>
   )}
   {rest.length > 0 && (
-    <section>
+    <section class="later">
       <h2>More example sentences</h2>
       {rest.map((example) => <Example example={example} />)}
     </section>
   )}
-  {enrichment?.faq?.length > 0 && (
+  {enrichment && enrichment.faq.length > 0 && (
     <section>
       <h2>Common questions</h2>
-      <dl class="faq">{enrichment.faq.map((item: any) => <><dt data-stored>{item.q}</dt><dd data-stored>{item.a}</dd></>)}</dl>
+      <dl class="faq">{enrichment.faq.map((item) => <><dt data-stored>{item.q}</dt><dd data-stored>{item.a}</dd></>)}</dl>
     </section>
   )}
   {related.length > 0 && <section><h2>Related words</h2><Entries entries={related} /></section>}

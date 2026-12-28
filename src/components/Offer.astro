@@ -14,7 +14,7 @@ interface Props {
   screen?: 'read' | 'tap';
 }
 const { from, heading = 'Get the app', id, screen } = Astro.props;
-const shot = screen ? screens[screen] : null;
+const shot = screen ? screens[screen === 'read' ? 'reader' : 'word'] : null;
 ---
 
 <section class:list={['offer', { 'has-screen': shot }]} id={id}>
