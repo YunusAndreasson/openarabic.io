@@ -10,12 +10,11 @@
 
 ## Commands
 
-pnpm, with exact pins. Don't copy the spike's `wrangler.jsonc`, `astro.config.mjs` or `deploy.sh`: they point at the deleted sandbox.
-
 | Task | Command |
 |---|---|
 | Dev | `pnpm dev` |
 | Everything except the upload, the one check to run at the end | `pnpm ship --production --dry-run` |
+| Types, in the pages and the scripts they import | `pnpm check` |
 | Prove the ship's guards still work, after changing `scripts/ship*` | `pnpm ship:test`, about a minute. `pnpm ship:test:unit` alone takes seconds |
 | Deploy, which goes live; undo it | `pnpm ship --production`; `pnpm ship:rollback` |
 | Generate tokens after changing `DESIGN.md` | `pnpm tokens` |
@@ -24,12 +23,11 @@ pnpm, with exact pins. Don't copy the spike's `wrangler.jsonc`, `astro.config.mj
 | Make the home page's photographs after changing an original in `docs/imagery/covers/` or its grade | `node scripts/photographs.mjs [name ...]` |
 | Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen\|firefox`; `node scripts/check-analytics.mjs <origin>` |
 | Serve a build locally, no upload | `wrangler dev -c dist/server/wrangler.json --port 4400` |
-| Prove the Worker name, after a build | `grep -o '"name":"[^"]*"\|"routes"' dist/*/wrangler.json` prints only `openarabic-site`. A `--name` flag would hide a wrong name |
 | Safari's engine, on a served build, after any UI change | `node scripts/check-webkit.mjs <origin>`, WebKitGTK on a virtual screen. Not an iPhone |
 | Zen where it isn't installed | Unpack its release in a temporary folder and set `ZEN_BIN` to the binary for the checks above |
 | Zen, without touching the owner's | `zen-browser --headless --no-remote --profile "$(mktemp -d)" --screenshot /tmp/z.png <url>` |
 
-CI (`.github/workflows/verify.yml`) runs `pnpm ship:test` on every push and pull request, on fixture data, and never deploys. No schedule exists, and content reaches readers only when someone runs `pnpm ship`. `origin` is the public `YunusAndreasson/openarabic.io`: push `main` only when the owner asks.
+CI (`.github/workflows/verify.yml`) runs `pnpm check` and `pnpm ship:test` on every push and pull request, on fixture data, and never deploys. No schedule exists, and content reaches readers only when someone runs `pnpm ship`. `origin` is the public `YunusAndreasson/openarabic.io`: push `main` only when the owner asks.
 
 ## Read first
 
@@ -62,7 +60,7 @@ These say how to build what a task asks for. They aren't a to-do list: don't add
 | `/dictionary/search?q=` | Worker: fills the prerendered file from its bundled index. `docs/decisions/2026-11-01-dictionary-search.md` |
 | Any other on-demand route | Not without a new decision record |
 
-**Island or plain script.** No islands: no `client:*`, no UI framework, no `ClientRouter`. The hard cap is 1.5 KB gzip of JS on any page except the home page, which is the app's promo and has 60 KB of JS and 24 KB of CSS (`docs/decisions/2026-10-31-home-rebuild.md`).
+**Island or plain script.** A plain script, never an island or a UI framework. The hard cap is 1.5 KB gzip of JS on any page except the home page, which is the app's promo and has 60 KB of JS and 24 KB of CSS (`docs/decisions/2026-10-31-home-rebuild.md`).
 
 | Surface | Markup | JS, gzip |
 |---|---|---|
@@ -74,7 +72,7 @@ These say how to build what a task asks for. They aren't a to-do list: don't add
 **Arabic text.**
 
 - Never normalise or alter vocalised text you show: no `.normalize()`, mark stripping, re-vocalising, kashida or joining. The one exception is the throwaway copy used for the letter comparison below. If stored text looks wrong, show it as stored and report it.
-- The reader shows `sentence_words.word_form`, in `position` order with real spaces, where its letters match `article_sentences.arabic`. On the 350 where they don't, it shows the stored `arabic`, with no tapping. 3 sentences have no words: report them, don't fill them in.
+- The reader shows `sentence_words.word_form`, in `position` order with real spaces, where its letters match `article_sentences.arabic`. Where they don't, it shows the stored `arabic`, with no tapping. A few sentences have no words: report them, don't fill them in.
 
 ## Open source
 

@@ -1,3 +1,6 @@
+# `pnpm add` writes exact versions; scripts/test-ship-units.mjs refuses anything else.
+savePrefix: ''
+
 # esbuild and workerd ship native binaries through their install scripts.
 allowBuilds:
   esbuild: true

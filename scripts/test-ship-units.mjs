@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { ShipFailure, ROOT, LIVE_WORKER } from './ship/lib.mjs';
+import { ShipFailure, ROOT, LIVE_WORKER, walk } from './ship/lib.mjs';
 import { checkBuiltConfig, checkIndexable, checkNoindex, checkSourceConfig } from './ship/guard.mjs';
 import { checkBudgets } from './ship/budgets.mjs';
 import { checkClaims } from './ship/claims.mjs';
@@ -362,6 +362,13 @@ same('Audio answers a byte range with exactly those bytes, and refuses one past 
   const { response } = await asked('/_astro/track.mp3', { range });
   return [range, response.status, response.headers.get('content-range'), new Uint8Array(await response.arrayBuffer()).join()];
 })), RANGES);
+
+// ---- Rules for the source itself
+const { dependencies, devDependencies } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const loose = Object.entries({ ...dependencies, ...devDependencies }).filter(([, version]) => !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version));
+check('Every dependency is pinned to an exact version', loose.length === 0, loose.map(([name, version]) => `${name} ${version}`).join(', '));
+const islands = walk(path.join(ROOT, 'src')).filter((file) => /\.(astro|ts|mjs)$/.test(file) && /\sclient:[a-z]+|ClientRouter|astro:transitions/.test(fs.readFileSync(file, 'utf8')));
+check('No island and no client router: a page gets plain HTML and at most a small plain script', islands.length === 0, islands.map((file) => path.relative(ROOT, file)).join(', '));
 
 fs.rmSync(TEMP, { recursive: true, force: true });
 for (const failure of failures) console.log(`FAIL ${failure}`);
