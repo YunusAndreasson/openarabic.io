@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
-import { fail, rel, ROOT, walk } from './lib.mjs';
+import { ASSETS, fail, rel, ROOT, walk } from './lib.mjs';
 
 // Bytes, decimal: the plan's "109 KB" of fonts is 109,208 bytes. Limits are docs/site-plan.md `Budgets`.
 const D7_CHECK = 250;
@@ -116,12 +116,11 @@ function checkPage(page, clientDir, facts) {
 }
 
 export function checkBudgets(root = ROOT) {
-  const clientDir = path.join(root, 'dist/client');
+  const clientDir = path.join(root, ASSETS);
   const files = walk(clientDir);
   const pages = files.filter((file) => file.endsWith('.html'));
   if (pages.length === 0) fail('The build holds no HTML pages.');
 
-  // wrangler.json and .assetsignore are never served, so they don't count against the upload.
   if (files.length > MAX_FILES) fail(`The build has ${files.length} files, over the ${MAX_FILES} limit.`);
   // Only what the home page itself loads may use the home page's limits.
   const homePage = pages.find((page) => routeOf(page, clientDir) === '/');

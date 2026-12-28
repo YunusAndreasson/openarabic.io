@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bin, fail, LIVE_DOMAIN, ROOT, walk, WORKER } from './lib.mjs';
+import { ASSETS, bin, fail, LIVE_DOMAIN, ROOT, walk, WORKER } from './lib.mjs';
 
 export const VERSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PREVIEW = new RegExp(`^https://${WORKER}\\.[a-z0-9-]+\\.workers\\.dev$`);
@@ -11,9 +11,8 @@ const PUBLISHED = path.join(ROOT, '.ship/published');
 const PREVIEW_URL = path.join(ROOT, '.ship/preview-url');
 
 const LIVE_ORIGIN = `https://${LIVE_DOMAIN}`;
-const wrangler = (args, env = {}) => bin('wrangler', args, { stdio: ['ignore', 'inherit', 'inherit'], env });
 
-/** Checked before anything uses it, so a hand-edited record can't put another name or a flag into a wrangler command. */
+/** Checked before anything uses it, so a hand-edited record can't put another name or a flag into a cf command. */
 export function readPublished() {
   if (!fs.existsSync(PUBLISHED)) return null;
   let record;
@@ -42,38 +41,55 @@ export const readPreviewUrl = () => {
 
 export const writePreviewUrl = (url) => fs.writeFileSync(PREVIEW_URL, `${url}\n`);
 
-/** What was built, recorded beside the snapshot hash, so a rebuild from the saved file can be compared. wrangler.json is left out: it holds this machine's paths. */
+/** What was built, recorded beside the snapshot hash, so a rebuild from the saved file can be compared. */
 export function hashBuild() {
-  const client = path.join(ROOT, 'dist/client');
+  const client = path.join(ROOT, ASSETS);
   const hash = createHash('sha256');
   for (const file of walk(client).sort()) {
-    const name = path.relative(client, file);
-    if (name !== 'wrangler.json') hash.update(name).update(fs.readFileSync(file));
+    hash.update(path.relative(client, file)).update(fs.readFileSync(file));
   }
   return hash.digest('hex');
 }
 
-/** The last stop before an upload. No --name: that would hide a wrong name in the config it uploads. */
+/** The last stop before an upload. `--prebuilt` sends the checked files as they are, where a bare `cf deploy` would build again. */
 export function uploadCommand(built) {
   console.log(`[worker] ${built.file} names: ${built.name}`);
   if (built.name !== WORKER) fail(`The built config names "${built.name}". Only "${WORKER}" may ship.`);
-  return ['deploy', '--config', built.file];
+  return ['deploy', '--prebuilt'];
 }
 
-/** Returns { version, url }. A failure here means nothing can be assumed live, and `published` stays as it was. */
-export function upload(command) {
+/**
+ * Runs `cf deploy` and reads its own record of what it did. cf shares Wrangler's deploy code and still
+ * writes that record to the file this variable names, but its docs don't list the variable: `rehearse`
+ * proves it works before each upload.
+ */
+function deploy(command, env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openarabic-ship-'));
-  const outputFile = path.join(dir, 'wrangler-output.ndjson');
+  const outputFile = path.join(dir, 'cf-output.ndjson');
   try {
-    const result = wrangler(command, { WRANGLER_OUTPUT_FILE_PATH: outputFile });
-    if (result.status !== 0) return { failed: `wrangler deploy exited with ${result.status ?? result.signal}` };
+    const result = bin('cf', command, { stdio: ['ignore', 'inherit', 'inherit'], env: { ...env, WRANGLER_OUTPUT_FILE_PATH: outputFile } });
+    if (result.status !== 0) return { failed: `cf deploy exited with ${result.status ?? result.signal}` };
     const lines = fs.existsSync(outputFile) ? fs.readFileSync(outputFile, 'utf8').trim().split('\n') : [];
-    const entry = lines.map((line) => JSON.parse(line)).findLast((line) => line.type === 'deploy');
-    if (!entry) return { failed: 'wrangler deploy reported no deployment' };
+    const entry = lines.filter(Boolean).map((line) => JSON.parse(line)).findLast((line) => line.type === 'deploy');
+    if (!entry) return { failed: 'cf deploy reported no deployment' };
     return { name: entry.worker_name, version: entry.version_id, targets: entry.targets ?? [] };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** The same command with --dry-run, a made-up token and an API address nobody answers on, so it can't upload even if the flag were ignored. */
+export function rehearse(command) {
+  const plan = deploy([...command, '--dry-run'], { CLOUDFLARE_API_BASE_URL: 'http://127.0.0.1:9', CLOUDFLARE_API_TOKEN: 'rehearsal' });
+  if (plan.failed) fail(`The rehearsal failed: ${plan.failed}. An upload couldn't be checked afterwards.`);
+  if (plan.name !== WORKER) fail(`cf would deploy "${plan.name}", not ${WORKER}. Look for a variable that overrides the name.`);
+}
+
+/** Returns { name, version, targets }. A failure here means nothing can be assumed live, and `published` stays as it was. */
+export function upload(command) {
+  const deployed = deploy(command);
+  if (deployed.name === WORKER && !VERSION.test(deployed.version ?? '')) return { failed: `cf deploy reported version ${JSON.stringify(deployed.version)}, which isn't a version id` };
+  return deployed;
 }
 
 const LIVE_TARGET = /^(https:\/\/)?openarabic\.io(\/?\*?| \(custom domain\))$/;
@@ -87,9 +103,22 @@ export const previewTarget = (targets, production = false) => {
   return live.length === 0 && preview.length === 1 ? preview[0] : null;
 };
 
-/** The name is this constant, in every caller. Never an argument. */
+/** The name is this constant, in every caller. Never an argument. cf has no rollback command: sending all traffic to an old version is what Wrangler's did. */
+const rollbackCommand = (target, reason) => {
+  const body = { strategy: 'percentage', versions: [{ version_id: target.workerVersion, percentage: 100 }], annotations: { 'workers/message': reason } };
+  return ['workers', 'deployments', 'create', '--worker', WORKER, '--body', JSON.stringify(body)];
+};
+
+/** True only when Cloudflare's answer names that version, alone and at 100%. The answer isn't printed: it holds the account's email. */
 export function rollbackTo(target, reason) {
-  return wrangler(['rollback', target.workerVersion, '--name', WORKER, '--yes', '--message', reason]).status === 0;
+  const result = bin('cf', rollbackCommand(target, reason), { stdio: ['ignore', 'pipe', 'inherit'] });
+  if (result.status !== 0) return false;
+  try {
+    const { versions } = JSON.parse(result.stdout);
+    return versions.length === 1 && versions[0].version_id === target.workerVersion && versions[0].percentage === 100;
+  } catch {
+    return false;
+  }
 }
 
-export const rollbackCommandText = (target, reason) => `wrangler rollback ${target.workerVersion} --name ${WORKER} --yes --message "${reason}"`;
+export const rollbackCommandText = (target, reason) => `cf ${rollbackCommand(target, reason).map((arg) => (/^[\w-]+$/.test(arg) ? arg : `'${arg}'`)).join(' ')}`;

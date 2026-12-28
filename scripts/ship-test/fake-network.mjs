@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import timers from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { ASSETS } from '../ship/lib.mjs';
 
 const real = globalThis.fetch;
 const previous = process.env.STUB_PREVIOUS_BODY ?? '';
@@ -55,11 +56,11 @@ let local;
 async function edge(route, url, init) {
   let mode = process.env.STUB_EDGE ?? 'ok';
   if (mode === 'broken') return new Response('down', { status: 500 });
-  const rolled = fs.existsSync('wrangler-spy.log') && fs.readFileSync('wrangler-spy.log', 'utf8').includes('rollback ');
+  const rolled = fs.existsSync('cf-spy.log') && fs.readFileSync('cf-spy.log', 'utf8').includes('deployments create ');
   if (mode === 'bad-until-rollback') mode = rolled ? 'previous' : 'no-header';
   if (mode === 'previous' && route === '/') return new Response(previous, { headers: { 'x-robots-tag': 'noindex' } });
   const production = process.argv.includes('--production');
-  if (route === '/' && !url.search) return new Response(fs.readFileSync('dist/client/index.html'), { headers: mode === 'no-header' || production ? {} : { 'x-robots-tag': 'noindex' } });
+  if (route === '/' && !url.search) return new Response(fs.readFileSync(`${ASSETS}/index.html`), { headers: mode === 'no-header' || production ? {} : { 'x-robots-tag': 'noindex' } });
   // The real Worker over the built files, so the preview's parity run means something here too.
   if (!local) local = await (await import(pathToFileURL(`${process.cwd()}/scripts/ship/parity.mjs`).href)).localWorker(process.cwd());
   const answer = await local(url.href, { redirect: 'manual', headers: init?.headers });

@@ -2,9 +2,9 @@
 
 ## Hard rules
 
-- **Deploy only to the Worker `openarabic-site`,** set in `wrangler.jsonc`. `openarabic-web` was the old admin panel's Worker, deleted on 2026-11-08. Keep that file, because without it the adapter would name the Worker after this folder.
-- **Keep the one custom domain in `wrangler.jsonc`.** A deploy without it could detach the live site. Add no other route or domain.
-- **openarabic.io has been served by `openarabic-site` since 2026-11-02.** Every deploy goes live: `pnpm ship --production`, only when the owner asks. Never run `wrangler deploy` directly, including `--temporary`, which needs no login: it skips every check. A plain `pnpm ship` is refused while the domain is in `wrangler.jsonc`.
+- **Deploy only to the Worker `openarabic-site`,** set in `cloudflare.config.ts`. `openarabic-web` was the old admin panel's Worker, deleted on 2026-11-08. Keep that file, because without it the build would name the Worker after this folder. It exports a plain object, never a function: the ship refuses one.
+- **Keep the one custom domain in `cloudflare.config.ts`.** A deploy without it could detach the live site. Add no other route or domain.
+- **openarabic.io has been served by `openarabic-site` since 2026-11-02.** Every deploy goes live: `pnpm ship --production`, only when the owner asks. Never run `cf deploy`, `cf previews deploy` or `wrangler deploy` directly: they skip every check. `cf migrate` adds a `deploy` script to `package.json`: don't keep it. A plain `pnpm ship` is refused while the domain is in `cloudflare.config.ts`.
 - **Treat Supabase as production.** Read only, with throttled requests, and never print or commit keys.
 - **No admin work here.** The old site is abandoned and this one only promotes the app: no admin, accounts or sign-up. `open-arabic` and its worktrees are read only from this repo.
 
@@ -22,7 +22,7 @@
 | Make the app screens after a recapture, from `src/lib/captures.mjs` | `node scripts/captures.mjs`; `--hash` prints each source's hash to record |
 | Make the home page's photographs after changing an original in `docs/imagery/covers/` or its grade | `node scripts/photographs.mjs [name ...]` |
 | Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen\|firefox`; `node scripts/check-analytics.mjs <origin>` |
-| Serve a build locally, no upload | `wrangler dev -c dist/server/wrangler.json --port 4400` |
+| Serve a build locally, no upload | `pnpm astro preview --port 4400` |
 | Safari's engine, on a served build, after any UI change | `node scripts/check-webkit.mjs <origin>`, WebKitGTK on a virtual screen. Not an iPhone |
 | Zen where it isn't installed | Unpack its release in a temporary folder and set `ZEN_BIN` to the binary for the checks above |
 | Zen, without touching the owner's | `zen-browser --headless --no-remote --profile "$(mktemp -d)" --screenshot /tmp/z.png <url>` |
@@ -79,7 +79,7 @@ These say how to build what a task asks for. They aren't a to-do list: don't add
 The repository is public. MIT covers the code; [NOTICE.md](NOTICE.md) lists the photographs, images and marks it doesn't.
 
 - Anything brought in from elsewhere (an image, font or copied code) needs a licence that lets it be redistributed here, and a line in NOTICE.md.
-- No key in a commit, a doc or a fixture. Deploys run from this machine on wrangler's login, and CI holds no credentials.
+- No key in a commit, a doc or a fixture. Deploys run from this machine on `cf`'s login, and CI holds no credentials.
 - Dependabot opens grouped pull requests weekly. Merge when `verify` is green; a merge deploys nothing.
 
 ## Done

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { fail, ROOT, walk } from './lib.mjs';
+import { ASSETS, BUILT_CONFIG, BUNDLE, fail, ROOT, walk } from './lib.mjs';
 import { NOINDEX_META } from './smoke.mjs';
 import { routeOf } from './budgets.mjs';
 import { wordPath as wordUrl } from '../../src/lib/words.mjs';
@@ -51,7 +51,7 @@ export function expectations(root = ROOT) {
       if (data.authors[id]) byId(route, `/author/${data.authors[id]}`);
       else if (id === 106) expect(route, 301, `/author/${data.authors[16]}`);
       else expect(route, 301, '/');
-    } else if (route.startsWith('/dictionary/') && !fs.existsSync(path.join(root, 'dist/client', `${route}.html`))) expect(route, 404);
+    } else if (route.startsWith('/dictionary/') && !fs.existsSync(path.join(root, ASSETS, `${route}.html`))) expect(route, 404);
     else expect(route, 200);
   }
   for (const row of data.words) expect(wordPath(row), 200);
@@ -125,7 +125,7 @@ export function expectations(root = ROOT) {
 export async function runParity(origin, fetchImpl, { root = ROOT, concurrency = 12, headers = false, production = false } = {}) {
   const cases = expectations(root);
   // iPhone Safari needs byte ranges for audio, and static assets alone don't give them.
-  const track = walk(path.join(root, 'dist/client/_astro')).find((file) => file.endsWith('.mp3'));
+  const track = walk(path.join(root, ASSETS, '_astro')).find((file) => file.endsWith('.mp3'));
   if (track) cases.push({ route: `/_astro/${path.basename(track)}`, status: 206, location: null, range: 'bytes=0-99' });
   const failures = [];
   let next = 0;
@@ -166,13 +166,13 @@ export async function runParity(origin, fetchImpl, { root = ROOT, concurrency = 
 }
 
 /**
- * The real Worker bundle over the real built files, in this process, with wrangler's rule for which answers first.
+ * The real Worker bundle over the real built files, in this process, with the platform's rule for which answers first.
  * The preview run is what proves the platform. This one stops a bad build before any upload.
  */
 export async function localWorker(root = ROOT) {
-  const client = path.join(root, 'dist/client');
-  const config = JSON.parse(fs.readFileSync(path.join(root, 'dist/server/wrangler.json'), 'utf8'));
-  const first = (config.assets?.run_worker_first ?? []).map((pattern) => new RegExp(`^${pattern.split('*').map(RegExp.escape).join('.*')}$`));
+  const client = path.join(root, ASSETS);
+  const config = JSON.parse(read(BUILT_CONFIG, root));
+  const first = (config.assets?.runWorkerFirst ?? []).map((pattern) => new RegExp(`^${pattern.split('*').map(RegExp.escape).join('.*')}$`));
   const fileFor = (pathname) => {
     const base = path.join(client, decodeURIComponent(pathname));
     if (!base.startsWith(client)) return null;
@@ -187,7 +187,7 @@ export async function localWorker(root = ROOT) {
   const env = { ASSETS: { fetch: async (input) => asset(new URL(input.url ?? input).pathname) } };
   // The bundle's one platform import is for side effects Node has no use for. Anything else it imported would fail here, loudly.
   const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'openarabic-parity-')), 'entry.mjs');
-  fs.writeFileSync(copy, fs.readFileSync(path.join(root, 'dist/server', config.main), 'utf8').replace(/^import "cloudflare:[^"]+";?$/m, ''));
+  fs.writeFileSync(copy, read(path.join(BUNDLE, config.manifest.mainModule), root).replace(/^import "cloudflare:[^"]+";?$/m, ''));
   const worker = (await import(pathToFileURL(copy).href)).default;
   fs.rmSync(path.dirname(copy), { recursive: true, force: true });
   return async (input, init) => {
@@ -211,7 +211,7 @@ const ROUTE_TYPES = [
 
 /** The plan's "passes when": title, canonical and JSON-LD on every page in the build, in full. */
 export function checkBuiltPages(root = ROOT, production = false) {
-  const client = path.join(root, 'dist/client');
+  const client = path.join(root, ASSETS);
   const pages = walk(client).filter((file) => file.endsWith('.html'));
   const problems = [];
   for (const file of pages) {
@@ -238,12 +238,12 @@ export function checkBuiltPages(root = ROOT, production = false) {
     for (const type of wantedTypes) if (!types.has(type)) problems.push(`${route}: JSON-LD has no ${type}`);
   }
   const expected = expectations(root).filter((item) => item.status === 200 && !item.agent && !/[?]|\.(pdf|txt|xml|webmanifest)$|^\/dictionary\/search$/.test(item.route));
-  const sitemap = [...read('dist/client/sitemap.xml', root).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(SITE, '') || '/');
+  const sitemap = [...read(`${ASSETS}/sitemap.xml`, root).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(SITE, '') || '/');
   const inSitemap = new Set(sitemap);
   if (inSitemap.size !== sitemap.length) problems.push('sitemap.xml holds duplicates');
   for (const item of expected) if (!inSitemap.has(item.route)) problems.push(`sitemap.xml has no ${item.route}`);
   // Every URL in the sitemap has to be a real page, and only the data can add one.
-  for (const route of sitemap) if (!fs.existsSync(path.join(root, 'dist/client', route === '/' ? 'index.html' : `${route}.html`))) problems.push(`sitemap.xml has ${route}, with no page behind it`);
+  for (const route of sitemap) if (!fs.existsSync(path.join(root, ASSETS, route === '/' ? 'index.html' : `${route}.html`))) problems.push(`sitemap.xml has ${route}, with no page behind it`);
   return { pages: pages.length, sitemap: sitemap.length, problems };
 }
 

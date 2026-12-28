@@ -3,12 +3,12 @@
 // Requests to Google are stopped at the browser, so these runs add nothing to the property. usage: node scripts/check-analytics.mjs <origin>
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
-import { CHROMIUM } from './ship/lib.mjs';
+import { ASSETS, CHROMIUM } from './ship/lib.mjs';
 import { zenSession } from './zen-driver.mjs';
 
 const ORIGIN = process.argv[2] ?? 'http://127.0.0.1:4400';
-const read = fs.readdirSync('dist/client/read')[0].replace('.html', '');
-const word = fs.readdirSync('dist/client/word')[0].replace('.html', '');
+const read = fs.readdirSync(`${ASSETS}/read`)[0].replace('.html', '');
+const word = fs.readdirSync(`${ASSETS}/word`)[0].replace('.html', '');
 const PAGES = ['/', `/read/${read}`, `/word/${word}`, '/dictionary', '/privacy'];
 let failed = 0;
 const check = (name, ok, detail = '') => {

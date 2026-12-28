@@ -4,9 +4,9 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fail, ROOT, ShipFailure, TOOL_ENV } from './lib.mjs';
+import { fail, ROOT, ShipFailure, SOURCE_CONFIG, TOOL_ENV } from './lib.mjs';
 
-const SOURCES = ['astro.config.mjs', 'package.json', 'tsconfig.json', 'wrangler.jsonc', 'public', 'src'];
+const SOURCES = ['astro.config.mjs', 'package.json', 'tsconfig.json', SOURCE_CONFIG, 'public', 'src'];
 const BOOT_LIMIT_MS = 90_000;
 
 /** A port the OS says nobody holds, so a server someone else already runs can never answer for this one. */
@@ -50,9 +50,9 @@ const signalGroup = (pid, signal) => {
 
 /**
  * Starts the real dev runtime, workerd included, and needs `/` to answer 200. The build and a dry
- * wrangler upload never start workerd, so a compatibility_date it can't run passes both.
+ * upload never start workerd, so a compatibilityDate it can't run passes both.
  * It runs from a throwaway copy, because a second dev server in this folder would share .astro,
- * .wrangler/state and node_modules/.vite with one already running here. Only its own process
+ * .cloudflare/state and node_modules/.vite with one already running here. Only its own process
  * group is ever signalled. --ignore-lock keeps it in the foreground: under an AI agent, Astro
  * otherwise detaches a background server, exits 0 and leaves it running.
  */

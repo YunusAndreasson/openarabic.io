@@ -10,6 +10,14 @@ export const WORKER = 'openarabic-site';
 export const LIVE_WORKER = 'openarabic-web';
 export const LIVE_DOMAIN = 'openarabic.io';
 
+export const SOURCE_CONFIG = 'cloudflare.config.ts';
+// The Build Output `astro build` writes and `cf deploy --prebuilt` uploads. The Worker's folder holds its config, `assets` (what is served) and `bundle` (what runs).
+export const OUTPUT = '.cloudflare/output/v1';
+export const WORKER_DIR = `${OUTPUT}/workers/default`;
+export const ASSETS = `${WORKER_DIR}/assets`;
+export const BUNDLE = `${WORKER_DIR}/bundle`;
+export const BUILT_CONFIG = `${WORKER_DIR}/worker.config.json`;
+
 // On since task 1.3, under D16: the noindexed workers.dev preview only. The off switch for every upload and rollback.
 export const REAL_DEPLOYS_ALLOWED = true;
 // The owner's go, D15: docs/decisions/2026-11-01-owner-go.md. The owner runs the production ship.
@@ -28,7 +36,7 @@ export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 // The browser every lab check drives. Zen runs through scripts/zen-driver.mjs.
 export const CHROMIUM = '/usr/bin/chromium';
 // No tool this ship runs may phone home.
-export const TOOL_ENV = { ASTRO_TELEMETRY_DISABLED: '1', WRANGLER_SEND_METRICS: 'false' };
+export const TOOL_ENV = { ASTRO_TELEMETRY_DISABLED: '1', CF_SEND_TELEMETRY: 'false', DO_NOT_TRACK: '1' };
 
 /** Call before each request: starts are at least `gapMs` apart, one at a time. */
 export function pacer(gapMs) {

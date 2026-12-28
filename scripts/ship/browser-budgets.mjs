@@ -3,7 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
-import { CHROMIUM, fail, ROOT } from './lib.mjs';
+import { ASSETS, CHROMIUM, fail, ROOT } from './lib.mjs';
 import { pageType, routeOf } from './budgets.mjs';
 
 const FIRST_LOAD = 1_000_000;
@@ -14,7 +14,7 @@ const GOOGLE = 'https://www.googletagmanager.com/gtag/js';
 const OPTED_IN_THIRD_PARTY_GZIP = 186_000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.png': 'image/png', '.avif': 'image/avif', '.webp': 'image/webp' };
 
-/** A plain server over dist/client that gzips text, so transfer sizes resemble the real thing. */
+/** A plain server over the built files that gzips text, so transfer sizes resemble the real thing. */
 function serve(clientDir) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x').pathname;
@@ -89,7 +89,7 @@ async function phoneLoad(browser, origin, route, { network = true, before = asyn
  */
 export async function checkInBrowser(pages, root = ROOT) {
   if (!fs.existsSync(CHROMIUM)) fail(`${CHROMIUM} is missing, so the browser budgets can't run.`);
-  const clientDir = path.join(root, 'dist/client');
+  const clientDir = path.join(root, ASSETS);
   const byType = new Map();
   for (const page of pages) {
     const route = routeOf(page, clientDir);

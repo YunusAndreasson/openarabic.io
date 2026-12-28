@@ -3,14 +3,14 @@
 // No skip flag exists. Anything but --dry-run is refused, so no flag can name another Worker.
 import fs from 'node:fs';
 import path from 'node:path';
-import { acquireLock, bin, fail, PRODUCTION_ALLOWED, REAL_DEPLOY_REFUSAL, REAL_DEPLOYS_ALLOWED, ROOT, sha256, ShipFailure, walk, WORKER } from './ship/lib.mjs';
+import { acquireLock, ASSETS, bin, fail, PRODUCTION_ALLOWED, REAL_DEPLOY_REFUSAL, REAL_DEPLOYS_ALLOWED, ROOT, sha256, ShipFailure, SOURCE_CONFIG, walk, WORKER } from './ship/lib.mjs';
 import { checkBuiltConfig, checkIndexable, checkNoindex, checkSourceConfig } from './ship/guard.mjs';
 import { colourBan, driftCheck, lintGate } from './ship/design-check.mjs';
 import { checkBudgets } from './ship/budgets.mjs';
 import { checkInBrowser } from './ship/browser-budgets.mjs';
 import { checkClaims } from './ship/claims.mjs';
 import { checkDevBoots } from './ship/dev-boot.mjs';
-import { hashBuild, previewTarget, readPublished, rollbackTo, upload, uploadCommand, writePreviewUrl, writePublished } from './ship/deploy.mjs';
+import { hashBuild, previewTarget, readPublished, rehearse, rollbackTo, upload, uploadCommand, writePreviewUrl, writePublished } from './ship/deploy.mjs';
 import { smoke } from './ship/smoke.mjs';
 import { prepareImages } from './ship/images.mjs';
 import { checkBuiltPages, localWorker, requireParity, runParity } from './ship/parity.mjs';
@@ -55,16 +55,15 @@ async function snapshotSteps(published) {
 }
 
 function build(snapshotFile) {
-  // A stale build or redirect must never be what the guard reads.
-  fs.rmSync(path.join(ROOT, 'dist'), { recursive: true, force: true });
-  fs.rmSync(path.join(ROOT, '.wrangler/deploy'), { recursive: true, force: true });
+  // A stale build must never be what the guard reads or cf uploads.
+  for (const dir of ['dist', '.cloudflare/output']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true });
   const result = bin('astro', ['build'], { env: { OPENARABIC_SNAPSHOT: snapshotFile, OPENARABIC_PRODUCTION: production ? '1' : '0' } });
   if (result.status !== 0) fail(`astro build failed:\n${result.stdout}\n${result.stderr}`);
 }
 
 /** One of each kind of file besides the page: plan task 1.3 wants the header on every route type. */
 function otherRoutes() {
-  const client = path.join(ROOT, 'dist/client');
+  const client = path.join(ROOT, ASSETS);
   const routes = walk(client).map((file) => `/${path.relative(client, file)}`);
   return [routes.find((route) => route.startsWith('/_astro/')), routes.find((route) => route.startsWith('/licenses/'))].filter(Boolean);
 }
@@ -85,7 +84,7 @@ async function rollBackAfterFailure(published, url, why) {
     const edge = await smoke(url, { expectedSha: published.indexSha256 ?? null, production: published.production === true });
     lines.push(edge.ok ? 'The edge serves that version again.' : `The edge did not confirm it: ${edge.problems.join('; ')}.`);
   } else {
-    lines.push('Not checked at the edge: wrangler gave no preview URL.');
+    lines.push('Not checked at the edge: cf gave no URL.');
   }
   fail(lines.join('\n'));
 }
@@ -99,8 +98,8 @@ async function main() {
   console.log(`pnpm ship${production ? ' --production' : ''}${dryRun ? ' --dry-run: everything except the upload' : ''}\n`);
   acquireLock(`pnpm ship${production ? ' --production' : ''}${dryRun ? ' --dry-run' : ''}`);
 
-  checkSourceConfig(ROOT, production);
-  report('guard', 'PASS', `wrangler.jsonc names ${WORKER}, with ${production ? 'at most the one live route' : 'no route and no live domain'}`);
+  await checkSourceConfig(ROOT, production);
+  report('guard', 'PASS', `${SOURCE_CONFIG} names ${WORKER}, with ${production ? 'at most the one live domain' : 'no route and no domain'}`);
   const published = readPublished();
 
   const summary = lintGate();
@@ -114,10 +113,10 @@ async function main() {
   report('images', 'PASS', `${images.images} article images in the build, ${images.fetched} newly copied${images.missing.length > 0 ? `. Stored but not downloadable, so their articles show no image: ${images.missing.join(', ')}` : ''}`);
 
   build(content.file);
-  report('build', 'PASS', 'astro build, from a clean dist');
+  report('build', 'PASS', 'astro build, from a clean folder');
 
   const built = checkBuiltConfig(ROOT, production);
-  report('guard, built', 'PASS', `${built.file} names ${built.name}, with ${production ? 'at most the one live route' : 'no route and no live domain'}; wrangler's redirect points at it`);
+  report('guard, built', 'PASS', `${built.file} names ${built.name}, with ${production ? 'at most the one live domain' : 'no route and no domain'}; it is the only Worker in the build`);
 
   const budgets = checkBudgets();
   if (production) checkIndexable(budgets.pages);
@@ -148,29 +147,31 @@ async function main() {
   report('dev runtime', 'PASS', `astro dev answered 200 on / in ${(dev.ms / 1000).toFixed(1)} s, on free port ${dev.port}, from a throwaway copy`);
 
   // Last look at what would really be uploaded, in case anything changed it since the first.
-  checkSourceConfig(ROOT, production);
+  await checkSourceConfig(ROOT, production);
   const command = uploadCommand(checkBuiltConfig(ROOT, production));
+  rehearse(command);
+  report('rehearsal', 'PASS', `cf ${command.join(' ')} --dry-run, with no login and no network, names ${WORKER}`);
   if (dryRun) {
-    report('deploy', 'WOULD RUN', `wrangler ${command.join(' ')}. Not run: no upload`);
+    report('deploy', 'WOULD RUN', `cf ${command.join(' ')}. Not run: no upload`);
     report('smoke', 'WOULD RUN', 'Needs the preview URL an upload returns. Not run');
     report('record', 'WOULD RUN', '.ship/published is untouched');
-    console.log(`\nDRY RUN COMPLETE. Worker: ${WORKER}. Routes: ${JSON.parse(fs.readFileSync(path.join(ROOT, built.file), 'utf8')).routes?.map((route) => route.pattern).join(', ') || 'none'}.${production ? ' Production: noindex off.' : ''} Nothing was uploaded.`);
+    console.log(`\nDRY RUN COMPLETE. Worker: ${WORKER}. Domains: ${built.domains.join(', ') || 'none'}.${production ? ' Production: noindex off.' : ''} Nothing was uploaded.`);
     return;
   }
   if (!REAL_DEPLOYS_ALLOWED) fail(REAL_DEPLOY_REFUSAL);
 
   const buildHash = hashBuild();
-  const indexSha256 = sha256(fs.readFileSync(path.join(ROOT, 'dist/client/index.html')));
+  const indexSha256 = sha256(fs.readFileSync(path.join(ROOT, ASSETS, 'index.html')));
 
   uploadBegan = true;
   const deployed = upload(command);
   if (deployed.failed) fail(`${deployed.failed}. .ship/published is unchanged, so the next run retries.`);
-  // Wrangler named something else: nothing here may touch that Worker, a rollback least of all.
-  if (deployed.name !== WORKER) fail(`STOP AND TELL THE OWNER. Wrangler reports it deployed "${deployed.name}", not ${WORKER}. No rollback was tried. .ship/published is unchanged.`);
+  // cf named something else: nothing here may touch that Worker, a rollback least of all.
+  if (deployed.name !== WORKER) fail(`STOP AND TELL THE OWNER. cf reports it deployed "${deployed.name}", not ${WORKER}. No rollback was tried. .ship/published is unchanged.`);
   report('deploy', 'PASS', `${WORKER} version ${deployed.version}`);
 
   const url = previewTarget(deployed.targets, production);
-  if (!url) await rollBackAfterFailure(published, null, `wrangler reported targets ${JSON.stringify(deployed.targets)}, not one place this ship can check`);
+  if (!url) await rollBackAfterFailure(published, null, `cf reported targets ${JSON.stringify(deployed.targets)}, not one place this ship can check`);
   writePreviewUrl(url);
 
   const routes = otherRoutes();

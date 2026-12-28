@@ -1,11 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'parse5';
-import { fail, rel, ROOT, walk } from './lib.mjs';
+import { ASSETS, BUILT_CONFIG, fail, rel, ROOT, walk, WORKER_DIR } from './lib.mjs';
 import { routeOf } from './budgets.mjs';
 
 const TEXT_FILE = /\.(html|css|js|mjs|json|xml|txt|svg|webmanifest|map)$/;
-const NOT_SERVED = new Set(['wrangler.json', '.assetsignore']);
 // Only the book's page may say this: PRODUCT.md `Banned`, DESIGN.md `Content surfaces`.
 const EXEMPT = { 'side by side': /^\/books\/al-fawaid(\.|$)/ };
 // 265 stored grammar notes say two Arabic nouns sit "side by side". That is grammar, not the claim about the reader's layout, and stored text stays as stored. So this one phrase is judged on our own copy only.
@@ -184,9 +183,9 @@ export function checkClaims(root = ROOT) {
   lists.templates = [...lists.draft].filter((value) => value.includes('{}')).map((value) => new RegExp(`^${squash(value).split('{}').map(RegExp.escape).join('.*')}$`, 'su'));
   const traced = new Map();
   const phrasePatterns = phrases.map((phrase) => [phrase, phraseRegex(phrase)]);
-  const dist = path.join(root, 'dist');
-  const clientDir = path.join(dist, 'client');
-  const files = walk(dist).filter((file) => TEXT_FILE.test(file) && !NOT_SERVED.has(path.basename(file)));
+  const clientDir = path.join(root, ASSETS);
+  // The Worker's code too: it writes text into the search and download pages.
+  const files = walk(path.join(root, WORKER_DIR)).filter((file) => TEXT_FILE.test(file) && file !== path.join(root, BUILT_CONFIG));
 
   const hits = [];
   const untraced = [];

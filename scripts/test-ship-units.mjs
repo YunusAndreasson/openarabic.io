@@ -6,11 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { ShipFailure, ROOT, LIVE_WORKER, walk } from './ship/lib.mjs';
+import { ASSETS, BUILT_CONFIG, LIVE_WORKER, OUTPUT, ROOT, ShipFailure, SOURCE_CONFIG, walk } from './ship/lib.mjs';
 import { checkBuiltConfig, checkIndexable, checkNoindex, checkSourceConfig } from './ship/guard.mjs';
 import { checkBudgets } from './ship/budgets.mjs';
 import { checkClaims } from './ship/claims.mjs';
-import { previewTarget, readPublished, uploadCommand } from './ship/deploy.mjs';
+import { previewTarget, readPublished, rollbackCommandText, uploadCommand } from './ship/deploy.mjs';
 import { look, smoke } from './ship/smoke.mjs';
 import { canonical, fetchSnapshot, hashOf, readAnonKey, TABLES } from './ship/fetch.mjs';
 import { compareSnapshots, MAX_TOUCHED_SENTENCES, writeReport } from './ship/compare.mjs';
@@ -27,18 +27,18 @@ const check = (name, ok, detail = '') => {
   if (ok) passed += 1;
   else failures.push(`${name}${detail ? `: ${detail}` : ''}`);
 };
-const refuses = (name, fn, pattern) => {
+const refuses = async (name, fn, pattern) => {
   try {
-    fn();
+    await fn();
     check(name, false, 'nothing stopped it');
   } catch (error) {
     if (!(error instanceof ShipFailure)) check(name, false, error.stack);
     else check(name, pattern.test(error.message), error.message.slice(0, 200));
   }
 };
-const allows = (name, fn) => {
+const allows = async (name, fn) => {
   try {
-    fn();
+    await fn();
     check(name, true);
   } catch (error) {
     check(name, false, error.message.slice(0, 300));
@@ -57,116 +57,141 @@ const page = (body = '', head = '') => `<!doctype html><html lang="en"><head>${H
 function project(files = {}) {
   const root = path.join(TEMP, String((serial += 1)));
   for (const name of ['PRODUCT.md', 'DESIGN.md', 'docs/draft-copy.txt']) put(root, name, fs.readFileSync(path.join(ROOT, name), 'utf8'));
-  put(root, 'dist/client/index.html', page());
+  put(root, `${ASSETS}/index.html`, page());
   for (const [file, text] of Object.entries(files)) put(root, file, text);
   return root;
 }
 
-// ---- The Worker's name and routes
-const BASE = { name: 'openarabic-site', workers_dev: true };
-const LIVE = [{ pattern: 'openarabic.io', custom_domain: true }];
-const source = (config) => project({ 'wrangler.jsonc': `// openarabic.io is named in this comment, on purpose.\n${JSON.stringify(config)}` });
-allows('The clean config passes, its comment naming the live domain', () => checkSourceConfig(source(BASE)));
-refuses('The live Worker name', () => checkSourceConfig(source({ ...BASE, name: LIVE_WORKER })), /names the Worker "openarabic-web"/);
-refuses('Any other name', () => checkSourceConfig(source({ ...BASE, name: 'other' })), /names the Worker "other"/);
-refuses('wrangler.jsonc missing', () => checkSourceConfig(project()), /wrangler\.jsonc is missing/);
-refuses('Broken JSON', () => checkSourceConfig(project({ 'wrangler.jsonc': '{ "name": ' })), /doesn't parse/);
-refuses('workers_dev off on a preview', () => checkSourceConfig(source({ ...BASE, workers_dev: false })), /workers_dev false/);
-refuses('workers_dev off with no live domain, under --production', () => checkSourceConfig(source({ ...BASE, workers_dev: false }), true), /workers_dev false/);
-allows('workers_dev off with the live domain, under --production', () => checkSourceConfig(source({ ...BASE, workers_dev: false, routes: LIVE }), true));
-refuses('An environment that could carry another name', () => checkSourceConfig(source({ ...BASE, env: { prod: { name: LIVE_WORKER } } })), /defines environments/);
-refuses('A service binding to the live Worker', () => checkSourceConfig(source({ ...BASE, services: [{ binding: 'OLD', service: LIVE_WORKER }] })), /refers to the live Worker/);
-refuses('The live domain as a value', () => checkSourceConfig(source({ ...BASE, vars: { SITE: 'https://openarabic.io' } })), /mentions openarabic\.io/);
-refuses('A route, on a preview', () => checkSourceConfig(source({ ...BASE, routes: ['example.com/*'] })), /holds a route/);
-refuses('The live route, without --production', () => checkSourceConfig(source({ ...BASE, routes: LIVE })), /holds a route/);
-allows('The live route, with --production', () => checkSourceConfig(source({ ...BASE, routes: LIVE }), true));
-refuses('Any other route, even with --production', () => checkSourceConfig(source({ ...BASE, routes: [{ pattern: 'example.com', custom_domain: true }] }), true), /holds a route/);
-refuses('The live route beside another, with --production', () => checkSourceConfig(source({ ...BASE, routes: [...LIVE, { pattern: 'example.com', custom_domain: true }] }), true), /holds a route/);
-refuses('The old Worker name, with --production', () => checkSourceConfig(source({ ...BASE, name: LIVE_WORKER, routes: LIVE }), true), /names the Worker "openarabic-web"/);
+// ---- The Worker's name, domain and routes
+const BASE = { name: 'openarabic-site', workersDev: true };
+const LIVE = ['openarabic.io'];
+const sourceText = (text) => project({ [SOURCE_CONFIG]: text });
+const source = (worker) => sourceText(`// openarabic.io is named in this comment, on purpose.\nexport default ${JSON.stringify({ worker })};\n`);
+await allows('The real config passes, with --production', () => checkSourceConfig(ROOT, true));
+await allows('The clean config passes, its comment naming the live domain', () => checkSourceConfig(source(BASE)));
+await refuses('The live Worker name', () => checkSourceConfig(source({ ...BASE, name: LIVE_WORKER })), /names the Worker "openarabic-web"/);
+await refuses('Any other name', () => checkSourceConfig(source({ ...BASE, name: 'other' })), /names the Worker "other"/);
+await refuses('No name', () => checkSourceConfig(source({ workersDev: true })), /names the Worker "undefined"/);
+await refuses('cloudflare.config.ts missing', () => checkSourceConfig(project()), /cloudflare\.config\.ts is missing/);
+await refuses('A config that does not load', () => checkSourceConfig(sourceText('export default { worker: ')), /doesn't load/);
+await refuses('A config with no Worker in it', () => checkSourceConfig(sourceText('export default {};')), /one plain object/);
+await refuses('A function, which could carry another name per mode', () => checkSourceConfig(sourceText(`export default () => (${JSON.stringify({ worker: BASE })});`)), /never a function/);
+await refuses('A function for the Worker alone', () => checkSourceConfig(sourceText(`export default { worker: () => (${JSON.stringify(BASE)}) };`)), /never a function/);
+await refuses('A promise', () => checkSourceConfig(sourceText(`export default Promise.resolve(${JSON.stringify({ worker: BASE })});`)), /never a function or a promise/);
+const changed = source(BASE);
+await checkSourceConfig(changed);
+put(changed, SOURCE_CONFIG, `export default ${JSON.stringify({ worker: { ...BASE, name: 'other' } })};`);
+await refuses('A config changed after the first look', () => checkSourceConfig(changed), /names the Worker "other"/);
+await refuses('workersDev off on a preview', () => checkSourceConfig(source({ ...BASE, workersDev: false })), /workersDev false/);
+await refuses('workersDev off with no live domain, under --production', () => checkSourceConfig(source({ ...BASE, workersDev: false }), true), /workersDev false/);
+await refuses('workersDev left out, with the live domain', () => checkSourceConfig(source({ name: BASE.name, domains: LIVE }), true), /workersDev undefined/);
+await allows('workersDev off with the live domain, under --production', () => checkSourceConfig(source({ ...BASE, workersDev: false, domains: LIVE }), true));
+await refuses('A service binding to the live Worker', () => checkSourceConfig(source({ ...BASE, env: { OLD: { type: 'worker', workerName: LIVE_WORKER } } })), /refers to the live Worker/);
+await refuses('The live domain as a value', () => checkSourceConfig(source({ ...BASE, env: { SITE: { type: 'plain-text', value: 'https://openarabic.io' } } })), /mentions openarabic\.io/);
+await refuses('The live domain as a value, with --production', () => checkSourceConfig(source({ ...BASE, domains: LIVE, env: { SITE: 'https://openarabic.io' } }), true), /mentions openarabic\.io at env\.SITE/);
+await refuses('A route, on a preview', () => checkSourceConfig(source({ ...BASE, triggers: [{ type: 'fetch', pattern: 'example.com/*' }] })), /holds a route/);
+await refuses('A route beside the live domain, with --production', () => checkSourceConfig(source({ ...BASE, domains: LIVE, triggers: [{ type: 'fetch', pattern: 'example.com/*' }] }), true), /holds a route/);
+await allows('A schedule', () => checkSourceConfig(source({ ...BASE, triggers: [{ type: 'scheduled', schedule: '0 3 * * *' }] })));
+await refuses('The live domain, without --production', () => checkSourceConfig(source({ ...BASE, domains: LIVE })), /holds a domain/);
+await allows('The live domain, with --production', () => checkSourceConfig(source({ ...BASE, domains: LIVE }), true));
+await refuses('Any other domain, even with --production', () => checkSourceConfig(source({ ...BASE, domains: ['example.com'] }), true), /holds a domain/);
+await refuses('The live domain beside another, with --production', () => checkSourceConfig(source({ ...BASE, domains: [...LIVE, 'example.com'] }), true), /holds a domain/);
+await refuses('The live domain with settings of its own, with --production', () => checkSourceConfig(source({ ...BASE, domains: [{ hostname: 'openarabic.io', production: true, previews: true }] }), true), /holds a domain/);
+await refuses('The old Worker name, with --production', () => checkSourceConfig(source({ ...BASE, name: LIVE_WORKER, domains: LIVE }), true), /names the Worker "openarabic-web"/);
 
-const built = (config, redirect = '../../dist/server/wrangler.json') => project({ 'dist/server/wrangler.json': JSON.stringify(config), '.wrangler/deploy/config.json': JSON.stringify({ configPath: redirect }) });
-allows('A clean built config passes', () => checkBuiltConfig(built(BASE)));
-refuses('A wrong name only in the built config', () => checkBuiltConfig(built({ ...BASE, name: LIVE_WORKER })), /Built config dist\/server\/wrangler\.json names the Worker "openarabic-web"/);
-refuses('A route only in the built config', () => checkBuiltConfig(built({ ...BASE, routes: ['x.example/*'] })), /Built config .* holds a route/);
-refuses('The live domain only in the built config', () => checkBuiltConfig(built({ ...BASE, vars: { S: 'openarabic.io' } })), /mentions openarabic\.io/);
-refuses("wrangler's redirect pointing at an unchecked config", () => checkBuiltConfig(built(BASE, '../../elsewhere.json')), /not a config this guard checked/);
-refuses('No built config at all', () => checkBuiltConfig(project()), /No generated wrangler\.json/);
-refuses('Upload refuses another name at the last step', () => uploadCommand({ file: 'x', name: LIVE_WORKER }), /Only "openarabic-site" may ship/);
-check('The upload command takes no --name', !uploadCommand({ file: 'dist/server/wrangler.json', name: 'openarabic-site' }).includes('--name'));
+const CONTEXT = { isPreview: false, mode: 'production' };
+const built = (worker, files = {}, buildContext = CONTEXT) => project({ [`${OUTPUT}/config.json`]: JSON.stringify({ buildContext }), [BUILT_CONFIG]: JSON.stringify(worker), ...files });
+await allows('A clean built config passes', () => checkBuiltConfig(built(BASE)));
+await refuses('A wrong name only in the built config', () => checkBuiltConfig(built({ ...BASE, name: LIVE_WORKER })), /Built config .*worker\.config\.json names the Worker "openarabic-web"/);
+await refuses('A route only in the built config', () => checkBuiltConfig(built({ ...BASE, triggers: [{ type: 'fetch', pattern: 'x.example/*' }] })), /Built config .* holds a route/);
+await refuses('A domain only in the built config', () => checkBuiltConfig(built({ ...BASE, domains: ['x.example'] })), /Built config .* holds a domain/);
+await refuses('The live domain only in the built config', () => checkBuiltConfig(built({ ...BASE, env: { S: 'openarabic.io' } })), /mentions openarabic\.io/);
+await refuses('A second Worker in the build', () => checkBuiltConfig(built(BASE, { [`${OUTPUT}/workers/other/worker.config.json`]: JSON.stringify(BASE) })), /also holds other/);
+await refuses('Something to deploy beside the Worker', () => checkBuiltConfig(built(BASE, { [`${OUTPUT}/containers/x/container.config.json`]: '{}' })), /also holds containers/);
+await refuses('A second build output version', () => checkBuiltConfig(built(BASE, { '.cloudflare/output/v2/config.json': '{}' })), /also holds v2/);
+await refuses('A build made for a preview', () => checkBuiltConfig(built(BASE, {}, { isPreview: true, mode: 'production' })), /not a production build/);
+await refuses('A build made in another mode', () => checkBuiltConfig(built(BASE, {}, { isPreview: false, mode: 'staging' })), /not a production build/);
+await refuses('A built config that is not JSON', () => checkBuiltConfig(built(BASE, { [BUILT_CONFIG]: '{ "name": ' })), /isn't a JSON object/);
+await refuses('No built config at all', () => checkBuiltConfig(project()), /is missing\. The build must produce one/);
+await refuses('Upload refuses another name at the last step', () => uploadCommand({ file: 'x', name: LIVE_WORKER }), /Only "openarabic-site" may ship/);
+// Anything more could build again, name a Worker or push past cf's own refusals: --force, --worker, --mode.
+check('The upload command sends the checked files and holds no other option', uploadCommand({ file: BUILT_CONFIG, name: 'openarabic-site' }).join(' ') === 'deploy --prebuilt');
 
 // ---- Noindex, both ways
 const META = '<meta name="robots" content="noindex, nofollow" />';
 const HEADERS = '/*\n  X-Robots-Tag: noindex\n';
-const pages = (root) => [path.join(root, 'dist/client/index.html')];
-const preview = (headers, head) => project({ 'dist/client/_headers': headers, 'dist/client/index.html': page('', head) });
+const pages = (root) => [path.join(root, ASSETS, 'index.html')];
+const preview = (headers, head) => project({ [`${ASSETS}/_headers`]: headers, [`${ASSETS}/index.html`]: page('', head) });
 const previewOk = preview(HEADERS, META);
-allows('A preview with the header and the meta passes', () => checkNoindex(pages(previewOk), previewOk));
+await allows('A preview with the header and the meta passes', () => checkNoindex(pages(previewOk), previewOk));
 const noHeader = preview('# none\n', META);
-refuses('A preview with no header', () => checkNoindex(pages(noHeader), noHeader), /no "X-Robots-Tag: noindex"/);
+await refuses('A preview with no header', () => checkNoindex(pages(noHeader), noHeader), /no "X-Robots-Tag: noindex"/);
 const noMeta = preview(HEADERS, '');
-refuses('A preview with no meta', () => checkNoindex(pages(noMeta), noMeta), /no noindex meta/);
+await refuses('A preview with no meta', () => checkNoindex(pages(noMeta), noMeta), /no noindex meta/);
 const liveOk = preview('/word/*\n  Cache-Control: public\n', '');
-allows('Production with neither passes', () => checkIndexable(pages(liveOk), liveOk));
+await allows('Production with neither passes', () => checkIndexable(pages(liveOk), liveOk));
 const liveHeader = preview(HEADERS, '');
-refuses('Production with the header left on', () => checkIndexable(pages(liveHeader), liveHeader), /would take the site out of Google/);
+await refuses('Production with the header left on', () => checkIndexable(pages(liveHeader), liveHeader), /would take the site out of Google/);
 const liveMeta = preview('', META);
-refuses('Production with the meta left on one page', () => checkIndexable(pages(liveMeta), liveMeta), /has a noindex meta on a production build/);
+await refuses('Production with the meta left on one page', () => checkIndexable(pages(liveMeta), liveMeta), /has a noindex meta on a production build/);
 
 // ---- Budgets
 const big = (bytes) => Array.from({ length: bytes }, (_, index) => ((index * 2654435761) % 4294967296).toString(36)).join('').slice(0, bytes);
 const budget = (files) => checkBudgets(project(files));
-allows('A plain page passes', () => budget({ 'dist/client/privacy.html': page() }));
-refuses('A 2 KB script on a word page', () => budget({ 'dist/client/word/x-1.html': page(`<script>window.x='${big(4000)}'</script>`) }), /over its 0\.25 KB budget/);
-refuses('An external script on a 0 JS page', () => budget({ 'dist/client/word/x-1.html': page('<script src="/a.js"></script>'), 'dist/client/a.js': '1' }), /allows only the inline D7 check/);
-refuses('A third-party script', () => budget({ 'dist/client/read/x-1.html': page('<script src="https://example.com/a.js"></script>') }), /third-party resource/);
-refuses('A third-party image', () => budget({ 'dist/client/privacy.html': page('<img src="https://example.com/a.png">') }), /third-party resource/);
-refuses('Audio from another host', () => budget({ 'dist/client/privacy.html': page('<audio preload="none" src="https://example.com/a.mp3"></audio>') }), /third-party resource/);
-refuses("Audio from the app's bucket that loads at once", () => budget({ 'dist/client/privacy.html': page('<audio preload="metadata" src="https://kkmnzbeugdoajtzfjkxg.supabase.co/storage/v1/object/public/audio/a.mp3"></audio>') }), /third-party resource/);
-allows("Audio from the app's bucket, loading only on a press", () => budget({ 'dist/client/privacy.html': page('<audio preload="none" src="https://kkmnzbeugdoajtzfjkxg.supabase.co/storage/v1/object/public/audio/a.mp3"></audio>') }));
-refuses('A script over the 1 KB reader budget', () => budget({ 'dist/client/read/x-1.html': page('<script src="/r.js"></script>'), 'dist/client/r.js': big(4000) }), /over the 1\.5 KB cap|over its 1\.25 KB budget/);
-refuses('A home page over 60 KB of JS', () => budget({ 'dist/client/index.html': page(`<script>window.x='${big(120000)}'</script>`) }), /\/ \(home\) ships [\d.]+ KB of JS gzip, over its 60\.00 KB/);
-refuses('CSS over 12 KB on another page', () => budget({ 'dist/client/privacy.html': page(`<style>${big(30000)}</style>`) }), /over the 12\.00 KB budget/);
-refuses('Fonts over the first-view budget', () => budget({ 'dist/client/privacy.html': page('<style>@font-face{src:url(/f.woff2)}</style>'), 'dist/client/f.woff2': Buffer.alloc(120000) }), /over the 110\.00 KB first-view budget/);
-allows('A reader page\'s styles count as CSS, not as its text', () => budget({ 'dist/client/read/styled-1.html': page(`${big(9000)}<style>${big(12000)}</style>`) }));
-refuses('A glossary over 25 KB', () => budget({ 'dist/client/gl/1.json': big(40000) }), /glossary brotli/);
-refuses('A reader page over 12 KB of text and markup', () => budget({ 'dist/client/read/x-1.html': page(big(20000)) }), /over the 12\.00 KB reader budget/);
-refuses('A 26 MiB asset', () => budget({ 'dist/client/big.bin': Buffer.alloc(26 * 1024 * 1024) }), /over the 25 MiB limit/);
+await allows('A plain page passes', () => budget({ [`${ASSETS}/privacy.html`]: page() }));
+await refuses('A 2 KB script on a word page', () => budget({ [`${ASSETS}/word/x-1.html`]: page(`<script>window.x='${big(4000)}'</script>`) }), /over its 0\.25 KB budget/);
+await refuses('An external script on a 0 JS page', () => budget({ [`${ASSETS}/word/x-1.html`]: page('<script src="/a.js"></script>'), [`${ASSETS}/a.js`]: '1' }), /allows only the inline D7 check/);
+await refuses('A third-party script', () => budget({ [`${ASSETS}/read/x-1.html`]: page('<script src="https://example.com/a.js"></script>') }), /third-party resource/);
+await refuses('A third-party image', () => budget({ [`${ASSETS}/privacy.html`]: page('<img src="https://example.com/a.png">') }), /third-party resource/);
+await refuses('Audio from another host', () => budget({ [`${ASSETS}/privacy.html`]: page('<audio preload="none" src="https://example.com/a.mp3"></audio>') }), /third-party resource/);
+await refuses("Audio from the app's bucket that loads at once", () => budget({ [`${ASSETS}/privacy.html`]: page('<audio preload="metadata" src="https://kkmnzbeugdoajtzfjkxg.supabase.co/storage/v1/object/public/audio/a.mp3"></audio>') }), /third-party resource/);
+await allows("Audio from the app's bucket, loading only on a press", () => budget({ [`${ASSETS}/privacy.html`]: page('<audio preload="none" src="https://kkmnzbeugdoajtzfjkxg.supabase.co/storage/v1/object/public/audio/a.mp3"></audio>') }));
+await refuses('A script over the 1 KB reader budget', () => budget({ [`${ASSETS}/read/x-1.html`]: page('<script src="/r.js"></script>'), [`${ASSETS}/r.js`]: big(4000) }), /over the 1\.5 KB cap|over its 1\.25 KB budget/);
+await refuses('A home page over 60 KB of JS', () => budget({ [`${ASSETS}/index.html`]: page(`<script>window.x='${big(120000)}'</script>`) }), /\/ \(home\) ships [\d.]+ KB of JS gzip, over its 60\.00 KB/);
+await refuses('CSS over 12 KB on another page', () => budget({ [`${ASSETS}/privacy.html`]: page(`<style>${big(30000)}</style>`) }), /over the 12\.00 KB budget/);
+await refuses('Fonts over the first-view budget', () => budget({ [`${ASSETS}/privacy.html`]: page('<style>@font-face{src:url(/f.woff2)}</style>'), [`${ASSETS}/f.woff2`]: Buffer.alloc(120000) }), /over the 110\.00 KB first-view budget/);
+await allows('A reader page\'s styles count as CSS, not as its text', () => budget({ [`${ASSETS}/read/styled-1.html`]: page(`${big(9000)}<style>${big(12000)}</style>`) }));
+await refuses('A glossary over 25 KB', () => budget({ [`${ASSETS}/gl/1.json`]: big(40000) }), /glossary brotli/);
+await refuses('A reader page over 12 KB of text and markup', () => budget({ [`${ASSETS}/read/x-1.html`]: page(big(20000)) }), /over the 12\.00 KB reader budget/);
+await refuses('A 26 MiB asset', () => budget({ [`${ASSETS}/big.bin`]: Buffer.alloc(26 * 1024 * 1024) }), /over the 25 MiB limit/);
 
 // ---- Claims
-const claims = (body, head = '', extra = {}) => checkClaims(project({ 'dist/client/index.html': page(body, head), ...extra }));
-allows('Ledger sentences pass', () => claims('<p>Free. No ads. No subscription.</p><p lang="ar" dir="rtl">وَإِذَا</p>'));
-allows('Stored text needs no tracing', () => claims('<p data-stored>Any stored sentence.</p>'));
-refuses('A sentence that traces to nothing', () => claims('<p>Our app changes lives.</p>'), /traces to nothing[\s\S]*"Our app changes lives\."/);
-refuses('A ledger sentence with an added tail', () => claims('<p>Free. No ads. No subscription. Today only.</p>'), /traces to nothing[\s\S]*"Today only\."/);
-refuses('English inside an Arabic run', () => claims('<div lang="ar"><p lang="en">Our app changes lives.</p></div>'), /traces to nothing/);
-refuses('A draft word does not clear part of a longer word', () => claims('<p>Contactless</p>'), /traces to nothing[\s\S]*"Contactless"/);
-refuses('An untraced aria-label', () => claims('<main aria-label="Made up label"></main>'), /traces to nothing[\s\S]*"Made up label"/);
-refuses('"native audio"', () => claims('<p>Hear native audio.</p>'), /Banned phrases[\s\S]*"native audio"/);
-refuses('"native audio" in an alt', () => claims('<img src="data:," alt="native audio">'), /Banned phrases/);
-refuses('"Native Audio" split across a tag', () => claims('<p>Native <b>Audio</b></p>'), /Banned phrases/);
-refuses('A banned phrase in the description', () => claims('', '<meta name="description" content="With native audio">'), /Banned phrases/);
-refuses('A banned phrase in stored text', () => claims('<p data-stored>Hear native audio.</p>'), /Banned phrases/);
-refuses('A banned phrase in a stored description', () => claims('', '<meta name="description" data-stored content="With native audio">'), /Banned phrases/);
-refuses('A banned phrase listed as draft stays banned', () => claims('<p>Hear native audio.</p>', '', { 'docs/draft-copy.txt': 'Hear native audio.\n' }), /Banned phrases/);
-refuses('"i+1" in copy', () => claims('<p>Input at i+1.</p>'), /Banned phrases[\s\S]*"i\+1"/);
-refuses('A banned phrase in a text file', () => claims('', '', { 'dist/client/note.txt': 'free forever\n' }), /"free forever"/);
-refuses('"side by side" in our own copy', () => claims('<p>side by side</p>'), /Banned phrases[\s\S]*"side by side"/);
-allows('"side by side" in a stored grammar note', () => claims('<p data-stored>Two nouns side by side.</p>'));
-allows('"side by side" on the book page', () => checkClaims(project({ 'dist/client/books/al-fawaid.html': page('<p>The Arabic and English sit side by side, and the English keeps to the Arabic word order, so you can follow the original phrase by phrase. The PDF is free to share.</p>') })));
-allows('A template around stored text', () => claims('<p>Texts by Someone | OpenArabic</p>'));
-refuses('A template must match the whole string', () => claims('<p>Texts by Someone | OpenArabic, the best app</p>'), /traces to nothing/);
+const claims = (body, head = '', extra = {}) => checkClaims(project({ [`${ASSETS}/index.html`]: page(body, head), ...extra }));
+await allows('Ledger sentences pass', () => claims('<p>Free. No ads. No subscription.</p><p lang="ar" dir="rtl">وَإِذَا</p>'));
+await allows('Stored text needs no tracing', () => claims('<p data-stored>Any stored sentence.</p>'));
+await refuses('A sentence that traces to nothing', () => claims('<p>Our app changes lives.</p>'), /traces to nothing[\s\S]*"Our app changes lives\."/);
+await refuses('A ledger sentence with an added tail', () => claims('<p>Free. No ads. No subscription. Today only.</p>'), /traces to nothing[\s\S]*"Today only\."/);
+await refuses('English inside an Arabic run', () => claims('<div lang="ar"><p lang="en">Our app changes lives.</p></div>'), /traces to nothing/);
+await refuses('A draft word does not clear part of a longer word', () => claims('<p>Contactless</p>'), /traces to nothing[\s\S]*"Contactless"/);
+await refuses('An untraced aria-label', () => claims('<main aria-label="Made up label"></main>'), /traces to nothing[\s\S]*"Made up label"/);
+await refuses('"native audio"', () => claims('<p>Hear native audio.</p>'), /Banned phrases[\s\S]*"native audio"/);
+await refuses('"native audio" in an alt', () => claims('<img src="data:," alt="native audio">'), /Banned phrases/);
+await refuses('"Native Audio" split across a tag', () => claims('<p>Native <b>Audio</b></p>'), /Banned phrases/);
+await refuses('A banned phrase in the description', () => claims('', '<meta name="description" content="With native audio">'), /Banned phrases/);
+await refuses('A banned phrase in stored text', () => claims('<p data-stored>Hear native audio.</p>'), /Banned phrases/);
+await refuses('A banned phrase in a stored description', () => claims('', '<meta name="description" data-stored content="With native audio">'), /Banned phrases/);
+await refuses('A banned phrase listed as draft stays banned', () => claims('<p>Hear native audio.</p>', '', { 'docs/draft-copy.txt': 'Hear native audio.\n' }), /Banned phrases/);
+await refuses('"i+1" in copy', () => claims('<p>Input at i+1.</p>'), /Banned phrases[\s\S]*"i\+1"/);
+await refuses('A banned phrase in a text file', () => claims('', '', { [`${ASSETS}/note.txt`]: 'free forever\n' }), /"free forever"/);
+await refuses('"side by side" in our own copy', () => claims('<p>side by side</p>'), /Banned phrases[\s\S]*"side by side"/);
+await allows('"side by side" in a stored grammar note', () => claims('<p data-stored>Two nouns side by side.</p>'));
+await allows('"side by side" on the book page', () => checkClaims(project({ [`${ASSETS}/books/al-fawaid.html`]: page('<p>The Arabic and English sit side by side, and the English keeps to the Arabic word order, so you can follow the original phrase by phrase. The PDF is free to share.</p>') })));
+await allows('A template around stored text', () => claims('<p>Texts by Someone | OpenArabic</p>'));
+await refuses('A template must match the whole string', () => claims('<p>Texts by Someone | OpenArabic, the best app</p>'), /traces to nothing/);
 
 // ---- Deploy records and targets
 const PREVIEW = 'https://openarabic-site.acc.workers.dev';
 check('One preview URL is the target', previewTarget([PREVIEW]) === PREVIEW);
 check('A preview refuses any other target', previewTarget([PREVIEW, 'openarabic.io (custom domain)']) === null);
-check("Production checks the live domain, by wrangler's label", previewTarget([PREVIEW, 'openarabic.io (custom domain)'], true) === 'https://openarabic.io');
+check("Production checks the live domain, by cf's label", previewTarget([PREVIEW, 'openarabic.io (custom domain)'], true) === 'https://openarabic.io');
 check('Production with workers.dev off still has somewhere to check', previewTarget(['openarabic.io (custom domain)'], true) === 'https://openarabic.io');
 check('Production before the domain is attached checks workers.dev', previewTarget([PREVIEW], true) === PREVIEW);
 check('Production refuses another domain', previewTarget([PREVIEW, 'example.com (custom domain)'], true) === null);
 check('Two workers.dev URLs are refused', previewTarget([PREVIEW, 'https://openarabic-site.other.workers.dev']) === null);
 check('Another Worker on workers.dev is refused', previewTarget(['https://openarabic-web.acc.workers.dev'], true) === null);
-allows('The committed .ship/published names openarabic-site and real version ids', () => readPublished());
+await allows('The committed .ship/published names openarabic-site and real version ids', () => readPublished());
+const undo = rollbackCommandText({ workerVersion: '11111111-2222-4333-8444-555555555555' }, 'pnpm ship:rollback to abc');
+check('A rollback names openarabic-site and one version at 100%, and nothing else', undo === `cf workers deployments create --worker openarabic-site --body '{"strategy":"percentage","versions":[{"version_id":"11111111-2222-4333-8444-555555555555","percentage":100}],"annotations":{"workers/message":"pnpm ship:rollback to abc"}}'`, undo);
 
 // ---- Smoke
 const answer = (status, headers, body = '') => async () => new Response(body, { status, headers });
@@ -281,7 +306,7 @@ for (const [name, mode, pattern] of [
   check(`Fetch fails: ${name}`, failed instanceof ShipFailure && pattern.test(failed.message), failed?.message?.slice(0, 160));
 }
 process.env.OPENARABIC_ANON_KEY = `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ role: 'service_role', ref: 'kkmnzbeugdoajtzfjkxg' })).toString('base64url')}.NOTREAL`;
-refuses('A service key is refused, without saying what it was', () => readAnonKey(), /its role is "service_role"/);
+await refuses('A service key is refused, without saying what it was', () => readAnonKey(), /its role is "service_role"/);
 
 // ---- Rules URLs and the reader depend on
 check('A word slug keeps its shape', wordSlug({ id: 14553, meaning: 'Anas' }) === 'anas-14553');

@@ -32,8 +32,8 @@ jobs:
           [ -x /usr/bin/chromium ] || sudo ln -s "$(command -v chromium-browser || command -v google-chrome)" /usr/bin/chromium
           /usr/bin/chromium --version
       # The unit checks, then a whole `pnpm ship --production` on fixture data:
-      # wrangler is a spy and every network host is faked, so nothing deploys
-      # and no secret is needed.
+      # cf is a spy and every network host is faked, so nothing deploys and no
+      # secret is needed. The real cf runs last, against a stand-in on localhost.
       - run: pnpm ship:test
         env:
-          WRANGLER_SEND_METRICS: 'false'
+          CF_SEND_TELEMETRY: 'false'

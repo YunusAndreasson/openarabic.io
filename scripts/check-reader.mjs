@@ -9,12 +9,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, firefox } from 'playwright-core';
-import { CHROMIUM } from './ship/lib.mjs';
+import { ASSETS, CHROMIUM } from './ship/lib.mjs';
 
 const ORIGIN = process.argv[2] ?? 'http://127.0.0.1:4400';
 const WHICH = process.argv[3] ?? 'chromium';
 const SHOTS = process.argv[4];
-const ARTICLE = '/read/' + (process.env.ARTICLE ?? fs.readdirSync('dist/client/read').find((name) => name.endsWith('-377.html')).replace('.html', ''));
+const ARTICLE = '/read/' + (process.env.ARTICLE ?? fs.readdirSync(`${ASSETS}/read`).find((name) => name.endsWith('-377.html')).replace('.html', ''));
 
 async function playwrightDriver(name) {
   const browser = name === 'firefox' ? await firefox.launch() : await chromium.launch({ executablePath: CHROMIUM, headless: true });

@@ -1,117 +1,102 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse, printParseErrorCode } from 'jsonc-parser';
-import { fail, LIVE_DOMAIN, LIVE_WORKER, rel, ROOT, walk, WORKER } from './lib.mjs';
+import { pathToFileURL } from 'node:url';
+import { ASSETS, BUILT_CONFIG, fail, LIVE_DOMAIN, LIVE_WORKER, OUTPUT, rel, ROOT, sha256, SOURCE_CONFIG, WORKER } from './lib.mjs';
 import { NOINDEX_META } from './smoke.mjs';
 
-const ROUTE_KEYS = new Set(['route', 'routes', 'custom_domain', 'custom_domains', 'zone_id', 'zone_name']);
+// The one domain that may ever be attached, and only under --production. docs/site-plan.md Phase 6.
+const LIVE_DOMAINS = JSON.stringify([LIVE_DOMAIN]);
 
-function* entries(value, trail = []) {
-  if (value === null || typeof value !== 'object') return;
-  for (const [key, child] of Object.entries(value)) {
-    const here = [...trail, key];
-    yield [here, key, child];
-    yield* entries(child, here);
-  }
+const isPlain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value) && typeof value.then !== 'function';
+
+function* strings(value, trail = []) {
+  if (typeof value === 'string') yield [trail, value];
+  else if (value !== null && typeof value === 'object') for (const [key, child] of Object.entries(value)) yield* strings(child, [...trail, key]);
 }
 
-const isEmpty = (value) =>
-  value === null || value === undefined || value === false || (Array.isArray(value) ? value.length === 0 : false);
-
-/** Shared by the source file and the generated file, so neither can hold what the other can't. */
-// The one route that may ever be added, and only under --production, after the owner has moved the domain. docs/site-plan.md Phase 6.
-const LIVE_ROUTE = JSON.stringify([{ pattern: LIVE_DOMAIN, custom_domain: true }]);
-
-function checkConfig(config, label, production = false) {
-  if (config.name !== WORKER) {
-    fail(`${label} names the Worker "${config.name}". Only "${WORKER}" may ship.`);
+/** Shared by the source file and the built file, so neither can hold what the other can't. */
+function checkWorker(worker, label, production) {
+  if (worker.name !== WORKER) {
+    fail(`${label} names the Worker "${worker.name}". Only "${WORKER}" may ship.`);
   }
-  if (config.topLevelName !== undefined && config.topLevelName !== WORKER) {
-    fail(`${label} has topLevelName "${config.topLevelName}". Only "${WORKER}" may ship.`);
-  }
-  const liveRoute = production && JSON.stringify(config.routes) === LIVE_ROUTE;
+  const domains = worker.domains ?? [];
+  const live = production && JSON.stringify(domains) === LIVE_DOMAINS;
   // Off only once the live domain is what serves the site: otherwise the Worker would answer nowhere.
-  if (config.workers_dev !== true && !(liveRoute && config.workers_dev === false)) {
-    fail(`${label} has workers_dev ${JSON.stringify(config.workers_dev)}. It may be off only under --production, with the live domain attached.`);
+  if (worker.workersDev !== true && !(live && worker.workersDev === false)) {
+    fail(`${label} has workersDev ${JSON.stringify(worker.workersDev)}. It may be off only under --production, with the live domain attached.`);
   }
-  const environments = [...Object.keys(config.env ?? {}), ...(Array.isArray(config.definedEnvironments) ? config.definedEnvironments : [])];
-  if (environments.length > 0) {
-    fail(`${label} defines environments (${environments.join(', ')}), which could carry another name or route.`);
+  if (!live && JSON.stringify(domains) !== '[]') {
+    fail(`${label} holds a domain: ${JSON.stringify(domains)}. Only ${LIVE_DOMAIN}, alone and under --production, may be there.`);
   }
-  for (const [trail, key, value] of entries(config)) {
-    if (liveRoute && trail[0] === 'routes') continue;
-    if (ROUTE_KEYS.has(key) && !isEmpty(value)) {
-      fail(`${label} holds a route at ${trail.join('.')}: ${JSON.stringify(value)}. No routes or domains before the cutover.`);
+  // A "fetch" trigger is a route. A schedule is the one kind that takes no traffic from anywhere.
+  const route = (worker.triggers ?? []).find((trigger) => trigger?.type !== 'scheduled');
+  if (route) fail(`${label} holds a route or another trigger: ${JSON.stringify(route)}. No routes.`);
+  for (const [trail, value] of strings(worker)) {
+    if (live && trail[0] === 'domains') continue;
+    if (value.toLowerCase().includes(LIVE_DOMAIN)) {
+      fail(`${label} mentions ${LIVE_DOMAIN} at ${trail.join('.')}. Nothing but the domain itself may point at the live site.`);
     }
-    if (typeof value === 'string') {
-      if (value.toLowerCase().includes(LIVE_DOMAIN)) {
-        fail(`${label} mentions ${LIVE_DOMAIN} at ${trail.join('.')}. Nothing may point at the live domain before the cutover.`);
-      }
-      // Exact match: configPath legitimately holds this folder's name, which is also the live Worker's.
-      if (value === LIVE_WORKER) {
-        fail(`${label} refers to the live Worker "${LIVE_WORKER}" at ${trail.join('.')}.`);
-      }
+    if (value === LIVE_WORKER) {
+      fail(`${label} refers to the live Worker "${LIVE_WORKER}" at ${trail.join('.')}.`);
     }
   }
 }
 
-/** wrangler.jsonc, comments ignored: its comment names the live site on purpose and has to stay. */
-export function checkSourceConfig(root = ROOT, production = false) {
-  const file = path.join(root, 'wrangler.jsonc');
+/** cloudflare.config.ts as the build loads it, so its comments may name the live site. Returns the Worker's part. */
+export async function checkSourceConfig(root = ROOT, production = false) {
+  const file = path.join(root, SOURCE_CONFIG);
   if (!fs.existsSync(file)) {
-    fail(`wrangler.jsonc is missing. Without it the adapter names the Worker after the package or folder.`);
+    fail(`${SOURCE_CONFIG} is missing. Without it the build names the Worker after the package or folder.`);
   }
-  const errors = [];
-  const config = parse(fs.readFileSync(file, 'utf8'), errors, { allowTrailingComma: true });
-  if (errors.length > 0) {
-    fail(`wrangler.jsonc doesn't parse: ${printParseErrorCode(errors[0].error)} at offset ${errors[0].offset}.`);
+  let config;
+  try {
+    // The hash makes a second look read the file again, not Node's memory of it.
+    config = (await import(`${pathToFileURL(file).href}?${sha256(fs.readFileSync(file))}`)).default;
+  } catch (error) {
+    fail(`${SOURCE_CONFIG} doesn't load: ${String(error?.message ?? error).split('\n')[0]}`);
   }
-  checkConfig(config, 'wrangler.jsonc', production);
-  return config;
+  // A function can answer with another name or domain for each mode, and this check would see only one of them.
+  if (!isPlain(config) || !isPlain(config.worker)) {
+    fail(`${SOURCE_CONFIG} must export one plain object with a plain "worker" object, never a function or a promise.`);
+  }
+  checkWorker(config.worker, SOURCE_CONFIG, production);
+  return config.worker;
 }
 
-/**
- * The config wrangler really uses: dist/<side>/wrangler.json, reached through the redirect in
- * .wrangler/deploy/config.json. A pure static build writes it in dist/client, a build with
- * Worker code in dist/server, so every candidate is checked.
- */
+function readBuilt(root, file) {
+  try {
+    const value = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+    if (isPlain(value)) return value;
+  } catch (error) {
+    if (error.code === 'ENOENT') fail(`${file} is missing. The build must produce one.`);
+  }
+  return fail(`${file} isn't a JSON object.`);
+}
+
+const only = (root, dir, names) => {
+  const extra = fs.readdirSync(path.join(root, dir)).filter((name) => !names.includes(name));
+  if (extra.length > 0) fail(`${dir} also holds ${extra.join(', ')}. Only the one checked Worker may be in the build.`);
+};
+
+/** What `cf deploy --prebuilt` uploads: the Build Output, with one Worker in it and nothing beside it. */
 export function checkBuiltConfig(root = ROOT, production = false) {
-  const dist = path.join(root, 'dist');
-  const found = fs.existsSync(dist)
-    ? fs
-        .readdirSync(dist, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => path.join(dist, entry.name, 'wrangler.json'))
-        .filter((file) => fs.existsSync(file))
-    : [];
-  if (found.length === 0) fail('No generated wrangler.json in dist. The build must produce one.');
-
-  for (const file of found) {
-    let config;
-    try {
-      config = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch {
-      fail(`${path.relative(root, file)} isn't valid JSON.`);
-    }
-    checkConfig(config, `Built config ${path.relative(root, file)}`, production);
-  }
-
-  const redirect = path.join(root, '.wrangler/deploy/config.json');
-  if (!fs.existsSync(redirect)) fail('.wrangler/deploy/config.json is missing, so wrangler would read another config.');
-  const target = path.resolve(path.dirname(redirect), JSON.parse(fs.readFileSync(redirect, 'utf8')).configPath ?? '');
-  if (!found.includes(target)) {
-    fail(`.wrangler/deploy/config.json sends wrangler to ${target}, not a config this guard checked.`);
-  }
-  return { file: path.relative(root, target), name: JSON.parse(fs.readFileSync(target, 'utf8')).name };
+  const context = readBuilt(root, `${OUTPUT}/config.json`).buildContext;
+  if (context?.isPreview !== false || context.mode !== 'production') fail(`${OUTPUT}/config.json says ${JSON.stringify(context)}, not a production build.`);
+  const config = readBuilt(root, BUILT_CONFIG);
+  only(root, path.dirname(OUTPUT), [path.basename(OUTPUT)]);
+  only(root, OUTPUT, ['config.json', 'workers']);
+  only(root, `${OUTPUT}/workers`, ['default']);
+  checkWorker(config, `Built config ${BUILT_CONFIG}`, production);
+  return { file: BUILT_CONFIG, name: config.name, domains: config.domains ?? [] };
 }
 
 /** The other direction, for --production: a noindex left on an indexable page would take it out of Google. */
 export function checkIndexable(htmlFiles, root = ROOT) {
-  const headers = fs.readFileSync(path.join(root, 'dist/client/_headers'), 'utf8');
-  if (/X-Robots-Tag/i.test(headers)) fail('dist/client/_headers still has X-Robots-Tag on a production build. It would take the site out of Google.');
+  const headers = fs.readFileSync(path.join(root, ASSETS, '_headers'), 'utf8');
+  if (/X-Robots-Tag/i.test(headers)) fail('_headers still has X-Robots-Tag on a production build. It would take the site out of Google.');
   const allowed = new Set(['dictionary/search.html', 'analytics-choice.html']);
   for (const file of htmlFiles) {
-    const name = path.relative(path.join(root, 'dist/client'), file);
+    const name = path.relative(path.join(root, ASSETS), file);
     const hasMeta = NOINDEX_META.test(fs.readFileSync(file, 'utf8'));
     if (hasMeta !== allowed.has(name)) fail(`${rel(file)} ${hasMeta ? 'has a noindex meta on a production build' : 'should be noindex, and is not'}.`);
   }
@@ -119,10 +104,10 @@ export function checkIndexable(htmlFiles, root = ROOT) {
 
 /** Task 1.3's rule, already true: noindex by meta on every page and by header on every path. */
 export function checkNoindex(htmlFiles, root = ROOT) {
-  const headers = path.join(root, 'dist/client/_headers');
+  const headers = path.join(root, ASSETS, '_headers');
   const text = fs.existsSync(headers) ? fs.readFileSync(headers, 'utf8') : '';
   if (!/^\/\*[ \t\r]*\n(?:[ \t].*\n)*?[ \t]+X-Robots-Tag:\s*noindex/im.test(text)) {
-    fail('dist/client/_headers has no "X-Robots-Tag: noindex" on /*. A preview must not be indexed.');
+    fail('_headers has no "X-Robots-Tag: noindex" on /*. A preview must not be indexed.');
   }
   for (const file of htmlFiles) {
     if (!NOINDEX_META.test(fs.readFileSync(file, 'utf8'))) {
