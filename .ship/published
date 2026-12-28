@@ -3,17 +3,17 @@
   "production": true,
   "hash": "69c2de90ea340ebc9256618becc263069229d3356c5fb49fe3a3700489696bdd",
   "hashOf": "snapshot",
-  "buildHash": "c256afbb21344dad77c06a5124f5babb30f0562d0991b35fb5d31d613a035179",
-  "workerVersion": "8d544f79-aaca-4666-ac62-79a02f52594f",
-  "indexSha256": "b3bdc1d56102f4816a8486e0b96b8a36f3d9f605ea50ff6599765178a3b4719e",
-  "publishedAt": "2026-12-28T15:09:33.048Z",
+  "buildHash": "b983a364acddc79f3363b7387992bbc660b8580a1803002773548f5852a2cadb",
+  "workerVersion": "9b2fcf28-207c-48c0-8b8e-e1a9b9d4d971",
+  "indexSha256": "9e2e541539726fb8a3b800282bfbeb8981e5e32aded7ac378ca048305e720e63",
+  "publishedAt": "2026-12-28T15:36:45.637Z",
   "previous": {
     "production": true,
     "hash": "69c2de90ea340ebc9256618becc263069229d3356c5fb49fe3a3700489696bdd",
     "hashOf": "snapshot",
     "buildHash": "c256afbb21344dad77c06a5124f5babb30f0562d0991b35fb5d31d613a035179",
-    "workerVersion": "a7ca4145-96e5-45c0-838f-a5be1879fa87",
+    "workerVersion": "8d544f79-aaca-4666-ac62-79a02f52594f",
     "indexSha256": "b3bdc1d56102f4816a8486e0b96b8a36f3d9f605ea50ff6599765178a3b4719e",
-    "publishedAt": "2026-12-28T15:04:27.871Z"
+    "publishedAt": "2026-12-28T15:09:33.048Z"
   }
 }
