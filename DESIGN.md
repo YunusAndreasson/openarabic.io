@@ -11,6 +11,7 @@ colors:                                        # neutral by choice; the grammar 
   primary: "oklch(0.955 0.004 85)"             # an action is the brightest thing: white
   primary-hover: "oklch(0.86 0.006 85)"        # a little dimmer under a pointer
   on-primary: "oklch(0.12 0.003 75)"           # ink on white, and every shadow
+  window-light: "oklch(0.82 0.09 68)"          # the open word's pane, always see-through
   primary-deep: "oklch(0.53 0.008 80)"          # non-text only, word underline
   grammar-conjunction: "oklch(0.665 0.082 246)"  # the 13 below paint Arabic parts and their English
   grammar-preposition: "oklch(0.72 0.1 81)"
@@ -110,6 +111,7 @@ components:
   part-future: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-future}"}
   part-article: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-article}"}
   part-accent: {backgroundColor: "{colors.surface}", textColor: "{colors.grammar-accent}"}
+  line-pane: {backgroundColor: "{colors.window-light}", textColor: "{colors.on-primary}"}
   line-conjunction: {backgroundColor: "{colors.surface}", textColor: "{colors.part-conjunction}"}
   line-preposition: {backgroundColor: "{colors.surface}", textColor: "{colors.part-preposition}"}
   line-particle: {backgroundColor: "{colors.surface}", textColor: "{colors.part-particle}"}
