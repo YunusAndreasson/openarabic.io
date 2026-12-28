@@ -1,6 +1,6 @@
 // The app's screens as the site shows them: the encoded files from `node scripts/captures.mjs`, with each capture's
-// size and named regions from src/lib/captures.mjs, and the alt text it carries wherever it is the screen being described.
-import { CAPTURES, RATIO, SMALL_WIDTH, croppedSize } from './captures.mjs';
+// size from src/lib/captures.mjs, and the alt text it carries wherever it is the screen being described.
+import { CAPTURES, SMALL_WIDTH, croppedSize } from './captures.mjs';
 
 const files = import.meta.glob<string>('../assets/story/screens/*.{avif,webp}', { query: '?url', import: 'default', eager: true });
 
@@ -16,7 +16,6 @@ const ALT = {
 } as const;
 
 export type ScreenKey = keyof typeof CAPTURES & keyof typeof ALT;
-export type Box = [number, number, number, number];
 
 function file(key: string, suffix: string, format: 'avif' | 'webp'): string {
   const url = files[`../assets/story/screens/${key}${suffix}.${format}`];
@@ -26,7 +25,7 @@ function file(key: string, suffix: string, format: 'avif' | 'webp'): string {
 
 export const screens = Object.fromEntries(
   (Object.keys(ALT) as ScreenKey[]).map((key) => {
-    const capture = CAPTURES[key] as unknown as { size: [number, number]; crop: { top: number; bottom: number }; regions: Record<string, Box>; sheetTop?: number };
+    const capture = CAPTURES[key];
     const [width, height] = croppedSize(capture);
     return [
       key,
@@ -38,13 +37,8 @@ export const screens = Object.fromEntries(
         width,
         height,
         ratio: width / height,
-        regions: capture.regions,
-        sheetTop: capture.sheetTop ?? 0,
         alt: ALT[key],
       },
     ];
   }),
-) as Record<ScreenKey, { key: ScreenKey; avif: string; webp: string; small: { avif: string; webp: string; width: number; height: number }; width: number; height: number; ratio: number; regions: Record<string, Box>; sheetTop: number; alt: string }>;
-
-/** Legacy aspect ratio for cropped captures. */
-export { RATIO };
+) as Record<ScreenKey, { key: ScreenKey; avif: string; webp: string; small: { avif: string; webp: string; width: number; height: number }; width: number; height: number; ratio: number; alt: string }>;

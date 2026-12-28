@@ -1,6 +1,7 @@
 // Only what a file can't answer: AGENTS.md `Prerender or on-demand`, docs/site-plan.md `URL parity`.
 // A prerendered page never reaches this. Everything else is a redirect, a real 404 or the store route.
 import data from './generated/worker-data.json';
+import type { WorkerData } from './lib/rows';
 import { dictionary } from './lib/search.mjs';
 import { APP_STORE, APPLE_PROVIDER_TOKEN, PLAY_STORE } from './lib/site.mjs';
 import { AUTHOR_MOVED, escapeAttribute, wordPath } from './lib/words.mjs';
@@ -19,12 +20,9 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ut
 const SAFE = /^[\w.~-]{1,100}$/;
 const APPLE_TOKEN = 30;
 
-const words = new Map(data.words.map(([id, letters, meaning]) => [id as number, { letters: letters as string, meaning: meaning as string }]));
-const movedWords = data.movedWords as Record<string, number>;
-const articles = data.articles as Record<string, string>;
-const authors = data.authors as Record<string, string>;
-const categories = data.categories as Record<string, string>;
-const emptyAuthors = new Set(data.emptyAuthors);
+const words = new Map((data.words as WorkerData['words']).map(([id, letters, meaning]) => [id, { letters, meaning }]));
+const { movedWords, articles, authors, categories }: Omit<WorkerData, 'words'> = data;
+const emptyAuthors = new Set<number>(data.emptyAuthors);
 const movedAuthors = AUTHOR_MOVED as Record<number, number>;
 
 function finish(response: Response): Response {

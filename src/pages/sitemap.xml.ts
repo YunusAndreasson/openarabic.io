@@ -10,7 +10,7 @@ export const GET = (() => {
   const { words, articles, authors } = site().paths();
   const categories = site()
     .categoriesWithTexts()
-    .filter((category) => CATEGORIES[category.name])
+    .filter((category) => Object.hasOwn(CATEGORIES, category.name))
     .map((category) => categoryPath(category.name));
   const letters = site().letters().map((letter) => `/dictionary/${letter}`);
   const paths = [...LEGAL, ...categories, ...authors, ...letters, ...articles, ...words];

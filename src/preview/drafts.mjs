@@ -44,6 +44,8 @@ export function loadDraft(book, chapter) {
  * The draft's sentences in the shape the reader renders (snapshot.mjs `articleText`): words carry an id for the
  * classifier, the stored audio file if a clip already exists, and the live entry their word page belongs to.
  * Words made by an applied source fix are marked `fixed`.
+ * @typedef {{ id: string; word_form: string; english: string; grammar_note: string; audio_url: string | null; new_clip: boolean; root: { id: number; meaning: string } | null; fixed: boolean; entry: Record<string, any> }} DraftWord
+ * @returns {{ arabic: string; english: string; words: DraftWord[] }[]}
  */
 export function readerText(draft) {
   let n = 0;
@@ -89,7 +91,10 @@ export function wordsHash(sentences) {
   return `draft-${crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 32)}`;
 }
 
-/** The books that have drafts: { book, name, authorId, chapters: [{ chapter, draft }] }, chapters in order. */
+/**
+ * The books that have drafts, chapters in order. A draft is translare's own JSON.
+ * @returns {{ book: string; name: string; authorId: number; chapters: { chapter: string; draft: any }[] }[]}
+ */
 export function listBooks() {
   const books = new Map();
   for (const { book, chapter } of listDrafts()) {

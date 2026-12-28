@@ -17,7 +17,6 @@ const pixel = (day, name, sha256) => ({
   sha256,
   size: [1080, 2400],
   crop: { top: 0, bottom: 0 },
-  regions: {},
 });
 
 export const CAPTURES = {
@@ -31,5 +30,6 @@ export const CAPTURES = {
   speak: pixel('2026-12-24-polish', 'speak', 'c4129d394303757ee0ff7a2d315103f8c6b6b95e5c2134c9c98f66613b9b7e36'),
 };
 
-/** A capture's size after its crop. */
+/** A capture's size after its crop.
+ * @returns {[width: number, height: number]} */
 export const croppedSize = (capture) => [capture.size[0], capture.size[1] - capture.crop.top - capture.crop.bottom];

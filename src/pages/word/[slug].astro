@@ -19,7 +19,7 @@ const { root } = Astro.props;
 const known = site().wordPaths;
 const { examples, related } = site().wordEntry(root);
 const enrichment = getWordEnrichment(root.id);
-const name = (names.names as Record<string, any>)[root.id];
+const name = (names.names as Record<string, (typeof names.names)['8527'] | undefined>)[root.id];
 // "Moses (Musa)", but only "Anas" where the name is the same in both.
 const shown = name && name.latin !== root.meaning ? `${root.meaning} (${name.latin})` : root.meaning;
 const main = site().mainWord(root);
@@ -36,7 +36,7 @@ const description = [
 const jsonLd = [
   { '@type': 'DefinedTerm', name: root.letters, ...(name && { alternateName: name.spellings }), description: `${root.letters}: ${root.meaning}`, termCode: String(root.id), inLanguage: 'ar', url: absolute(path), inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'OpenArabic Dictionary', url: absolute('/dictionary') } },
   breadcrumbs(['Dictionary', '/dictionary'], [`${root.letters} (${root.meaning})`, path]),
-  ...(enrichment?.faq?.length ? [{ '@type': 'FAQPage', mainEntity: enrichment.faq.map((item: any) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }] : []),
+  ...(enrichment?.faq.length ? [{ '@type': 'FAQPage', mainEntity: enrichment.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }] : []),
 ];
 ---
 
@@ -69,16 +69,16 @@ const jsonLd = [
       </dl>
       <p class="quiet section-note">Click a name, or press and hold it, to select it. Then copy.</p>
       <h2>How the name is spelled</h2>
-      <ol class="letters">{name.letters.map(([letter, called]: string[]) => <li><span lang="ar" dir="rtl">{letter}</span> <span data-stored>{called}</span></li>)}</ol>
+      <ol class="letters">{name.letters.map(([letter, called]) => <li><span lang="ar" dir="rtl">{letter}</span> <span data-stored>{called}</span></li>)}</ol>
       <p class="prose">In Latin letters: <span data-stored>{name.translit}</span>. Say it roughly as <span data-stored>{name.say}</span>.{name.spellings.length > 1 && <> English spellings: <span data-stored>{name.spellings.join(', ')}</span>.</>}</p>
       <p class="prose">{name.note}</p>
     </section>
   )}
 
-  {enrichment?.senses?.length > 0 && (
+  {enrichment && enrichment.senses.length > 0 && (
     <section>
       <h2>Meaning of <span data-stored>{root.meaning}</span> in Arabic</h2>
-      <ol class="senses">{enrichment.senses.map((sense: any) => <li data-stored>{sense.gloss}{sense.note && <span class="quiet">{' '}{sense.note}</span>}</li>)}</ol>
+      <ol class="senses">{enrichment.senses.map((sense) => <li data-stored>{sense.gloss}{sense.note && <span class="quiet">{' '}{sense.note}</span>}</li>)}</ol>
     </section>
   )}
 
@@ -102,11 +102,11 @@ const jsonLd = [
     </section>
   )}
   {enrichment?.usageNote && <section><h2>How it is used</h2><p class="prose" data-stored>{enrichment.usageNote}</p></section>}
-  {enrichment?.wordFamily?.length > 0 && (
+  {enrichment && enrichment.wordFamily.length > 0 && (
     <section>
       <h2>Words from the same root</h2>
       <ul class="entries wordy">
-        {enrichment.wordFamily.map((member: any) => {
+        {enrichment.wordFamily.map((member) => {
           const label = <><span class="entry-ar" lang="ar" dir="rtl">{member.letters}</span> <span data-stored>{member.meaning}</span></>;
           return <li>{member.path && known.has(member.path) ? <a href={member.path}>{label}</a> : <span class="entry-plain">{label}</span>}</li>;
         })}
@@ -119,10 +119,10 @@ const jsonLd = [
       {rest.map((example) => <Example example={example} />)}
     </section>
   )}
-  {enrichment?.faq?.length > 0 && (
+  {enrichment && enrichment.faq.length > 0 && (
     <section>
       <h2>Common questions</h2>
-      <dl class="faq">{enrichment.faq.map((item: any) => <><dt data-stored>{item.q}</dt><dd data-stored>{item.a}</dd></>)}</dl>
+      <dl class="faq">{enrichment.faq.map((item) => <><dt data-stored>{item.q}</dt><dd data-stored>{item.a}</dd></>)}</dl>
     </section>
   )}
   {related.length > 0 && <section><h2>Related words</h2><Entries entries={related} /></section>}

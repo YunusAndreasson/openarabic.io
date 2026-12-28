@@ -18,8 +18,7 @@ import { articlePath, articleSlug, audioUrl, authorPath, categoryLabel, category
 export const getStaticPaths = (() => site().published.map((article) => ({ params: { slug: articleSlug(article) }, props: { article } }))) satisfies GetStaticPaths;
 
 const { article } = Astro.props;
-const author = site().author(article.author_id);
-const category = site().category(article.category_id);
+const { author, category } = site().sourceOf(article);
 const image = imageOf(article.image_url);
 const label = categoryLabel(category.name);
 const path = articlePath(article);

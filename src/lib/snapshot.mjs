@@ -17,6 +17,7 @@ export function snapshotFile(root = process.cwd()) {
   return files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] ?? null;
 }
 
+/** @returns {import('./rows').Snapshot} */
 export function loadSnapshot(file = snapshotFile()) {
   if (!file) throw new Error('No snapshot: `pnpm ship --dry-run` saves one in .ship/snapshots.');
   const bytes = fs.readFileSync(file);
@@ -25,6 +26,13 @@ export function loadSnapshot(file = snapshotFile()) {
   return { hash: name, ...JSON.parse(bytes.toString('utf8')) };
 }
 
+/**
+ * @template T
+ * @template {keyof T} K
+ * @param {T[]} rows
+ * @param {K} key
+ * @returns {Map<T[K], T[]>}
+ */
 const groupBy = (rows, key) => Map.groupBy(rows, (row) => row[key]);
 const byPosition = (a, b) => a.position - b.position;
 const hasEntry = (root) => root?.meaning?.trim() && root?.letters?.trim();
@@ -43,7 +51,8 @@ export const lettersMatch = (arabic, words) => {
   return shown.length > 0 && lettersOf(arabic) === lettersOf(shown.map((word) => word.word_form).join(''));
 };
 
-/** A stored sentence cut around the one word in it whose letters are `form`'s: [before, word, after], which join to the sentence as stored. Null if none or several match. */
+/** A stored sentence cut around the one word in it whose letters are `form`'s: [before, word, after], which join to the sentence as stored. Null if none or several match.
+ * @returns {[string, string, string] | null} */
 export function aroundWord(sentence, form) {
   const wanted = lettersOf(form ?? '');
   const tokens = sentence.split(' ');
@@ -64,6 +73,7 @@ export function groupEntries(entries) {
   return [...groups].map(([key, list]) => ({ key, entries: list }));
 }
 
+/** @param {import('./rows').Snapshot} snapshot */
 export function indexSnapshot(snapshot) {
   const { categories, authors, articles, article_sentences: sentences, sentence_words: words, roots } = snapshot.tables;
   const published = articles.filter((article) => article.published);
@@ -144,7 +154,18 @@ export function indexSnapshot(snapshot) {
     },
     author: (id) => authorById.get(id),
     category: (id) => categoryById.get(id),
-    /** Hardest last: "sorted by difficulty" is the ledger's promise. Flagged texts follow everything, so none leads a page (D13's default). */
+    /** A published text's author and category: `scripts/ship/validate.mjs` proves every text has both.
+     * @param {import('./rows').Article} article */
+    sourceOf(article) {
+      const author = authorById.get(article.author_id);
+      const category = categoryById.get(article.category_id);
+      if (!author || !category) throw new Error(`Article ${article.id} has no ${author ? 'category' : 'author'} in the snapshot.`);
+      return { author, category };
+    },
+    /**
+     * Hardest last: "sorted by difficulty" is the ledger's promise. Flagged texts follow everything, so none leads a page (D13's default).
+     * @param {import('./rows').Article[]} list
+     */
     byDifficulty: (list) => list.toSorted((a, b) => flagged.has(a.id) - flagged.has(b.id) || a.difficulty_level - b.difficulty_level || a.title.localeCompare(b.title, 'en')),
     articlesBy,
     articlesIn,
@@ -165,6 +186,7 @@ export function indexSnapshot(snapshot) {
   };
 }
 
+/** @type {ReturnType<typeof indexSnapshot> | undefined} */
 let cached;
 /** One parse per build. Every page shares it. */
 export function site() {

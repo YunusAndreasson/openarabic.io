@@ -4,15 +4,8 @@
 import '../styles/cards.css';
 import { articlePath, levelName } from '../lib/words.mjs';
 import { imageOf } from '../lib/images.mjs';
+import type { Article } from '../lib/rows';
 
-interface Article {
-  id: number;
-  title: string;
-  book: string | null;
-  image_url: string | null;
-  difficulty_level: number;
-  author_id: number;
-}
 interface Props {
   articles: Article[];
   /** The line under each title. The work it is from, unless this names the scholar instead. */
