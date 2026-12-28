@@ -8,7 +8,7 @@ const PROJECT = 'kkmnzbeugdoajtzfjkxg';
 export const SUPABASE_HOST = `${PROJECT}.supabase.co`;
 const REST = `https://${SUPABASE_HOST}/rest/v1/`;
 // Where the app's committed source holds the public key. Read only, and never printed or copied.
-const KEY_SOURCE = '/home/yunus/Work/open-arabic/admin-dashboard/lib/supabase.ts';
+const KEY_SOURCE = '/home/yunus/Work/open-arabic/constants/supabase.ts';
 const RATING_URL = 'https://itunes.apple.com/lookup?id=1594031029&country=us';
 
 export const PAGE = 500;
@@ -45,7 +45,7 @@ export function readAnonKey() {
   let key = process.env.OPENARABIC_ANON_KEY;
   if (!key) {
     if (!fs.existsSync(KEY_SOURCE)) fail(`No public key: ${KEY_SOURCE} isn't on this machine and OPENARABIC_ANON_KEY isn't set. The app's committed source holds it.`);
-    key = fs.readFileSync(KEY_SOURCE, 'utf8').match(/supabaseAnonKey =\s*'([^']+)'/)?.[1];
+    key = fs.readFileSync(KEY_SOURCE, 'utf8').match(/SUPABASE_ANON_KEY =\s*'([^']+)'/)?.[1];
     if (!key) fail(`No public key found in ${KEY_SOURCE}. Its form changed, so nothing was fetched.`);
   }
   const claims = claimsOf(key);
