@@ -1,6 +1,6 @@
 # Eight candidates for the first screen
 
-2026-12-28. The owner found the pipe (`ring`) "fairly good" but "too AI generated" and asked for genuine photography that leans towards fine art. The owner chose `curtain` the same day ("perfect"). Its shadow was given a fuller beard, then four overlapping pieces were made again as a finer scan and joined on the original's own light: `docs/imagery/covers/curtain.webp`. Made with `codex exec -m gpt-6.3-astra`, one process per scene.
+2026-12-28. The owner found the pipe (`ring`) "fairly good" but "too AI generated" and asked for genuine photography that leans towards fine art. The owner chose `curtain` the same day ("perfect"). Its shadow was given a fuller beard, then four overlapping pieces were made again as a finer scan and joined on the original's own light: `docs/imagery/covers/alternatives/curtain.webp`. Made with `codex exec -m gpt-6.3-astra`, one process per scene.
 
 Round one asked for believable photographs and got them, but as close portraits of one brooding man. Round two gave each scene one formal idea, moved the camera back and let the place lead. Each prompt named where the photographer stood, the lens, the plane of focus and one light source, and banned style words. The model shot four frames, judged them at 160 pixels and at full size, then remade the best one three times.
 
@@ -82,3 +82,9 @@ The owner: "the way the man hold the papers book would be more realistic". The b
 The owner on the version above: "the guy is holding the book wrong looks completely fake". They were right: the open V faced the camera, so the lines ran sideways to his eyes. A reader's book opens to his left and right. From his side one sees only the outside of the near cover, a slim rectangle leaning away from him, the spine on the far edge and the pages turned to his face.
 
 What worked: measure first. The book's place was worked out from his eye (30 cm to the page) and his lap, drawn over the photograph as a flat guide, and given to the model beside it, with the wrong shape named and forbidden. Twenty attempts, all with the right turn. Chosen for the grip: four fingers across the cover, the thumb over the page.
+
+## The replacement, the same day: the lesson
+
+The curtain lasted a few hours. The man's hold on his open book looked wrong, eight new poses "all look very strange", and its gold never matched the ferry, the courtyard and the quay. The owner asked for a fresh concept that needs no book in the hand and belongs with the site. Five were offered, each made with those three photographs as references for film, light and people: a lesson, a man asking with raised hands, a wall of old books, a stair by the sea, and a teacher walking with his student. The owner chose the lesson.
+
+> THE LESSON. How these books have always been read: a teacher and those around him. In a large, worn, plain stone and concrete mosque, on an ordinary weekday, an old scholar sits on the floor with his back against a massive pier, and seven or eight men in dark winter coats and a teenage boy sit close round him in an uneven half circle, leaning in, some with chin on hand or arms round their knees. We look from far off and a little above, so they are one small dark knot of attention at the foot of something enormous. A few closed old books lie on the carpet between them. One cool window lights them from the side. Nobody performs; one is looking out of the window.
