@@ -17,3 +17,9 @@
   Cache-Control: public, max-age=0, s-maxage=86400
 /img/*
   Cache-Control: public, max-age=86400
+
+# Lets iOS open a shared /read or /word link in the app. Apple names the file without an extension
+# and reads it only as JSON. Android's assetlinks.json beside it needs no rule. The app claims the
+# same two paths in open-arabic/app.json.
+/.well-known/apple-app-site-association
+  Content-Type: application/json

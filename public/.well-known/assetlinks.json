@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.edenmind.OpenArabic",
+      "sha256_cert_fingerprints": [
+        "26:E9:36:D7:71:99:21:AA:02:7C:D2:29:A4:A7:F7:7B:C8:51:0F:3A:D0:D4:D7:26:2F:3B:01:B6:7A:F1:30:B5"
+      ]
+    }
+  }
+]

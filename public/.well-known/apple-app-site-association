@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["G9UUQ9MDS4.openarabic"],
+        "components": [
+          { "/": "/read/*" },
+          { "/": "/word/*" }
+        ]
+      }
+    ]
+  }
+}
