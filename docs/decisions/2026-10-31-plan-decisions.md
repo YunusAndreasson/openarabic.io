@@ -14,5 +14,5 @@ The owner's answers to the decisions in `docs/site-plan.md`. D12, D13, D14 and D
 | D8 | App Store rating | `/download-app` only | |
 | D9 | Article images | Keep all 202. **The owner confirmed they hold the rights;** this is the owner's statement, and no licence records were seen or checked | Article pages need an image in `DESIGN.md`. Images are copied into the build and resized, with `og:image` set per article |
 | D10 | Contact and deletion address | ~~`yunus@edenmind.com`~~ **Replaced 2026-11-15:** `contact@openarabic.io` on /contact, `support@openarabic.io` on terms, privacy and deletion | See `2026-11-15-contact-address.md`. No form and no third party |
-| D11 | Universal links | Not at cutover | `.well-known` files return 404 until the next app release. The site never promises them |
+| D11 | Universal links | Not at cutover | `.well-known` files return 404 until the next app release. The site never promises them. 2026-12-29: that release claims `/read/` and `/word/`, so the files are in, ahead of it: a phone checks them when the app is installed |
 | D16 | Preview deploys | Allow, for `openarabic-site` on its `workers.dev` URL, noindexed, after the ship guard exists | Becomes the one exception to the `AGENTS.md` deploy rule |

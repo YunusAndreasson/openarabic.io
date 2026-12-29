@@ -90,7 +90,10 @@ export function expectations(root = ROOT) {
     expect(`/read/old-title-${articleId}`, 308, `/read/${data.articles[articleId]}`);
   }
   if (authorId) expect(`/author/old-${authorId}`, 308, `/author/${data.authors[authorId]}`);
-  for (const route of ['/read/1', '/read/not-a-slug', '/word/not-a-slug', '/hadith/abu-dawud', '/login', '/admin', '/admin/articles', '/articles', '/articles/1', '/images', '/ai-test', '/api/ai/generate', '/.well-known/apple-app-site-association', '/.well-known/assetlinks.json']) expect(route, 404);
+  for (const route of ['/read/1', '/read/not-a-slug', '/word/not-a-slug', '/hadith/abu-dawud', '/login', '/admin', '/admin/articles', '/articles', '/articles/1', '/images', '/ai-test', '/api/ai/generate']) expect(route, 404);
+  // D11: they let the app open shared /read and /word links.
+  expect('/.well-known/apple-app-site-association', 200);
+  expect('/.well-known/assetlinks.json', 200);
   expect('/books/al-fawaid.pdf', 200);
   expect('/robots.txt', 200);
   expect('/sitemap.xml', 200);
@@ -237,7 +240,7 @@ export function checkBuiltPages(root = ROOT, production = false) {
     const wantedTypes = [...GLOBAL_TYPES, ...(ROUTE_TYPES.find(([pattern]) => pattern.test(route))?.[1] ?? [])];
     for (const type of wantedTypes) if (!types.has(type)) problems.push(`${route}: JSON-LD has no ${type}`);
   }
-  const expected = expectations(root).filter((item) => item.status === 200 && !item.agent && !/[?]|\.(pdf|txt|xml|webmanifest)$|^\/dictionary\/search$/.test(item.route));
+  const expected = expectations(root).filter((item) => item.status === 200 && !item.agent && !/[?]|\.(pdf|txt|xml|webmanifest)$|^\/dictionary\/search$|^\/\.well-known\//.test(item.route));
   const sitemap = [...read(`${ASSETS}/sitemap.xml`, root).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(SITE, '') || '/');
   const inSitemap = new Set(sitemap);
   if (inSitemap.size !== sitemap.length) problems.push('sitemap.xml holds duplicates');
