@@ -95,13 +95,15 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <script is:inline type="application/ld+json" set:html={ld}></script>
     {/* D7: the one check, at most 0.25 KB. Google loads only after opt-in. The local link helper runs only for campaign URLs. */}
     <script is:inline>function oaLoad(n){var s=document.createElement("script");s.src="/"+n+".js";document.head.append(s)}if(/[?&](via|utm_campaign)=gs-open-arabic-/.test(location.search))oaLoad("campaign");try{if(localStorage.getItem("oa-analytics-consent")=="granted")oaLoad("ga")}catch(e){}</script>
-    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body class={bodyClass}>
     <slot />
     <Footer />
     <img class="view-count" src={`/v?p=${viewType}`} width="1" height="1" alt="" decoding="async" />
     <script is:inline type="speculationrules" set:html={speculation}></script>
+    {/* Here, not in the head: Chrome holds the first paint for a font preloaded there, 0.1 to 0.5 s on a slow phone. It finds and
+        fetches them just as early here, and draws the page in the stand-ins meanwhile (src/styles/fonts.css). */}
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={amiriUrl} as="font" type="font/woff2" crossorigin />
   </body>
 </html>

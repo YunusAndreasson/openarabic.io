@@ -28,6 +28,9 @@
 .content .group { margin-top: var(--space-block); scroll-margin-top: 60px; & h2 { margin-bottom: 10px; font-size: 1.125rem; } }
 /* Laid out when it is near, at a height told from its count, so the scroll bar and the links above are right from the start. */
 .group > .entries { --rows: round(up, var(--n) / var(--cols), 1); content-visibility: auto; contain-intrinsic-size: auto calc(var(--rows) * 56px); }
+/* The start page's 300 are one list with no parts, so on a phone each entry waits by itself. Not in a wide window, which is
+   quick anyway: containment rounds a column to whole pixels there, and the hairlines would move. */
+@media (width < 44rem) { .most-used li { content-visibility: auto; contain-intrinsic-size: auto 56px; } }
 /* 404: the way on, said once and offered as a form. */
 .lost .search { margin-top: var(--space-block); }
-@media print { .group > .entries { content-visibility: visible; } }
+@media print { .group > .entries, .most-used li { content-visibility: visible; } }

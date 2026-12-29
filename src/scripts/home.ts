@@ -64,7 +64,8 @@ function thread() {
   }
 }
 new ResizeObserver(thread).observe(document.querySelector('.passage')!);
-document.fonts.ready.then(thread);
+// Not `fonts.ready`: asking for it lays the page out there and then, before its first paint.
+document.fonts.addEventListener('loadingdone', thread);
 
 // A button names its recording in the markup, `commandfor` and `command="--toggle"`. Where a browser can't do that, the
 // native controls stay.
