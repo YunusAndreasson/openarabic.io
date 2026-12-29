@@ -6,7 +6,7 @@ const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 const ARABIC = /[\u0600-\u06FF]/;
 
 /** Arabic as people type it: no vowel marks, and one form for the letters most often typed as each other. */
-export const foldArabic = (text) =>
+const foldArabic = (text) =>
   text.replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك').trim();
 
 const withoutThe = (text) => (text.length > 4 && text.startsWith('ال') ? text.slice(2) : text);

@@ -24,7 +24,6 @@ export const CAPTURES = {
   word: pixel('2026-12-27-covers', 'word', '3331b4631c88bac2aed242123e2fdcdbecd7e2c001b0ac55de0e3a40f9580d15'),
   line: pixel('2026-12-27-covers', 'line', '16ba037723b6a9357bc06669532f0bae49f420029b328a3beb969d1acd493654'),
   card: pixel('2026-12-27-covers', 'card', '03e08a5dfb49a1d7ff250f18c58abb7c370ff4e773750bb2810835d1e3fe0e8f'),
-  explore: pixel('2026-12-24-polish', 'explore', 'a6b6d8d67bac4ec8da35b2c11470e94d6ccf60e3fb5cc2dee8f80f8b1364d4f3'),
   player: pixel('2026-12-27-covers', 'player', 'b0ffb57fb0bd5f4cc085b633bf67146941818d6dd971b66be14d332a0935da2e'),
   practice: pixel('2026-12-24-polish', 'practice', 'd92137ca54ad4a9e3a80a95568f59d14be466d659d892dc46e00f38d71040117'),
   speak: pixel('2026-12-24-polish', 'speak', 'c4129d394303757ee0ff7a2d315103f8c6b6b95e5c2134c9c98f66613b9b7e36'),

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ASSETS, bin, fail, LIVE_DOMAIN, ROOT, walk, WORKER } from './lib.mjs';
 
-export const VERSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VERSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PREVIEW = new RegExp(`^https://${WORKER}\\.[a-z0-9-]+\\.workers\\.dev$`);
 const PUBLISHED = path.join(ROOT, '.ship/published');
 // Untracked: `published` is committed, and the preview URL stays off anything that could become public.

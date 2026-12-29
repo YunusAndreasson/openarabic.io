@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "src/**/*", "cloudflare.config.ts"],
-  "exclude": ["dist", ".cloudflare"]
+  "exclude": ["dist", ".cloudflare"],
+  "compilerOptions": { "noUnusedLocals": true, "noUnusedParameters": true, "allowUnreachableCode": false }
 }

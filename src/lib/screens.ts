@@ -10,7 +10,6 @@ const ALT = {
   reader: 'The app’s reader on a text by Ibn al-Jawzī: an English line above each classical Arabic line, with parts of the words in colour.',
   word: 'The app’s sheet for the word السَّلِيمُ, the sound: its parts in colour, an audio button, Add to practice, a grammar note and its root.',
   player: 'The app’s reader on a text by an-Nawawī, with its player running under the text.',
-  explore: 'The app’s Explore screen: a text to continue, featured texts and topics.',
   line: 'A passage in the app with English above each Arabic line and parts of the words in colour.',
   card: 'The app’s sheet for the word وَالْفَرَجُ: and the relief, its parts in colour, an audio button, Add to practice and a grammar note.',
 } as const;
@@ -30,7 +29,6 @@ export const screens = Object.fromEntries(
     return [
       key,
       {
-        key,
         avif: file(key, '', 'avif'),
         webp: file(key, '', 'webp'),
         small: { avif: file(key, '-small', 'avif'), webp: file(key, '-small', 'webp'), width: SMALL_WIDTH, height: Math.round((SMALL_WIDTH * height) / width) },
@@ -41,4 +39,4 @@ export const screens = Object.fromEntries(
       },
     ];
   }),
-) as Record<ScreenKey, { key: ScreenKey; avif: string; webp: string; small: { avif: string; webp: string; width: number; height: number }; width: number; height: number; ratio: number; alt: string }>;
+) as Record<ScreenKey, { avif: string; webp: string; small: { avif: string; webp: string; width: number; height: number }; width: number; height: number; ratio: number; alt: string }>;

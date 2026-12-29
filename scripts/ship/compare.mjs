@@ -7,10 +7,10 @@ import { readSnapshot, TABLES } from './fetch.mjs';
 import { MEDIA } from './validate.mjs';
 
 const PROTECTED = JSON.parse(fs.readFileSync(new URL('./protected.json', import.meta.url), 'utf8'));
-export const MAX_FALL = 0.01;
+const MAX_FALL = 0.01;
 export const MAX_TOUCHED_SENTENCES = 200;
 // Not in the plan's table: a mass rewrite of meanings touches no sentence row, so it would pass unseen. Same limit, as a judgement.
-export const MAX_CHANGED_ROOTS = 200;
+const MAX_CHANGED_ROOTS = 200;
 const ATTRIBUTION = { articles: ['author_id', 'book'], authors: ['name'] };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -101,14 +101,14 @@ export function compareSnapshots(baseline, snapshot, { baselineNote = 'No baseli
   }
 
   // Suspicious: attribution, published and media on an existing row.
-  const sensitive = (name, fields, label) => {
+  const sensitive = (fields, label) => {
     const found = changes.filter((change) => fields[change.table]?.includes(change.field));
     for (const change of found) if (!flags.has(`${change.table}/${change.row}/${change.field}`)) flag(`${change.table}/${change.row}/${change.field}`, 'suspicious');
     if (found.length > 0) reasons.push(`${label} changed on ${found.length} existing row${found.length === 1 ? '' : 's'}: ${found.slice(0, 4).map((c) => `${c.table} ${c.row}.${c.field}`).join(', ')}.`);
   };
-  sensitive('attribution', ATTRIBUTION, 'Attribution');
-  sensitive('published', { articles: ['published'] }, '`published`');
-  sensitive('media', MEDIA, 'A media URL');
+  sensitive(ATTRIBUTION, 'Attribution');
+  sensitive({ articles: ['published'] }, '`published`');
+  sensitive(MEDIA, 'A media URL');
 
   // Expected growth: new articles with their own sentences and words, and the roots those words use.
   const newArticles = new Set(added.articles.map((row) => row.id));

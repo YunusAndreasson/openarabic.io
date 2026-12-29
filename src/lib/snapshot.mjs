@@ -102,7 +102,6 @@ export function indexSnapshot(snapshot) {
     hash: snapshot.hash,
     rating: snapshot.rating,
     words,
-    categories,
     authors,
     published,
     qualifying,
@@ -143,7 +142,7 @@ export function indexSnapshot(snapshot) {
         .map(([id]) => rootById.get(id))
         .filter(hasEntry)
         .map((other) => ({ letters: other.letters, meaning: other.meaning, path: wordPath(other) }));
-      return { root, examples, related };
+      return { examples, related };
     },
     /** Sentences in order, each with its words if it can be tapped under D6. */
     articleText(id) {

@@ -1,5 +1,5 @@
 // Ported from the old site: the slug is part of every URL, so its rule can't drift. No Node imports: the Worker uses this too.
-export const slugifyText = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugifyText = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const wordSlug = (root) => `${slugifyText(root.meaning) || 'word'}-${root.id}`;
 export const articleSlug = (article) => `${slugifyText(article.title)}-${article.id}`;
 export const wordPath = (root) => `/word/${wordSlug(root)}`;
@@ -31,7 +31,7 @@ export const authorPath = (author) => `/author/${authorSlug(author)}`;
 const STORAGE = 'https://kkmnzbeugdoajtzfjkxg.supabase.co/storage/v1/object/public/';
 export const AUDIO = `${STORAGE}audio/`;
 export const audioUrl = (file) => (!file ? null : file.startsWith('http') ? file : AUDIO + file);
-export const IMAGE_BASE = `${STORAGE}images/`;
+const IMAGE_BASE = `${STORAGE}images/`;
 export const imageSource = (url) => (!url ? null : /^https?:/.test(url) ? url : IMAGE_BASE + url);
 
 export const CATEGORIES = { aqeedah: 'Creed', fiqh: 'Fiqh', hadith: 'Ḥadīth', quran: 'Qurʾān', seerah: 'Sīrah', ihsan: 'Iḥsān', tafsir: 'Tafsīr' };

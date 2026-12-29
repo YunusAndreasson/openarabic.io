@@ -25,7 +25,7 @@ export function resolveMoved(moved, live) {
  * @param {import('../lib/rows').Snapshot} snapshot
  * @returns {import('../lib/rows').WorkerData}
  */
-export function workerData(snapshot) {
+function workerData(snapshot) {
   const site = indexSnapshot(snapshot);
   const withTexts = site.authorsWithTexts();
   const withTextIds = new Set(withTexts.map((author) => author.id));

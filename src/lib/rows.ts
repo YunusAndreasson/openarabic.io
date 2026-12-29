@@ -1,5 +1,5 @@
 // The snapshot's tables, with the columns `scripts/ship/fetch.mjs` reads. Nullable where the app's database is.
-export interface Named {
+interface Named {
   id: number;
   name: string;
 }
@@ -18,7 +18,7 @@ export interface Article {
   audio_url_bilingual: string | null;
   published: boolean;
 }
-export interface Sentence {
+interface Sentence {
   id: number;
   arabic: string;
   english: string;
@@ -30,7 +30,7 @@ export interface Sentence {
   arabic_repeat: boolean | null;
   english_repeat: boolean | null;
 }
-export interface Word {
+interface Word {
   id: number;
   word_form: string;
   english: string;
@@ -43,7 +43,7 @@ export interface Word {
   audio_url: string | null;
 }
 /** A dictionary entry. */
-export interface Root {
+interface Root {
   id: number;
   letters: string;
   meaning: string;

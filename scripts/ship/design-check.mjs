@@ -54,7 +54,7 @@ const COLOUR_PROPERTY =
 const NAMED_RE = new RegExp(`(?<![-\\w])(?:${NAMED.join('|')})(?![-\\w])`, 'i');
 const SCANNED = /\.(css|astro|html|svg|ts|js|mjs|jsx|tsx|md|mdx)$/;
 
-export function findColourLiterals(text, { named = true } = {}) {
+function findColourLiterals(text, { named = true } = {}) {
   const hits = [];
   const code = text.replace(/\b(?:href|id)=(["'])#?[^"']*\1/gi, '');
   for (const match of code.matchAll(HEX)) hits.push(match[0]);

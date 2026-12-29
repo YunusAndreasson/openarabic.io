@@ -33,7 +33,7 @@ const tableRows = (text) =>
     .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
 
 /** PRODUCT.md `Banned`. Unquoted rows are comma lists, except the one that describes a kind of claim. */
-export function readBanned(product) {
+function readBanned(product) {
   const phrases = [];
   const forPerson = [];
   for (const [cell] of tableRows(section(product, '### Banned', '## Open'))) {
@@ -49,7 +49,7 @@ export function readBanned(product) {
 }
 
 /** Ledger: PRODUCT.md names, allowed wording, and the sentences it tells us to use. */
-export function readAllowed(product, design, draftText) {
+function readAllowed(product, design, draftText) {
   const ledger = new Set();
   for (const [, use] of tableRows(section(product, '## Names', '## Audience'))) ledger.add(use);
   for (const row of tableRows(section(product, '### Allowed', '### Conditional'))) {
@@ -82,7 +82,7 @@ const COPY_META = /^(description|og:(title|description|site_name)|twitter:(title
 const attrOf = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
 
 /** What a reader or a screen reader meets: text by block, title and copy-bearing attributes. Arabic runs are data, not claims. */
-export function publicStrings(html) {
+function publicStrings(html) {
   const strings = [];
   let buffer = '';
   const flush = () => {

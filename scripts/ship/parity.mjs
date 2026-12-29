@@ -20,7 +20,7 @@ const trailing = (route) => Number(route.match(/-(\d+)$/)?.[1]);
 const wordPath = ([id, , meaning]) => wordUrl({ id, meaning });
 
 /** Every row of the plan's table, as [route, status, location]. Ids in the odd cases come from the data, so a test fixture runs the same table. */
-export function expectations(root = ROOT) {
+function expectations(root = ROOT) {
   const data = JSON.parse(read('src/generated/worker-data.json', root));
   const cases = [];
   const expect = (route, status, location = null) => cases.push({ route, status, location });

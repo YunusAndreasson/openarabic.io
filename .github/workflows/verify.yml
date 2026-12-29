@@ -26,6 +26,7 @@ jobs:
       - run: pnpm check
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+      - run: pnpm deadcode
       # The lab budgets launch the browser at /usr/bin/chromium (scripts/ship/lib.mjs).
       - name: Chromium where the lab budgets look for it
         run: |

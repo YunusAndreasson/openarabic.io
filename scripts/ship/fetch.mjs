@@ -11,7 +11,7 @@ const REST = `https://${SUPABASE_HOST}/rest/v1/`;
 const KEY_SOURCE = '/home/yunus/Work/open-arabic/constants/supabase.ts';
 const RATING_URL = 'https://itunes.apple.com/lookup?id=1594031029&country=us';
 
-export const PAGE = 500;
+const PAGE = 500;
 // 500 ms is exactly the limit, so a little over: timers and clocks round.
 export const MIN_GAP_MS = 510;
 
@@ -175,10 +175,10 @@ export const canonical = ({ tables, restricted, rating }) =>
 
 export const hashOf = sha256;
 
-export const snapshotDir = (root = ROOT) => path.join(root, '.ship/snapshots');
+const snapshotDir = (root = ROOT) => path.join(root, '.ship/snapshots');
 
 /** Written once and read-only after. The same hash means the same bytes, so an existing file is checked, never replaced. */
-export function saveSnapshot(bytes, hash, root = ROOT) {
+function saveSnapshot(bytes, hash, root = ROOT) {
   const dir = snapshotDir(root);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${hash}.json`);

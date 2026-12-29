@@ -44,7 +44,7 @@ export function loadDraft(book, chapter) {
  * The draft's sentences in the shape the reader renders (snapshot.mjs `articleText`): words carry an id for the
  * classifier, the stored audio file if a clip already exists, and the live entry their word page belongs to.
  * Words made by an applied source fix are marked `fixed`.
- * @typedef {{ id: string; word_form: string; english: string; grammar_note: string; audio_url: string | null; new_clip: boolean; root: { id: number; meaning: string } | null; fixed: boolean; entry: Record<string, any> }} DraftWord
+ * @typedef {{ id: string; word_form: string; english: string; grammar_note: string; audio_url: string | null; new_clip: boolean; root: { id: number; meaning: string } | null; fixed: boolean }} DraftWord
  * @returns {{ arabic: string; english: string; words: DraftWord[] }[]}
  */
 export function readerText(draft) {
@@ -61,7 +61,6 @@ export function readerText(draft) {
       new_clip: typeof word.audio === 'object' && Boolean(word.audio?.clip),
       root: word.entry?.decision === 'reuse' && word.entry.root_id ? { id: word.entry.root_id, meaning: word.entry.meaning ?? '' } : null,
       fixed: word.span_id.includes('+'),
-      entry: word.entry ?? {},
     })),
   }));
 }
@@ -72,7 +71,7 @@ const ORIGIN = { live: 'In the app now.', copy: 'Copied from its root’s entry 
  * The lexicon entry the app's word card shows (its root explanation), as plain lines for the reader's card, which
  * this preview fills where the site shows a grammar note. Translare writes no grammar notes (decision 27).
  */
-export function lexiconText(lex) {
+function lexiconText(lex) {
   if (!lex || lex.origin === 'none') return '';
   if (lex.origin === 'make') return `Root ${lex.radicals}: its entry is to be written.`;
   if (!lex.root_meaning) return ORIGIN[lex.origin] ?? '';

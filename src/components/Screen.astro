@@ -7,9 +7,8 @@ interface Props {
   width: number;
   height: number;
   class?: string;
-  eager?: boolean;
 }
-const { avif, webp, alt, width, height, class: className, eager = false } = Astro.props;
+const { avif, webp, alt, width, height, class: className } = Astro.props;
 ---
 
-<picture class={className}><source type="image/avif" srcset={avif} /><img src={webp} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture>
+<picture class={className}><source type="image/avif" srcset={avif} /><img src={webp} width={width} height={height} alt={alt} loading="lazy" decoding="async" /></picture>

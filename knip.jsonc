@@ -1,0 +1,26 @@
+{
+  // Unused files, exports, types and packages: `pnpm deadcode`, part of CI.
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  "entry": [
+    // Run by hand or by the ship, by name (AGENTS.md `Commands`).
+    "scripts/*.mjs",
+    "scripts/ship-test/*.mjs",
+    // Pages src/preview/integration.mjs adds under `astro dev`.
+    "src/preview/*.{astro,ts}",
+    // Read by path, not imported.
+    "src/scripts/reader.src.js",
+    // Loaded by the pages.
+    "public/*.js",
+    // Copied from the app, and started by path from src/lib/segments.mjs.
+    "vendor/classifier/*"
+  ],
+  "include": ["nsExports", "nsTypes"],
+  // scripts/ship/design-check.mjs runs its `design.md` command.
+  "ignoreDependencies": ["@google/design.md"],
+  // Programs on the machine.
+  "ignoreBinaries": ["WebKitWebDriver", "ffmpeg"],
+  // vendor/classifier/analyze-entry.ts is bundled in the app's repository, where this path exists.
+  "ignoreUnresolved": ["@/utils/arabicWordAnalysis"],
+  // Copied from the app as it is.
+  "ignoreIssues": { "vendor/word-enrichment.ts": ["exports", "types"] }
+}

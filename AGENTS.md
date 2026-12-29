@@ -15,6 +15,7 @@
 | Dev | `pnpm dev` |
 | Everything except the upload, the one check to run at the end | `pnpm ship --production --dry-run` |
 | Types, in the pages and the scripts they import | `pnpm check` |
+| Files, exports, types and packages nothing uses (knip) | `pnpm deadcode` |
 | Prove the ship's guards still work, after changing `scripts/ship*` | `pnpm ship:test`, about a minute. `pnpm ship:test:unit` alone takes seconds |
 | Deploy, which goes live; undo it | `pnpm ship --production`; `pnpm ship:rollback` |
 | Generate tokens after changing `DESIGN.md` | `pnpm tokens` |
@@ -27,7 +28,7 @@
 | Zen where it isn't installed | Unpack its release in a temporary folder and set `ZEN_BIN` to the binary for the checks above |
 | Zen, without touching the owner's | `zen-browser --headless --no-remote --profile "$(mktemp -d)" --screenshot /tmp/z.png <url>` |
 
-CI (`.github/workflows/verify.yml`) runs `pnpm check` and `pnpm ship:test` on every push and pull request, on fixture data, and never deploys. No schedule exists, and content reaches readers only when someone runs `pnpm ship`. `origin` is the public `YunusAndreasson/openarabic.io`: push `main` only when the owner asks.
+CI (`.github/workflows/verify.yml`) runs `pnpm check`, `pnpm deadcode` and `pnpm ship:test` on every push and pull request, on fixture data, and never deploys. No schedule exists, and content reaches readers only when someone runs `pnpm ship`. `origin` is the public `YunusAndreasson/openarabic.io`: push `main` only when the owner asks.
 
 ## Read first
 
