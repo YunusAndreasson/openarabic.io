@@ -118,7 +118,7 @@ async function main() {
   const content = await snapshotSteps(published);
 
   const images = await prepareImages(readSnapshot(content.hash));
-  report('images', 'PASS', `${images.images} article images in the build, ${images.fetched} newly copied${images.missing.length > 0 ? `. Stored but not downloadable, so their articles show no image: ${images.missing.join(', ')}` : ''}`);
+  report('images', 'PASS', `${images.images} article images in the build, ${images.fetched} newly copied, ${images.removed} old files removed${images.missing.length > 0 ? `. Stored but not downloadable, so their articles show no image: ${images.missing.join(', ')}` : ''}`);
 
   build(content.file);
   report('build', 'PASS', 'astro build, from a clean folder');

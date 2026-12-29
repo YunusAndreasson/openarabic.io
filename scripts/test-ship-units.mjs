@@ -6,13 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { ASSETS, BUILT_CONFIG, LIVE_WORKER, OUTPUT, ROOT, ShipFailure, SOURCE_CONFIG, walk } from './ship/lib.mjs';
+import sharp from 'sharp';
+import { ASSETS, BUILT_CONFIG, LIVE_WORKER, OUTPUT, ROOT, sha256, ShipFailure, SOURCE_CONFIG, walk } from './ship/lib.mjs';
 import { checkBuiltConfig, checkIndexable, checkNoindex, checkSourceConfig } from './ship/guard.mjs';
 import { checkBudgets } from './ship/budgets.mjs';
 import { checkClaims } from './ship/claims.mjs';
 import { previewTarget, readPublished, rollbackCommandText, uploadCommand } from './ship/deploy.mjs';
 import { look, smoke } from './ship/smoke.mjs';
 import { canonical, fetchSnapshot, hashOf, readAnonKey, TABLES } from './ship/fetch.mjs';
+import { prepareImages } from './ship/images.mjs';
 import { compareSnapshots, MAX_TOUCHED_SENTENCES, writeReport } from './ship/compare.mjs';
 import { validateSnapshot } from './ship/validate.mjs';
 import { doctor, fixture } from './ship-test/fixture.mjs';
@@ -388,6 +390,16 @@ same('Audio answers a byte range with exactly those bytes, and refuses one past 
   return [range, response.status, response.headers.get('content-range'), new Uint8Array(await response.arrayBuffer()).join()];
 })), RANGES);
 same('A HEAD for audio ignores the range', (await asked('/_astro/track.mp3', { range: 'bytes=0-1' }, 'HEAD')).response.status, 200);
+
+// ---- Article pictures
+const pictures = path.join(TEMP, 'pictures');
+const stored = 'https://example.com/story.webp';
+fs.mkdirSync(path.join(pictures, '.ship/images'), { recursive: true });
+fs.mkdirSync(path.join(pictures, 'public/img'), { recursive: true });
+fs.writeFileSync(path.join(pictures, '.ship/images', sha256(stored).slice(0, 16)), await sharp({ create: { width: 400, height: 300, channels: 3, background: '#888' } }).png().toBuffer());
+for (const left of ['00ddb37ad7886441-320.webp', '00ddb37ad7886441-og.jpg', 'note.txt']) fs.writeFileSync(path.join(pictures, 'public/img', left), '');
+const made = await prepareImages({ tables: { articles: [{ published: true, image_url: stored }] } }, pictures);
+same('Pictures no published article uses leave the build, and nothing else does', [made.removed, made.fetched, fs.readdirSync(path.join(pictures, 'public/img')).sort()], [2, 0, [`${sha256(stored).slice(0, 16)}-320.webp`, `${sha256(stored).slice(0, 16)}-og.jpg`, 'manifest.json', 'note.txt'].sort()]);
 
 // ---- Rules for the source itself
 const { dependencies, devDependencies } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

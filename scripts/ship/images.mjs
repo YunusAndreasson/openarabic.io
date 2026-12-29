@@ -8,7 +8,7 @@ import { MIN_GAP_MS } from './fetch.mjs';
 import { imageSource } from '../../src/lib/words.mjs';
 
 // 480 is a card on a phone with two pixels to a point. AVIF was tried on 2026-12-23: 27% smaller, but over 20 minutes to make the set.
-export const WIDTHS = [320, 480, 640, 960, 1280];
+const WIDTHS = [320, 480, 640, 960, 1280];
 const OG = { width: 1200, height: 630 };
 
 export async function prepareImages(snapshot, root = ROOT) {
@@ -47,9 +47,13 @@ export async function prepareImages(snapshot, root = ROOT) {
     if (!fs.existsSync(og)) await sharp(bytes).resize({ ...OG, fit: 'cover' }).jpeg({ quality: 78, mozjpeg: true }).toFile(og);
     manifest[url] = { base, width, height, widths };
   }
+  // A picture no article uses any more leaves the build; its source in .ship/images stays, so it can be made again.
+  const used = new Set(Object.values(manifest).map((entry) => entry.base));
+  const unused = fs.readdirSync(out).filter((file) => /^[0-9a-f]{16}-(\d+\.webp|og\.jpg)$/.test(file) && !used.has(file.slice(0, 16)));
+  for (const file of unused) fs.unlinkSync(path.join(out, file));
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest));
   // A row can point at a file nobody uploaded. The page then shows no image, and the run says so: nothing about the text depends on it.
-  return { images: urls.length, fetched, missing };
+  return { images: urls.length, fetched, missing, removed: unused.length };
 }
 
 if (process.argv[1]?.endsWith('images.mjs')) {
