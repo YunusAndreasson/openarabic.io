@@ -12,7 +12,12 @@ export const GET = (() =>
       display: 'standalone',
       background_color: themeColorHex,
       theme_color: themeColorHex,
-      icons: [{ src: '/oa-logo.png', sizes: '512x512', type: 'image/png' }],
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/oa-logo.png', sizes: '512x512', type: 'image/png' },
+        // The ring lies inside the middle 80 %, all that Android's shapes are sure to show.
+        { src: '/oa-logo.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
       related_applications: [
         { platform: 'itunes', url: APP_STORE, id: APP_STORE_ID },
         { platform: 'play', url: PLAY_STORE, id: PLAY_ID },

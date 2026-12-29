@@ -21,7 +21,7 @@ Copyright (c) 2026 Yūnus Andréasson, except where a third party is named.
   OpenArabic are what is reserved. The Al-Fawāʾid PDF is free to share under
   the site's [terms](https://openarabic.io/terms).
 - **The OpenArabic name, its ring mark and the social card:**
-  `public/oa-logo.png`, `public/mark-64.png`,
+  `public/oa-logo.png`, `public/favicon.ico`, `public/favicon-96.png`, `public/apple-touch-icon.png`, `public/icon-192.png`,
   `docs/specimens/shared/mark-dark-64.png`, `src/components/Logo.astro` and
   `public/og.jpg`.
 

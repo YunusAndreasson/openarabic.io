@@ -90,7 +90,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <meta name="twitter:site" content={X_HANDLE} />
     <meta name="twitter:creator" content="@YunusAndreasson" />
     {smartBanner && <meta name="apple-itunes-app" content={smartBanner} />}
-    <link rel="icon" href="/mark-64.png" type="image/png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline type="application/ld+json" set:html={ld}></script>
     {/* D7: the one check, at most 0.25 KB. Google loads only after opt-in. The local link helper runs only for campaign URLs. */}
