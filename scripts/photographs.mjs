@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Makes the home page's photographs from their originals, so the set is graded, cut and encoded the same way.
 // usage: node scripts/photographs.mjs [--draft] [name ...]   (no name makes them all; a draft is quick and rough)
-// Reads docs/imagery/covers/<name>.webp. Writes public/home/<name>.{avif,webp} for a laptop, <name>-large.* for a dense
+// Reads docs/imagery/film/<name>.webp. Writes public/home/<name>.{avif,webp} for a laptop, <name>-large.* for a dense
 // screen, <name>-tall.* for a phone, and the one tile of grain laid over them all.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { themeColorHex } from '../src/styles/tokens.generated.ts';
 
-const FROM = 'docs/imagery/covers';
+const FROM = 'docs/imagery/film';
 const OUT = 'public/home';
 // The page's own ground. Every picture's black is brought to it, so no edge shows where a picture ends.
 const GROUND = [1, 3, 5].map((at) => Number.parseInt(themeColorHex.slice(at, at + 2), 16) / 255);
@@ -16,49 +16,37 @@ const WIDTH = 1600;
 const LARGE = 3100;
 const TALL = 1000;
 
-// The originals are exposed as a full negative and printed down here.
-// light: exposure. toe: how fast the shade falls to the ground. colour: 1 keeps the original's. glow: light spilling round a highlight, as in film.
+// The originals are black and white, exposed as a full negative and printed down here.
+// light: exposure. toe: how fast the shade falls to the ground. glow: light spilling round a highlight, as in film.
 // tall: the phone's cut, as [left, top, width, height] in shares of the original.
 const PHOTOGRAPHS = {
-  lesson: { light: 1.08, toe: 1.08, colour: 0.95, glow: 0.15, tall: [0.5, 0.1, 0.465, 0.66] },
-  ferry: { light: 1.2, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.52, 0.8] },
-  pier: { light: 1.08, toe: 1.1, colour: 0.95, glow: 0.15, tall: [0.47, 0.02, 0.53, 0.86] },
-  court: { light: 1.05, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.5, 0.8] },
+  lesson: { light: 1.06, toe: 1.05, glow: 0.15, tall: [0.52, 0.05, 0.48, 0.62] },
+  ferry: { light: 1, toe: 1.12, glow: 0.15, tall: [0, 0, 0.52, 0.8] },
+  pier: { light: 0.98, toe: 1.15, glow: 0.15, tall: [0.47, 0.02, 0.53, 0.86] },
+  court: { light: 0.82, toe: 1.4, glow: 0.15, tall: [0, 0, 0.5, 0.8] },
 };
 const ENCODE = { avif: { quality: 62, effort: 4, chromaSubsampling: '4:4:4' }, webp: { quality: 80, effort: 5, smartSubsample: true } };
 // A phone shows its cut at about a third of its size, and the first one is what a slow line waits for.
 const ENCODE_TALL = { avif: { quality: 54, effort: 4 }, webp: { quality: 72, effort: 5, smartSubsample: true } };
 
-/** Prints one negative: exposure and shade, a little colour out, light spilling round the highlights, the page's ground under the black. */
-async function printed(name, { light, toe, colour, glow }) {
-  const { data, info } = await sharp(path.join(FROM, `${name}.webp`)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const pixels = info.width * info.height;
-  const film = new Float32Array(pixels * 3);
-  const bright = Buffer.alloc(pixels);
-  for (let i = 0; i < pixels; i++) {
-    const [r, g, b] = [0, 1, 2].map((c) => (data[i * 3 + c] / 255) * light);
-    const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    // The shade falls by its lightness, not by channel, so a dark red spine stays red.
-    const fall = grey > 0 ? grey ** (toe - 1) : 0;
-    film[i * 3] = (grey + (r - grey) * colour) * fall;
-    film[i * 3 + 1] = (grey + (g - grey) * colour) * fall;
-    film[i * 3 + 2] = (grey + (b - grey) * colour) * fall;
-    bright[i] = Math.round(255 * Math.min(1, Math.max(0, (grey * fall - 0.5) / 0.5)));
-  }
-  const spill = await sharp(bright, { raw: { width: info.width, height: info.height, channels: 1 } }).blur(info.width / 130).extractChannel(0).raw().toBuffer();
+/** Prints one negative, enlarged once: exposure and shade, light spilling round the highlights, the page's ground under the black. */
+async function printed(name, { light, toe, glow }) {
+  const { data: negative, info } = await sharp(path.join(FROM, `${name}.webp`)).removeAlpha().greyscale().resize({ width: LARGE, kernel: 'lanczos3' }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const pixels = width * height;
+  const film = Float32Array.from(negative, (value) => ((value / 255) * light) ** toe);
+  const bright = Buffer.from(Uint8Array.from(film, (grey) => Math.round(255 * Math.min(1, Math.max(0, (grey - 0.5) / 0.5)))));
+  const spill = await sharp(bright, { raw: { width, height, channels: 1 } }).blur(width / 130).extractChannel(0).raw().toBuffer();
   if (spill.length !== pixels) throw new Error(`photographs: ${name}'s light spill has ${spill.length} values for ${pixels} pixels.`);
   const random = seeded(7);
-  const HALO = [0.34, 0.17, 0.07];
+  const data = Buffer.alloc(pixels * 3);
   for (let i = 0; i < pixels; i++) {
     const noise = random() - random();
-    for (let c = 0; c < 3; c++) {
-      const value = Math.min(1, Math.max(0, film[i * 3 + c]));
-      const lit = 1 - (1 - value) * (1 - (spill[i] / 255) * HALO[c] * glow);
-      // Screened over the ground, so highlights roll off instead of clipping. One step of noise keeps dark gradients from banding.
-      data[i * 3 + c] = Math.min(255, Math.max(0, Math.round(255 * (1 - (1 - GROUND[c]) * (1 - lit)) + noise)));
-    }
+    const lit = 1 - (1 - Math.min(1, film[i])) * (1 - (spill[i] / 255) * 0.2 * glow);
+    // Screened over the ground, so highlights roll off instead of clipping. One step of noise keeps dark gradients from banding.
+    for (let c = 0; c < 3; c++) data[i * 3 + c] = Math.min(255, Math.max(0, Math.round(255 * (1 - (1 - GROUND[c]) * (1 - lit)) + noise)));
   }
-  return { image: sharp(data, { raw: info }), ...info };
+  return { image: sharp(data, { raw: { width, height, channels: 3 } }), width, height };
 }
 
 /** A repeatable random number, so the same originals give the same files. */
@@ -109,7 +97,7 @@ for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) {
   const value = 0.6 * at(x, y) + 0.1 * (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1)) - around(x, y);
   const i = (y * SIDE + x) * 4;
   tile.fill(value > 0 ? 255 : 0, i, i + 3);
-  tile[i + 3] = Math.min(14, Math.round(Math.abs(value) * (value > 0 ? 8 : 9)));
+  tile[i + 3] = Math.min(34, Math.round(Math.abs(value) * (value > 0 ? 20 : 22)));
 }
 const grain = await sharp(tile, { raw: { width: SIDE, height: SIDE, channels: 4 } }).webp({ lossless: true, effort: 6 }).toFile(path.join(OUT, 'grain.webp'));
 console.log(`grain: ${grain.size} B`);

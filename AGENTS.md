@@ -21,7 +21,7 @@
 | Generate tokens after changing `DESIGN.md` | `pnpm tokens` |
 | Redirect the word pages a data correction removes, before its publish | `node scripts/moved-words.mjs <published hash> <new hash>` |
 | Make the app screens after a recapture, from `src/lib/captures.mjs` | `node scripts/captures.mjs`; `--hash` prints each source's hash to record |
-| Make the home page's photographs after changing an original in `docs/imagery/covers/` or its grade | `node scripts/photographs.mjs [name ...]` |
+| Make the home page's photographs after changing an original in `docs/imagery/film/` or its grade | `node scripts/photographs.mjs [name ...]` |
 | Reader's and GA4's real-input checks, on a served build | `node scripts/check-reader.mjs <origin> chromium\|zen\|firefox`; `node scripts/check-analytics.mjs <origin>` |
 | Serve a build locally, no upload | `pnpm astro preview --port 4400` |
 | Safari's engine, on a served build, after any UI change | `node scripts/check-webkit.mjs <origin>`, WebKitGTK on a virtual screen. Not an iPhone |

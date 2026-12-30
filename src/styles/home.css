@@ -224,6 +224,8 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
       /* In a tall window the lit floor reaches behind the headline, so the fade starts above it. */
       @media (aspect-ratio < 1.15) { --line: 34rem; }
       --shade: linear-gradient(to right, color-mix(in oklch, var(--color-surface) 62%, transparent), transparent 52%);
+      /* In a narrow window the headline ends over the bright doorway, so the shade reaches past it. */
+      @media (width < 80rem) { --shade: linear-gradient(to right, color-mix(in oklch, var(--color-surface) 82%, transparent) 36%, transparent 60%); }
     }
     /* A tall window cuts the wall, not the circle. */
     & .backdrop img { object-position: 84% 80%; }
