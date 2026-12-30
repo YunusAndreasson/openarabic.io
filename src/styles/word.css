@@ -12,7 +12,7 @@
 /* The word in a sentence, and the word itself, marked where it stands. */
 .example {
   & + & { margin-top: var(--space-block); padding-top: var(--space-block); border-top: 1px solid var(--edge); }
-  & mark { padding: 0 0.12em 0.1em; margin-inline: -0.12em; border-radius: 0.2em; background: var(--tint-strong); color: inherit; }
+  & mark { padding: 0 0.12em 0.1em; margin-inline: -0.12em; border-radius: 0.2em; background: var(--pane-fill); box-shadow: var(--pane-edge); color: inherit; }
   & .example-word { margin-top: var(--space-thought); font-weight: 500; }
   & .example-word + .quiet { margin-top: 2px; max-width: var(--space-measure); }
   & .example-from { margin-top: var(--space-word); font-size: var(--type-small-size); line-height: var(--type-small-line-height); }

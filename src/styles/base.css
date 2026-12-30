@@ -13,6 +13,9 @@
   /* Ink a step back, where it stands over a photograph. */
   --quiet-over: color-mix(in oklch, var(--color-on-surface) 78%, transparent);
   --color-surface-lifted: color-mix(in oklch, var(--color-on-surface) 5%, var(--color-surface-raised));
+  /* The word being looked at, on every page: a pane lit from below in the photographs' own warm light, never a flat grey. */
+  --pane-fill: linear-gradient(to bottom, color-mix(in oklch, var(--color-window-light) 5%, transparent), color-mix(in oklch, var(--color-window-light) 19%, transparent));
+  --pane-edge: inset 0 0 0 1px color-mix(in oklch, var(--color-window-light) 26%, transparent);
   --shadow: color-mix(in oklch, var(--color-on-primary) 80%, transparent);
   /* The light a filled button catches on its upper edge. */
   --lit: inset 0 1px 0 color-mix(in oklch, var(--color-on-surface) 35%, transparent);

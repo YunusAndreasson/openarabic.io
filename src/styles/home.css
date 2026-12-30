@@ -23,7 +23,6 @@ h2, h3, h4 { margin: 0; }
 [hidden] { display: none !important; }
 /* A photo's description shows only if it fails to load, not as faint text while it arrives. */
 main img { color: transparent; }
-.scholar > svg { transition: translate var(--duration-state) var(--ease), opacity var(--duration-state) var(--ease); }
 
 /* ---------- The bar ----------
    Clear over the first photograph, then the page's own black: a heading passing under it must not show through its words. */
@@ -100,7 +99,7 @@ main img { color: transparent; }
 .feature h2 { font-size: clamp(1.875rem, 3.7vw, 3.125rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
 :is(.sec-head h2, .closing h2) { font-size: clamp(1.75rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .sec-head { margin-bottom: clamp(24px, 4svh, 40px); }
-.sec-lede { max-width: 34em; margin-top: 10px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
+.sec-lede { max-width: 34em; margin-top: 16px; color: var(--color-on-surface-quiet); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
 .source { margin-top: 8px; color: var(--color-on-surface-quiet); font-size: 0.875rem; text-align: right; }
 .feature-art { --dw: min(60vw, 16rem); display: flex; align-items: start; justify-content: center; padding-block: 12px 28px; }
 .notes { display: grid; margin: 0; padding: 0; list-style: none; & li { padding-block: 16px; border-top: 1px solid var(--edge); } }
@@ -160,21 +159,19 @@ main img { color: transparent; }
 }
 .start-card-title, .scholar h4 { font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
 .start-card-length { grid-column: 1; margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; }
-.scholar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .scholar {
-  position: relative; padding-block: 16px 20px;
+  position: relative; padding-block: 16px; padding-right: 40px;
   & h4 a { color: var(--color-on-surface); text-decoration: none; &::after { content: ''; position: absolute; inset: 0; } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 6px; } } }
-  & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
-  & > svg { position: absolute; top: 18px; right: 4px; color: var(--color-primary); opacity: 0; translate: -8px; }
-  @media (hover: hover) { &:hover > svg { opacity: 1; translate: 0; } }
-  @media (width < 56.25rem) { & > svg { display: none; } }
+  & p { margin-top: 2px; color: var(--color-on-surface-quiet); font-size: 0.875rem; line-height: 1.4; text-wrap: balance; }
+  & > svg { position: absolute; top: calc(50% - 10px); right: 4px; color: var(--color-on-surface-quiet); transition: translate var(--duration-lift) var(--spring), color var(--duration-state) var(--ease); }
+  @media (hover: hover) { &:hover > svg { translate: 4px; color: var(--color-primary); } }
 }
 
 /* ---------- Remember and Listen ----------
    Each opens on its photograph, with nothing over the people in it. The words and the phones come after, over its dark floor. */
 :is(.remember, .listen) {
   position: relative; isolation: isolate; overflow: clip; padding-top: min(84vw, 33rem);
-  & .backdrop { bottom: auto; height: min(94vw, 37rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+  & .backdrop { bottom: auto; height: min(94vw, 37rem); mask-image: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-on-primary) 10%, transparent) 4%, color-mix(in oklch, var(--color-on-primary) 38%, transparent) 9%, color-mix(in oklch, var(--color-on-primary) 78%, transparent) 15%, var(--color-on-primary) 21% 70%, color-mix(in oklch, var(--color-on-primary) 74%, transparent) 78%, color-mix(in oklch, var(--color-on-primary) 34%, transparent) 85%, color-mix(in oklch, var(--color-on-primary) 9%, transparent) 93%, transparent 100%); }
 }
 .remember {
   margin-top: calc(var(--section) * 0.3); padding-bottom: calc(var(--section) * 0.7);
@@ -187,14 +184,16 @@ main img { color: transparent; }
 
 .listen { padding-bottom: clamp(32px, 6svh, 64px); }
 .listen-side { display: grid; gap: 20px; }
+/* The player's own edge parts it from the note: a hairline there would be a second line for the same thing. */
+.listen-side .notes li { padding-block: 4px 0; border: 0; }
 
 /* ---------- The close ---------- */
 .closing {
   position: relative; isolation: isolate; overflow: clip;
-  & .backdrop { bottom: auto; height: min(104vw, 42rem); mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 80%, transparent); }
+  & .backdrop { bottom: auto; height: min(104vw, 42rem); mask-image: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-on-primary) 10%, transparent) 4%, color-mix(in oklch, var(--color-on-primary) 38%, transparent) 9%, color-mix(in oklch, var(--color-on-primary) 78%, transparent) 15%, var(--color-on-primary) 21% 74%, color-mix(in oklch, var(--color-on-primary) 74%, transparent) 80%, color-mix(in oklch, var(--color-on-primary) 34%, transparent) 87%, color-mix(in oklch, var(--color-on-primary) 9%, transparent) 94%, transparent 100%); }
 }
 .closing-words { padding-block: min(98vw, 39.5rem) 40px; }
-.closing-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 20px; & .stores { flex: none; } }
+.closing-offer { margin-top: 24px; }
 .stores { display: flex; flex-wrap: wrap; gap: var(--space-store-gap); }
 .qr-plate { display: none; padding: 8px; background: var(--color-on-surface); border-radius: calc(12px * var(--smooth)); corner-shape: squircle; line-height: 0; }
 .qr { display: block; width: 84px; height: 84px; background: var(--color-on-surface); shape-rendering: crispEdges; & path { fill: none; stroke: var(--color-surface); stroke-width: 1; } }
@@ -251,22 +250,24 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & p { margin-top: 4px; font-size: 1rem; }
     & .wall-summary { display: block; max-width: 34em; margin-top: 10px; line-height: 1.5; text-wrap: pretty; }
   }
-  .start-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scholar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; }
+  /* One index on one grid: the same two columns, hairlines and arrows. */
+  :is(.start-list, .scholar-list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Remember and Listen: the photograph whole, then the phones rise over its dark right side and the words stand on its floor. */
   :is(.remember, .listen) {
     padding-top: 0;
-    & .backdrop { height: 56.25vw; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 78%, transparent); }
+    & .backdrop { height: 56.25vw; mask-image: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-on-primary) 10%, transparent) 4%, color-mix(in oklch, var(--color-on-primary) 38%, transparent) 9%, color-mix(in oklch, var(--color-on-primary) 78%, transparent) 15%, var(--color-on-primary) 21% 70%, color-mix(in oklch, var(--color-on-primary) 74%, transparent) 78%, color-mix(in oklch, var(--color-on-primary) 34%, transparent) 85%, color-mix(in oklch, var(--color-on-primary) 9%, transparent) 93%, transparent 100%); }
   }
   /* The floor in front of the table falls into shade, and the words stand there. */
   .remember .backdrop { --shade: linear-gradient(to bottom, transparent 62%, color-mix(in oklch, var(--color-surface) 62%, transparent) 78%); }
   /* Remember: words on the left, the overlapping pair on the right. */
   .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; padding-top: 29vw; }
-  .split-words { grid-column: 1 / span 5; padding-top: 16.5vw; }
+  .split-words { grid-column: 1 / span 5; padding-block: 16.5vw clamp(40px, 6vw, 88px); }
   .overlap { --ow: min(23vw, 20rem); grid-column: 7 / -1; justify-content: flex-end; padding-block: 0; }
 
-  /* Listen: the player under the circle, its phone beside both. */
+  /* The step he sits on ends in shade, so its lit edge doesn't run through the heading. */
+  .listen .backdrop { mask-image: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-on-primary) 10%, transparent) 4%, color-mix(in oklch, var(--color-on-primary) 38%, transparent) 9%, color-mix(in oklch, var(--color-on-primary) 78%, transparent) 15%, var(--color-on-primary) 21% 57%, color-mix(in oklch, var(--color-on-primary) 66%, transparent) 63%, color-mix(in oklch, var(--color-on-primary) 30%, transparent) 69%, color-mix(in oklch, var(--color-on-primary) 9%, transparent) 77%, transparent 85%); }
+  /* Listen: the player under him, its phone beside both. */
   .feature-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(11vw, 1fr) auto auto; column-gap: var(--gap); row-gap: 0; padding-top: 26.5vw;
     & > h2 { grid-area: 2 / 1 / 3 / span 7; }
@@ -274,14 +275,17 @@ footer .footer-inner { max-width: calc(var(--wrap) + 2 * var(--gutter)); padding
     & > .feature-art { --dw: min(22vw, 19rem); grid-area: 1 / 9 / -1 / -1; padding: 0; }
   }
 
-  /* The words stand on the dark wall, beside the open door. */
+  /* The words stand on the dark wall, where the first screen's headline stood. */
   .closing {
-    & .backdrop { bottom: 0; height: auto; mask-image: linear-gradient(to bottom, transparent, var(--color-on-primary) 12% 86%, transparent); }
+    & .backdrop { bottom: 0; height: auto; mask-image: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--color-on-primary) 10%, transparent) 4%, color-mix(in oklch, var(--color-on-primary) 38%, transparent) 9%, color-mix(in oklch, var(--color-on-primary) 78%, transparent) 15%, var(--color-on-primary) 21% 80%, color-mix(in oklch, var(--color-on-primary) 74%, transparent) 85%, color-mix(in oklch, var(--color-on-primary) 34%, transparent) 90%, color-mix(in oklch, var(--color-on-primary) 9%, transparent) 96%, transparent 100%); }
     & .backdrop img { object-position: 50% 70%; }
     & h2 { max-width: 13ch; font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
   }
   .closing-words { display: grid; justify-items: start; align-content: center; min-height: clamp(36rem, 56.25vw, max(100svh, 44rem)); padding-block: 96px 20vw; }
-  .qr-plate { display: block; }
+  /* The badges and their note are one block, with the code beside it, all on the dark wall: where the wall is too narrow for
+     three, the code goes. */
+  .closing-offer { display: grid; grid-template-columns: max-content auto; align-items: center; column-gap: 24px; & .offer-note { grid-area: 2 / 1; width: 0; min-width: 100%; } }
+  @media (width >= 75rem) { .qr-plate { display: block; grid-area: 1 / 2 / span 2; } }
 }
 
 /* ---------- Very short phones ----------

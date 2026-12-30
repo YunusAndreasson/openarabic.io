@@ -21,9 +21,8 @@ const TALL = 1000;
 // tall: the phone's cut, as [left, top, width, height] in shares of the original.
 const PHOTOGRAPHS = {
   lesson: { light: 1.08, toe: 1.08, colour: 0.95, glow: 0.15, tall: [0.5, 0.1, 0.465, 0.66] },
-  ring: { light: 1, toe: 1.16, colour: 0.95, glow: 0.2, tall: [0.06, 0.08, 0.54, 0.9] },
   ferry: { light: 1.2, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.52, 0.8] },
-  quay: { light: 1.05, toe: 1.1, colour: 0.9, glow: 0.15, tall: [0.48, 0.04, 0.52, 0.96] },
+  pier: { light: 1.08, toe: 1.1, colour: 0.95, glow: 0.15, tall: [0.47, 0.02, 0.53, 0.86] },
   court: { light: 1.05, toe: 1.1, colour: 1, glow: 0.15, tall: [0, 0, 0.5, 0.8] },
 };
 const ENCODE = { avif: { quality: 62, effort: 4, chromaSubsampling: '4:4:4' }, webp: { quality: 80, effort: 5, smartSubsample: true } };

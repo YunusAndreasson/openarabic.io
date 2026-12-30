@@ -91,7 +91,9 @@ a:hover { text-decoration-thickness: 2px; }
   &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
-.book-ar { font-size: var(--fluid-arabic-word); line-height: var(--type-arabic-word-line-height); text-align: right; & + h1 { margin-top: calc(-1 * var(--space-block)); } }
+.book-ar { font-size: var(--fluid-arabic-word); line-height: var(--type-arabic-word-line-height); text-align: right; @media (width < 40rem) { & + h1 { margin-top: calc(-1 * var(--space-block)); } } }
+/* The two names of the book on one baseline, as a word and its meaning are on a word page. */
+.book-head { @media (width >= 40rem) { display: flex; flex-flow: row-reverse wrap; justify-content: space-between; align-items: last baseline; column-gap: var(--space-block); } }
 .senses, .topics, .legal ul, .legal ol { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-word); }
 .download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-thought); margin-block: var(--space-thought); }
 

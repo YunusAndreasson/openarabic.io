@@ -4,19 +4,23 @@
 .getting { --content-max: 72rem; }
 .get { display: grid; gap: var(--space-block); }
 .get-words > .stores { margin-top: var(--space-thought); }
-.content .get section { margin-top: 0; }
+/* Three thoughts: what it is, what it costs, where to get it. */
+.content .get-words > :is(.lead, .price) { margin-top: clamp(16px, 2.6svh, 24px); }
+.content .get-words > .price + .quiet { margin-top: 2px; }
+.content .get section { margin-top: 0; container-type: inline-size; }
 .shots { --dw: min(25vw, 13.25rem); display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2.4vw, 28px); padding-block: 8px 40px; }
 .shots .device:nth-child(2) { margin-top: calc(var(--dw) * 0.2); }
 .shots .device:nth-child(3) { margin-top: calc(var(--dw) * 0.4); }
 @media (width >= 56.25rem) {
   .get { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-block) clamp(24px, 4vw, 64px); padding-block: clamp(8px, 4svh, 48px); }
   .content .get h1 { font-size: clamp(2.5rem, 4.2vw, 3.5rem); font-weight: 500; letter-spacing: -0.03em; }
-  .shots { --dw: min(14.2vw, 12.75rem); }
-  /* The concrete beside the first screen's ring, from edge to edge behind the phones. */
+  /* All three and their gaps fit their own column, so none leans on the words. */
+  .shots { --between: clamp(12px, 1.7vw, 24px); --dw: calc((100cqi - 2 * var(--between)) / 3.16); gap: var(--between); }
+  /* The empty side of the courtyard on the home page: its plain wall and floor, from edge to edge behind the phones. */
   .get { position: relative; isolation: isolate; }
   .get::before {
     content: ''; position: absolute; z-index: -1; inset: -7rem calc(50% - 50vw) -3rem; pointer-events: none;
-    background: image-set(url('/home/ring.avif') type('image/avif'), url('/home/ring.webp') type('image/webp')) 100% 62% / cover;
+    background: image-set(url('/home/court-large.avif') type('image/avif'), url('/home/court-large.webp') type('image/webp')) 100% 78% / 128% auto;
     mask: linear-gradient(to right, transparent 34%, var(--color-on-primary) 78%) intersect, linear-gradient(to bottom, transparent, var(--color-on-primary) 26% 62%, transparent 96%);
   }
 }

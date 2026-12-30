@@ -7,7 +7,8 @@
 | `ring` | First screen | A man reads a heavy book in the mouth of an old concrete pipe |
 | `ferry` | Practise the words | A man on a ferry says a word he has just practised on his phone |
 | `court` | Listen | A man on the step of a mosque courtyard listens with one earbud |
-| `quay` | The close | A man reads on his phone by the sea |
+| `quay` | The close until 2026-12-29 | A man reads on his phone by the sea |
+| `pier` | The close | The first screen's pier after the lesson: one man still reads there |
 
 `alternatives/` holds finished pictures that were not chosen.
 
@@ -47,3 +48,15 @@
 **The hand and the phone,** in every prompt after the fourth refusal:
 
 > An ordinary phone, 7 by 15 centimetres, in a plain, slightly scuffed matte black case, about as long as the hand from wrist to fingertip. The lower half lies in the hand; four fingers wrap loosely round the far edge at slightly different heights, the little finger under the bottom corner, the near edge pressed into the base of the thumb. The wrist is a little bent and the arm always rests on something. The phone leans back 30 to 50 degrees, 30 to 35 centimetres from eyes that point at the glass. The screen faces him: never a readable or glowing screen, icons or letters.
+
+## The close, made again on 2026-12-29
+
+The owner on 2026-12-30: "better but the way the man sits is unrealistic". His back stood upright beside the pier with nothing behind it, the fault of refusal 6 again. Only the man was made again: cross-legged, leaning forward over his own legs, touching no stone. `quay` was the one blue picture among warm stone, and it had no tie to the others. Three greyer retakes of it were made, and they matched but said nothing new. `pier` closes the circle instead: the page opens on a lesson and ends with one of its listeners reading on his own.
+
+Six frames. The first two were too close. Two more had his eyes passing over the phone. The sixth was kept: a bent head, the back on the stone, the black phone against the pale pier. Its stone had small curly marks from repeated edits, so the four finer scans were told to replace them with plain limestone. When joining, each piece got one affine fit: a free optical flow bent the wall's joints and rippled the plain carpet.
+
+> The same place as lesson.png, hours later. In lesson.png an old scholar teaches a circle of men at the foot of a huge stone pier. Now the lesson is over and everyone has gone home. The same enormous round pier of worn pale blocks, the same dark plain wall cutting in from the left, the same dark carpet, the same arches far behind, photographed from the same height and direction but a few steps closer. One man has stayed. He sits on the carpet with his back pressed against the foot of the pier, knees up, and goes on reading alone, on his phone, held low against his raised thigh. The two or three closed old books of the lesson still lie on the carpet an arm's length from him. The light is later and lower than in the lesson. The formal idea: one small dark figure against one immense pale curve, where there was a circle before.
+
+The man's pose, in the last edit:
+
+> He sits cross-legged on the carpet a little in front of the pier, turned three quarters towards the camera and slightly to the left. He does not lean on the pier at all: his trunk leans clearly forward from the hips, upper back softly rounded, head bent, so the middle of his chest falls over his crossed shins. Both knees are low and wide, near the carpet, each foot tucked under the opposite shin. His right forearm rests its full weight on his right thigh and that hand holds the phone low over his lap; the other hand lies loosely over his other shin.
